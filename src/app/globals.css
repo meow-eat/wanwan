@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+
+@theme {
+  --font-heading: "Fredoka", "Mitr", sans-serif;
+  --font-body: "Nunito", "Noto Sans Thai", sans-serif;
+
+  --radius-chip: 10px;
+  --radius-field: 14px;
+  --radius-icon: 14px;
+  --radius-button: 18px;
+  --radius-card: 22px;
+  --radius-nav: 28px;
+
+  --text-meta: 0.75rem;
+  --text-small: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-row: 0.9375rem;
+  --text-field: 1rem; /* below 16px iOS zooms into a focused field */
+  --text-field--line-height: 1.5;
+  --text-card: 1rem;
+  --text-heading: 1.375rem;
+  --text-title: 1.625rem;
+  --text-display: 2.125rem;
+
+  --spacing-page: 22px;
+  --spacing-touch: 44px;
+  --spacing-nav: 88px;
+  --container-app: 480px;
+  --container-intro: 300px;
+
+  --spacing-field: 16px; /* between form fields */
+  --spacing-auth: 30px;
+  --spacing-button-y: 15px;
+  --spacing-row-min: 52px;
+  --spacing-avatar: 46px;
+  --spacing-switch-width: 50px;
+  --spacing-switch-height: 30px;
+  --spacing-switch-knob: 24px;
+  --spacing-switch-gap: 3px;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

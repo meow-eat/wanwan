@@ -1,0 +1,37 @@
+export const errorStatus = {
+  VALIDATION: 400,
+  BOT_CHECK_FAILED: 400,
+  UNAUTHENTICATED: 401,
+  BAD_CREDENTIALS: 401,
+  BAD_RECOVERY: 401,
+  BAD_PASSWORD: 403,
+  BAD_ORIGIN: 403,
+  NOT_FOUND: 404,
+  USERNAME_TAKEN: 409,
+  RATE_LIMITED: 429,
+  INTERNAL: 500,
+} as const;
+
+export type ErrorCode = keyof typeof errorStatus;
+
+export type ErrorDetails = {
+  /** Field name -> message key in `copy.fieldErrors`. */
+  fields?: Record<string, string>;
+  attemptsLeft?: number;
+  retryAfterMinutes?: number;
+  suggestions?: string[];
+};
+
+export class AppError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    readonly details: ErrorDetails = {},
+  ) {
+    super(code);
+    this.name = "AppError";
+  }
+
+  get status(): number {
+    return errorStatus[this.code];
+  }
+}

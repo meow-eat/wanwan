@@ -17,3 +17,33 @@ Start
 4. Make sure Node 26, Docker and git (with your name and email set) are installed.
 5. Open Claude Code in the repo folder and paste `prompts/01-foundation.md`.
 6. After each milestone, test it, then commit and push yourself, and paste the next prompt.
+
+## Run
+
+Needs Docker, Node 26 and pnpm 11.
+
+```sh
+cp .env.example .env        # then set APP_URL and SESSION_SECRET
+docker compose up -d --build
+```
+
+Open `APP_URL`. It must match the address in the browser exactly, otherwise every form is rejected.
+
+### Develop
+
+```sh
+pnpm install
+docker compose up -d --wait postgres
+pnpm db:migrate && pnpm db:seed   # demo / password123
+pnpm dev
+```
+
+`pnpm dev`, `pnpm start` and the `app` container all use port 3000, so run one at a time.
+
+### Check
+
+```sh
+pnpm test:db:up
+pnpm verify      # lint, typecheck, colours, tests, build
+pnpm test:e2e    # first time: pnpm exec playwright install chromium-headless-shell
+```
