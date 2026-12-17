@@ -9,15 +9,22 @@
 - Screens: Login, Sign up (and error states), Recovery code, Forgot, Welcome, Settings (nickname,
   hide by default, time zone, password, new recovery code, log out), bottom nav, error / not found / offline
 - Vitest (unit + real Postgres), Playwright + axe at a phone viewport, `pnpm verify`, pre-commit hook
-- GitHub Actions: verify, end-to-end and a clean Docker start on every pull request into `main`
+- GitHub Actions: verify, end-to-end and a clean Docker start on every pull request into `main`;
+  other pull requests get lint, types, colours and Vitest only
 
 - Owner tested on a phone over the LAN (2026-12-18): sign up, log in, log out, recovery code,
   forgot password, pause after 5 wrong passwords
 
-## Next: Milestone 2 (Groups and My person)
+## Milestone 2 (Groups and My person), in progress
+
+- Done (#2): `scope(user)`, RLS on groups / members / invites, app database role `wanwan_app`
+  (decisions/005), read-only `GET /api/groups` and `GET /api/groups/:id`
+- Existing `.env` files need `APP_DB_PASSWORD`, `MIGRATION_DATABASE_URL` and the new `DATABASE_URL`
+  from `.env.example`
+
+## Next in Milestone 2
 
 - Replace the Coming soon pages at `/groups/new` and `/my-person/add`
-- Add Postgres RLS together with the first shared data (see decisions/002)
 - Add `updated_at` conflict checks (409) with the first data two people can edit
 
 ## Not done yet

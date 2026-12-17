@@ -28,4 +28,5 @@ export const apiRoutes = {
   myPassword: "/api/me/password",
   myRecoveryCode: "/api/me/recovery-code",
   health: "/api/health",
+  groups: "/api/groups",
 } as const;
