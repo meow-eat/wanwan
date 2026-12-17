@@ -1,0 +1,65 @@
+import { Bell, Wallet, Globe, Heart, Lock, Cake, Image as ImageIcon } from "lucide-react";
+import Link from "next/link";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
+import { Card, SectionTitle } from "@/components/ui/Card";
+import { ListRow } from "@/components/ui/ListRow";
+import { copy } from "@/copy";
+import { timezoneCity } from "@/domain/timezone";
+import { HideByDefaultRow } from "@/features/account/components/HideByDefaultRow";
+import { LogoutRow } from "@/features/account/components/LogoutRow";
+import { requireUser } from "@/features/auth/server/current-user";
+import { routes } from "@/routes";
+
+export const metadata = { title: copy.settings.title };
+
+export default async function SettingsPage() {
+  const user = await requireUser();
+  const city = timezoneCity(user.timezone);
+  const t = copy.settings;
+
+  return (
+    <>
+      <PageHeader title={t.title} back={routes.home} />
+      <div className="px-page pb-6">
+        <Link
+          href={routes.editProfile}
+          className="rounded-card border-border bg-surface mt-1.5 flex items-center gap-3 border p-3.5"
+        >
+          <Avatar name={user.nickname} seed={user.id} />
+          <span className="min-w-0 flex-1">
+            <b className="text-card block truncate font-extrabold">{user.nickname}</b>
+            <span className="text-text-muted text-small">{t.timeSuffix(city)}</span>
+          </span>
+          <span className="text-accent text-small font-extrabold">{t.editProfile}</span>
+        </Link>
+
+        <SectionTitle>{t.privacy}</SectionTitle>
+        <Card>
+          <HideByDefaultRow initial={user.hideByDefault} />
+        </Card>
+
+        <SectionTitle>{t.app}</SectionTitle>
+        <Card>
+          <ListRow
+            icon={Globe}
+            title={t.timezone}
+            value={user.timezoneAuto ? t.device(city) : city}
+            href={routes.timezone}
+          />
+          <ListRow icon={Bell} title={t.notifications} soon />
+          <ListRow icon={Cake} title={t.specialDays} soon />
+          <ListRow icon={Heart} title={t.myPerson} soon />
+          <ListRow icon={Wallet} title={t.getPaid} soon />
+        </Card>
+
+        <SectionTitle>{t.account}</SectionTitle>
+        <Card>
+          <ListRow icon={Lock} title={t.security} value={t.securityValue} href={routes.security} />
+          <ListRow icon={ImageIcon} title={t.install} soon />
+          <LogoutRow />
+        </Card>
+      </div>
+    </>
+  );
+}

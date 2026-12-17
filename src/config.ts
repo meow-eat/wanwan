@@ -1,0 +1,29 @@
+/** Numbers and limits (spec: "Limits and defaults"). Later-milestone limits are added with their feature. */
+export const config = {
+  username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/ },
+  password: { min: 8, max: 128 },
+  nickname: { max: 40 },
+  timezone: { fallback: "Asia/Bangkok", maxLength: 64 },
+  session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24 },
+  recovery: { words: 8, inputMaxLength: 200 },
+  rateLimit: {
+    loginPerUsername: { limit: 5, windowSeconds: 5 * 60 },
+    loginPerIp: { limit: 20, windowSeconds: 60 * 60 },
+    recoverPerUsername: { limit: 3, windowSeconds: 60 * 60 },
+    recoverPerIp: { limit: 3, windowSeconds: 60 * 60 },
+  },
+  argon2: { memoryCost: 19_456, timeCost: 2, parallelism: 1 },
+  health: { diskWarnPercent: 80 },
+  toastMs: 3000,
+  /** The PNG made by "Save image" on the recovery code, in px. */
+  recoveryImage: {
+    width: 720,
+    marginX: 60,
+    titleY: 100,
+    firstRowY: 180,
+    rowHeight: 64,
+    bottomSpace: 200,
+    titleSize: 40,
+    wordSize: 32,
+  },
+} as const;

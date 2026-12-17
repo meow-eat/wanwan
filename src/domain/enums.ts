@@ -1,0 +1,30 @@
+/** Declared once; shared by the database, Zod and the UI. */
+export const groupKinds = ["duo", "friends"] as const;
+export const groupStatuses = ["active", "archived"] as const;
+export const memberRoles = ["owner", "member"] as const;
+export const eventStatuses = ["scheduled", "polling"] as const;
+export const rsvpStatuses = ["going", "maybe", "not_going"] as const;
+export const fxSources = ["auto", "manual"] as const;
+export const splitModes = ["equal", "custom"] as const;
+export const paymentMethods = ["promptpay", "cash"] as const;
+export const settlementStatuses = ["pending", "transferred", "confirmed"] as const;
+export const promptpayTypes = ["mobile", "ewallet"] as const;
+export const wishLists = ["together", "personal"] as const;
+export const wishVisibilities = ["private", "shared"] as const;
+export const wishStatuses = ["open", "done"] as const;
+export const specialDayKinds = ["anniversary", "birthday", "other"] as const;
+export const specialDayRepeats = ["yearly", "monthly", "once"] as const;
+export const activityEntities = ["item", "event", "memory"] as const;
+export const activityActions = [
+  "create",
+  "update",
+  "delete",
+  "restore",
+  "move_in",
+  "done",
+  "undone",
+  "photo_add",
+  "photo_remove",
+] as const;
+export const planStatuses = ["active", "archived"] as const;
+export const planTaskModes = ["daily", "weekdays", "dates"] as const;

@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+coverage
+.env*
+.git
+uploads
+test-results
+playwright-report
+design/screens
+design/images
+docs
+prompts
+e2e
+*.local.md

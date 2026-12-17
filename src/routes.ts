@@ -1,0 +1,31 @@
+export const routes = {
+  home: "/",
+  groups: "/groups",
+  wishlist: "/wishlist",
+  memories: "/memories",
+  login: "/login",
+  signup: "/signup",
+  recoveryCode: "/signup/recovery-code",
+  forgot: "/forgot",
+  welcome: "/welcome",
+  offline: "/offline",
+  newGroup: "/groups/new",
+  addPerson: "/my-person/add",
+  settings: "/settings",
+  editProfile: "/settings/profile",
+  timezone: "/settings/timezone",
+  security: "/settings/security",
+  changePassword: "/settings/security/password",
+  newRecoveryCode: "/settings/security/recovery-code",
+} as const;
+
+export const apiRoutes = {
+  signup: "/api/auth/signup",
+  login: "/api/auth/login",
+  logout: "/api/auth/logout",
+  recover: "/api/auth/recover",
+  me: "/api/me",
+  myPassword: "/api/me/password",
+  myRecoveryCode: "/api/me/recovery-code",
+  health: "/api/health",
+} as const;
