@@ -214,7 +214,7 @@ describe("group routes", () => {
 
     await owner.db.update(groupMembers).set({ leftAt: NOW }).where(eq(groupMembers.userId, id));
     const list = await listGroupsRoute(request(cookie));
-    expect(await list.json()).toEqual({ groups: [] });
+    expect(await list.json()).toEqual({ groups: [], nextCursor: null });
     expect((await get(crew, cookie)).status).toBe(404);
   });
 

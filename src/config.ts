@@ -3,6 +3,7 @@ export const config = {
   username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/, suggestions: 2 },
   password: { min: 8, max: 128 },
   nickname: { max: 40 },
+  group: { nameMax: 40, maxPerUser: 20, maxMembers: 20, pageSize: 20, avatarPreview: 2 },
   timezone: { fallback: "Asia/Bangkok", maxLength: 64 },
   session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24, userAgentMaxLength: 255 },
   turnstile: { tokenMaxLength: 2048, timeoutMs: 5000 },
