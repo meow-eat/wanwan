@@ -1,5 +1,5 @@
 import { updateMeSchema } from "@/features/account/schema";
-import { updateProfile } from "@/features/account/server/repository";
+import { updateMe } from "@/features/account/server/service";
 import { requireSession } from "@/features/auth/server/request";
 import { readJson, route } from "@/lib/http";
 
@@ -9,8 +9,7 @@ export const GET = route(async (request) => {
 });
 
 export const PATCH = route(async (request) => {
-  const { deps, user } = await requireSession(request);
+  const { deps, user, sessionId } = await requireSession(request);
   const input = await readJson(request, updateMeSchema);
-  await updateProfile(deps.db, user.id, input, deps.clock.now());
-  return Response.json({ user: { ...user, ...input } });
+  return Response.json({ user: await updateMe(deps, { user, sessionId }, input) });
 });

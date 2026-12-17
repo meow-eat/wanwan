@@ -10,5 +10,7 @@ export function testEnv(appUrl: string): Record<string, string> {
     TURNSTILE_ENABLED: "false",
     UPLOAD_DIR: "./uploads",
     LOG_LEVEL: "silent",
+    // Tests stand in for a trusted proxy, so they can act as different addresses.
+    CLIENT_IP_HEADER: "x-forwarded-for",
   };
 }

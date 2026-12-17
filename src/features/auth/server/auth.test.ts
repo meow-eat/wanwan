@@ -11,7 +11,7 @@ import { GET as healthRoute } from "@/app/api/health/route";
 import { getDb } from "@/db/client";
 import { authDeps, type AuthDeps } from "./deps";
 import { resolveSession } from "./sessions";
-import { login } from "./service";
+import { login, signup as signupService } from "./service";
 
 const ORIGIN = "http://localhost:3000";
 const PASSWORD = "password123";
@@ -245,6 +245,81 @@ describe("sessions", () => {
     expect(await resolveSession(at(29), value)).not.toBeNull();
     expect(await resolveSession(at(58), value)).not.toBeNull();
     expect(await resolveSession(at(89), value)).toBeNull();
+  });
+});
+
+describe("review findings", () => {
+  const meta = { ip: "7.7.7.7", userAgent: null };
+  const credentials = (username: string, password = PASSWORD) => ({
+    username,
+    password,
+    turnstileToken: "",
+  });
+
+  it("lets a recovery code be used only once, even in parallel", async () => {
+    const { recoveryCode } = await signup();
+    const results = await Promise.all(
+      ["10.1.0.1", "10.1.0.2"].map((ip) =>
+        recoverRoute(
+          request({ body: { username: "pim", recoveryCode, newPassword: "brand-new-pass" }, ip }),
+        ),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
+  });
+
+  it("does not let a successful login restart the IP window", async () => {
+    await signup();
+    let now = new Date("2026-12-17T10:00:00Z");
+    const deps: AuthDeps = { ...authDeps(), clock: { now: () => now } };
+    for (let i = 0; i < 19; i++) {
+      await expect(login(deps, credentials(`user${i}`, "wrong-pass"), meta)).rejects.toThrow();
+    }
+    now = new Date("2026-12-17T10:59:00Z");
+    await login(deps, credentials("pim"), meta);
+    now = new Date("2026-12-17T11:01:00Z");
+    for (const name of ["late1", "late2"]) {
+      await expect(login(deps, credentials(name, "wrong-pass"), meta)).rejects.toMatchObject({
+        code: "BAD_CREDENTIALS",
+      });
+    }
+  });
+
+  it("does not spend the IP allowance on a paused username", async () => {
+    await signup();
+    await signup("nook");
+    for (let i = 0; i < 30; i++) await logIn("wrong-password", "pim", "10.2.0.1");
+    expect((await logIn(PASSWORD, "nook", "10.2.0.1")).status).toBe(200);
+  });
+
+  it("creates no account when the session cannot be created", async () => {
+    const deps = { ...authDeps(), sessionSecret: undefined as unknown as string };
+    await expect(
+      signupService(
+        deps,
+        { ...credentials("half"), nickname: "x", timezone: "Asia/Bangkok" },
+        meta,
+      ),
+    ).rejects.toThrow();
+    const rows = await getDb().execute(sql`select 1 from users where username = 'half'`);
+    expect(rows.rows).toHaveLength(0);
+  });
+
+  it("lets a group's primary special day be deleted", async () => {
+    await signup();
+    await getDb().execute(sql`
+      with u as (select id from users limit 1),
+      g as (insert into groups (kind, name, owner_id) select 'duo', 'us', id from u returning id),
+      d as (insert into special_days (group_id, kind, name, date, repeat, created_by)
+            select g.id, 'anniversary', 'day', '2026-01-01', 'yearly', u.id from g, u returning id)
+      select 1 from d`);
+    await getDb().execute(
+      sql`update groups set primary_special_day_id = (select id from special_days limit 1)`,
+    );
+    await getDb().execute(sql`delete from special_days`);
+    const rows = await getDb().execute(sql`select primary_special_day_id as day from groups`);
+    expect(rows.rows).toEqual([{ day: null }]);
+    await getDb().execute(sql`delete from groups`);
   });
 });
 

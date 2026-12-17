@@ -34,7 +34,7 @@ export const timezone = z
   .max(config.timezone.maxLength, "timezone")
   .refine(isValidTimezone, "timezone");
 
-const turnstileToken = z.string().max(2048).default("");
+const turnstileToken = z.string().max(config.turnstile.tokenMaxLength).default("");
 
 export const signupSchema = z.object({
   nickname,

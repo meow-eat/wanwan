@@ -29,7 +29,11 @@ export function Turnstile({ siteKey, resetKey }: { siteKey: string; resetKey: nu
       // Stays out of sight unless Cloudflare needs the person to do something.
       appearance: "interaction-only",
     });
-    return () => window.turnstile?.remove(id);
+    return () => {
+      // A token works once; drop it so the next submit cannot send a spent one.
+      setToken("");
+      window.turnstile?.remove(id);
+    };
   }, [ready, siteKey, resetKey]);
 
   if (!siteKey) return null;

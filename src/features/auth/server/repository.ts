@@ -38,6 +38,22 @@ export async function updateCredentials(
     .where(eq(users.id, userId));
 }
 
+/** Replaces the code only if it is still the one that was verified, so it works exactly once. */
+export async function consumeRecoveryCode(
+  db: Db,
+  userId: string,
+  usedHash: string,
+  values: { passwordHash: string; recoveryCodeHash: string },
+  now: Date,
+): Promise<boolean> {
+  const rows = await db
+    .update(users)
+    .set({ ...values, updatedAt: now })
+    .where(and(eq(users.id, userId), eq(users.recoveryCodeHash, usedHash)))
+    .returning({ id: users.id });
+  return rows.length === 1;
+}
+
 export async function insertSession(db: Db, values: typeof sessions.$inferInsert) {
   await db.insert(sessions).values(values);
 }
@@ -77,18 +93,10 @@ export async function deleteUserSessions(db: Db, userId: string, exceptId?: stri
     .where(and(eq(sessions.userId, userId), exceptId ? ne(sessions.id, exceptId) : undefined));
 }
 
-/**
- * Counts one attempt atomically, so parallel guesses cannot slip past the limit.
- * The window restarts when the limit is reached: the pause starts at the last allowed try.
- */
-export async function countAttempt(
-  db: Db,
-  key: string,
-  rule: { limit: number; windowSeconds: number },
-  now: Date,
-) {
+/** Counts one attempt atomically, so parallel guesses cannot slip past the limit. */
+export async function countAttempt(db: Db, key: string, windowSeconds: number, now: Date) {
   const nowSql = sql`${now.toISOString()}::timestamptz`;
-  const expired = sql`${rateLimits.windowStart} <= ${nowSql} - make_interval(secs => ${rule.windowSeconds})`;
+  const expired = sql`${rateLimits.windowStart} <= ${nowSql} - make_interval(secs => ${windowSeconds})`;
   const [row] = await db
     .insert(rateLimits)
     .values({ key, count: 1, windowStart: now })
@@ -96,12 +104,16 @@ export async function countAttempt(
       target: rateLimits.key,
       set: {
         count: sql`case when ${expired} then 1 else ${rateLimits.count} + 1 end`,
-        windowStart: sql`case when ${expired} or ${rateLimits.count} + 1 = ${rule.limit} then ${nowSql} else ${rateLimits.windowStart} end`,
+        windowStart: sql`case when ${expired} then ${nowSql} else ${rateLimits.windowStart} end`,
       },
     })
     .returning();
   if (!row) throw new Error("Rate limit upsert returned nothing");
   return row;
+}
+
+export async function restartWindow(db: Db, key: string, now: Date) {
+  await db.update(rateLimits).set({ windowStart: now }).where(eq(rateLimits.key, key));
 }
 
 export async function refundAttempt(db: Db, key: string) {

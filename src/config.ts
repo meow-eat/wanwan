@@ -1,10 +1,11 @@
 /** Numbers and limits (spec: "Limits and defaults"). Later-milestone limits are added with their feature. */
 export const config = {
-  username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/ },
+  username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/, suggestions: 2 },
   password: { min: 8, max: 128 },
   nickname: { max: 40 },
   timezone: { fallback: "Asia/Bangkok", maxLength: 64 },
-  session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24 },
+  session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24, userAgentMaxLength: 255 },
+  turnstile: { tokenMaxLength: 2048, timeoutMs: 5000 },
   recovery: { words: 8, inputMaxLength: 200 },
   rateLimit: {
     loginPerUsername: { limit: 5, windowSeconds: 5 * 60 },

@@ -7,6 +7,7 @@ import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { ListRow } from "@/components/ui/ListRow";
 import { Toast } from "@/components/ui/Toast";
 import { copy } from "@/copy";
+import { recoveryStorage } from "@/features/auth/recovery-storage";
 import { api, errorMessage } from "@/lib/api-client";
 import { apiRoutes, routes } from "@/routes";
 
@@ -22,6 +23,7 @@ export function LogoutRow() {
     setBusy(false);
     // A session that is already gone counts as logged out.
     if (result.ok || result.error.code === "UNAUTHENTICATED") {
+      recoveryStorage.clear();
       router.replace(routes.login);
       router.refresh();
       return;

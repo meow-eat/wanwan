@@ -14,7 +14,7 @@ export async function createSession(deps: AuthDeps, userId: string, userAgent: s
     userId,
     expiresAt: sessionExpiry(now, config.session.ttlDays),
     lastUsedAt: now,
-    userAgent: userAgent?.slice(0, 255),
+    userAgent: userAgent?.slice(0, config.session.userAgentMaxLength),
   });
   return signToken(token, deps.sessionSecret);
 }

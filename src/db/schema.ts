@@ -124,7 +124,12 @@ export const groups = pgTable(
     name: text("name").notNull(),
     ownerId: ref("owner_id", () => users.id).notNull(),
     baseCurrency: text("base_currency").notNull().default("THB"),
-    primarySpecialDayId: ref("primary_special_day_id", (): AnyPgColumn => specialDays.id),
+    primarySpecialDayId: uuid("primary_special_day_id").references(
+      (): AnyPgColumn => specialDays.id,
+      {
+        onDelete: "set null",
+      },
+    ),
     status: groupStatus("status").notNull().default("active"),
     archivedAt: at("archived_at"),
     purgeAfter: at("purge_after"),

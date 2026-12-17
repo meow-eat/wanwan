@@ -13,6 +13,7 @@ import { copy } from "@/copy";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
 import { apiRoutes, routes } from "@/routes";
 import { useAuthForm } from "../hooks/useAuthForm";
+import { recoveryStorage } from "../recovery-storage";
 import { Turnstile } from "./Turnstile";
 
 export function LoginForm({ siteKey }: { siteKey: string }) {
@@ -21,6 +22,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
   const { onSubmit, error, busy, resetKey } = useAuthForm({
     path: apiRoutes.login,
     onSuccess: () => {
+      recoveryStorage.clear();
       router.replace(routes.home);
       router.refresh();
     },

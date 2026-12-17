@@ -18,6 +18,18 @@ function errorResponse(error: AppError): Response {
   return Response.json({ error: { code: error.code, ...error.details } }, { status: error.status });
 }
 
+/**
+ * Only the call sites. Database error messages carry query parameters (names, password hashes), so
+ * the message is cut out first and nothing but `at ...` lines survive.
+ */
+function stackFrames(stack = "", message = ""): string[] {
+  const afterMessage = message ? stack.slice(stack.indexOf(message) + message.length) : stack;
+  return afterMessage
+    .split("\n")
+    .filter((line) => /^\s+at /.test(line))
+    .slice(0, 5);
+}
+
 /** The one place where errors become HTTP responses. Also applies the CSRF origin check. */
 export function route(handler: Handler): Handler {
   return async (request) => {
@@ -26,11 +38,10 @@ export function route(handler: Handler): Handler {
       return await handler(request);
     } catch (error) {
       if (error instanceof AppError) return errorResponse(error);
-      // Only the error name and stack: messages from the database can contain user input.
-      const { name, stack } = error instanceof Error ? error : new Error("Unknown");
+      const { name, message, stack } = error instanceof Error ? error : new Error("Unknown");
       logger.error({
         name,
-        stack: stack?.split("\n").slice(1, 6),
+        stack: stackFrames(stack, message),
         path: new URL(request.url).pathname,
       });
       return errorResponse(new AppError("INTERNAL"));
@@ -59,7 +70,11 @@ export function readCookie(request: Request, name: string): string | undefined {
   return match?.slice(name.length + 1);
 }
 
-export function clientIp(request: Request): string {
-  const value = request.headers.get(env().CLIENT_IP_HEADER);
-  return value?.split(",")[0]?.trim() || "unknown";
+/**
+ * A client can send any header, so none is trusted unless a proxy is configured to set it. A proxy
+ * appends, hence the last value. Without one, everyone shares a single per-IP allowance.
+ */
+export function clientIp(request: Request, header = env().CLIENT_IP_HEADER): string {
+  const value = header ? request.headers.get(header) : null;
+  return value?.split(",").at(-1)?.trim() || "unknown";
 }

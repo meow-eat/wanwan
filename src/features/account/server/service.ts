@@ -4,6 +4,13 @@ import * as authRepo from "@/features/auth/server/repository";
 import { hashSecret, newRecoveryCode } from "@/features/auth/server/secrets";
 import { confirmPassword } from "@/features/auth/server/service";
 import type { CurrentSession } from "@/features/auth/server/sessions";
+import type { UpdateMeInput } from "../schema";
+import { updateProfile } from "./repository";
+
+export async function updateMe(deps: AuthDeps, { user }: CurrentSession, input: UpdateMeInput) {
+  await updateProfile(deps.db, user.id, input, deps.clock.now());
+  return { ...user, ...input };
+}
 
 export async function changePassword(
   deps: AuthDeps,

@@ -1,4 +1,5 @@
 import "server-only";
+import { config } from "@/config";
 import { logger } from "@/lib/logger";
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -12,7 +13,7 @@ export function turnstileVerifier(secret: string): VerifyHuman {
       const response = await fetch(VERIFY_URL, {
         method: "POST",
         body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(config.turnstile.timeoutMs),
       });
       const result = (await response.json()) as { success?: boolean };
       return result.success === true;
