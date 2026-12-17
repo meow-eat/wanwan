@@ -9,6 +9,7 @@
 - Screens: Login, Sign up (and error states), Recovery code, Forgot, Welcome, Settings (nickname,
   hide by default, time zone, password, new recovery code, log out), bottom nav, error / not found / offline
 - Vitest (unit + real Postgres), Playwright + axe at a phone viewport, `pnpm verify`, pre-commit hook
+- GitHub Actions: verify, end-to-end and a clean Docker start on every pull request
 
 - Owner tested on a phone over the LAN (2026-12-18): sign up, log in, log out, recovery code,
   forgot password, pause after 5 wrong passwords
