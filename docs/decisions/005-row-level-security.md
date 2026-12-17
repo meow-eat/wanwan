@@ -10,8 +10,11 @@ Follows 002. Shared data is filtered twice: by `scope(user)` in queries, and by 
 - **Policy helpers** are `SECURITY DEFINER` functions, so policies on `group_members` do not recurse.
 - **Invite preview** is the one read without membership: `app_invite_preview` returns only the group
   name, inviter and member count.
-- **RLS is the outer limit, not the full rule.** Who may rename, or which columns a member may change,
-  stays in the service layer.
+- **Writes are narrowed per column** (`0003`). The app role cannot update ids, `owner_id`, `role` or the
+  archive columns. A trigger stops it bringing back a member who left, or changing another member's
+  colour or private name. Transfer, rejoin and restore need `SECURITY DEFINER` functions (#4, #5).
+- **Ownership is `groups.owner_id`**, in `scope(user)` as in the policies.
+- **RLS is the outer limit, not the full rule.** Who may rename stays in the service layer.
 - **Closed until needed.** Nothing can delete groups or memberships, join by invite (#4), or let
   former members read an archive (#5). Each of those adds its own migration.
 - A new table with shared data needs `ENABLE ROW LEVEL SECURITY` and policies in its migration.
