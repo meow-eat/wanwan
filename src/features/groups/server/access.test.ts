@@ -5,7 +5,7 @@ import { GET as listGroupsRoute } from "@/app/api/groups/route";
 import { POST as signupRoute } from "@/app/api/auth/signup/route";
 import { createDb, getDb } from "@/db/client";
 import { groupInvites, groupMembers, groups, users } from "@/db/schema";
-import { scoped } from "@/db/scope";
+import { scope, scoped } from "@/db/scope";
 import { testAppDatabaseUrl } from "@/test/env";
 import { owner, truncate } from "@/test/owner-db";
 import { findInvitePreview } from "./repository";
@@ -148,6 +148,81 @@ describe("row level security", () => {
     await invite(crew, mew);
     expect(await scoped(getDb(), nook, (tx) => tx.select().from(groupInvites))).toEqual([]);
     expect(await scoped(getDb(), mew, (tx) => tx.select().from(groupInvites))).toHaveLength(1);
+  });
+});
+
+/** No `where` on purpose: Postgres then skips the SELECT policy for the new row (review of #9). */
+describe("writes that forget their WHERE", () => {
+  const asUser = (userId: string, statement: ReturnType<typeof sql>) =>
+    scoped(getDb(), userId, (tx) => tx.execute(statement));
+  const memberships = async () =>
+    (await owner.db.select().from(groupMembers))
+      .map((m) => `${m.groupId} ${m.userId} ${m.role} ${m.leftAt ? "left" : "active"}`)
+      .sort();
+
+  it.each([
+    ["move into another group", () => sql`update group_members set group_id = ${crew}`],
+    ["turn their row into another user", () => sql`update group_members set user_id = ${nook}`],
+    ["change a role", () => sql`update group_members set role = 'member'`],
+    ["rewrite who owns a group", () => sql`update groups set owner_id = ${pim}`],
+    ["archive a group", () => sql`update groups set status = 'archived'`],
+  ])("does not let a user %s", async (_, statement) => {
+    const before = await memberships();
+    await expect(asUser(pim, statement())).rejects.toMatchObject({
+      cause: { code: "42501" },
+    });
+    expect(await memberships()).toEqual(before);
+  });
+
+  it("does not let a member take over the group", async () => {
+    await expect(
+      asUser(nook, sql`update groups set owner_id = ${nook} where id = ${crew}`),
+    ).rejects.toMatchObject({ cause: { code: "42501" } });
+  });
+
+  it("does not let an owner bring back someone who left", async () => {
+    await owner.db.update(groupMembers).set({ leftAt: NOW }).where(eq(groupMembers.userId, nook));
+    await expect(asUser(mew, sql`update group_members set left_at = null`)).rejects.toMatchObject({
+      cause: { code: "42501" },
+    });
+  });
+
+  it("does not let an owner change another member's own settings", async () => {
+    await expect(
+      asUser(mew, sql`update group_members set color = 'group-blue'`),
+    ).rejects.toMatchObject({ cause: { code: "42501" } });
+  });
+
+  it("still lets a member change their colour and leave", async () => {
+    await asUser(nook, sql`update group_members set color = 'group-blue' where user_id = ${nook}`);
+    await asUser(nook, sql`update group_members set left_at = now() where user_id = ${nook}`);
+    expect(await scoped(getDb(), nook, (tx) => tx.select().from(groups))).toEqual([]);
+  });
+
+  it("only lets the first member be the owner", async () => {
+    await expect(
+      scoped(getDb(), pim, async (tx) => {
+        const [group] = await tx
+          .insert(groups)
+          .values({ kind: "friends", name: "New", ownerId: pim })
+          .returning({ id: groups.id });
+        await tx.insert(groupMembers).values({ groupId: group!.id, userId: pim });
+      }),
+    ).rejects.toMatchObject(refusedByRls);
+  });
+});
+
+describe("scope", () => {
+  // Read as the table owner, so only the condition itself is filtering.
+  const invitesFor = (userId: string) =>
+    owner.db.select().from(groupInvites).where(scope(userId).groupInvites);
+
+  it("takes ownership from groups.owner_id, not from the member role", async () => {
+    await invite(crew, mew);
+    await owner.db.update(groupMembers).set({ role: "member" }).where(eq(groupMembers.userId, mew));
+    await owner.db.update(groupMembers).set({ role: "owner" }).where(eq(groupMembers.userId, nook));
+    expect(await invitesFor(nook)).toEqual([]);
+    expect(await invitesFor(mew)).toHaveLength(1);
   });
 });
 
