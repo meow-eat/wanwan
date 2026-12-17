@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New wish</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Mitr:wght@500&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:'Fredoka','Mitr',sans-serif}
+.f{width:100%;box-sizing:border-box;border:1.5px solid #F3DAD8;background:#fff;border-radius:14px;padding:10px 14px;font:600 15px 'Nunito','Noto Sans Thai';color:#3A2A31}
+.l{display:block;font-size:12px;font-weight:800;color:#7A6670;margin:0 0 6px;letter-spacing:.02em}
+</style>
+
+<style>body{margin:0;background:#eee;display:flex;justify-content:center}</style></head>
+<body>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFF8F7;font-family:'Nunito','Noto Sans Thai',sans-serif;color:#3A2A31;display:flex;flex-direction:column">
+
+<header style="position:relative;padding:56px 22px 10px;display:flex;align-items:center;justify-content:space-between">
+<a href="WishSolo.html" aria-label="Close" style="width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid #F5E3E1;box-sizing:border-box;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2A31" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<h1 class="h" style="margin:0;font-size:22px;font-weight:600">New wish</h1>
+<img src="../images/M17-seal-wishlist.png" alt="" aria-hidden="true" style="flex:none;width:64px;height:52px;object-fit:contain;pointer-events:none">
+</header>
+
+<form style="flex:1;padding:8px 22px 0;display:flex;flex-direction:column;gap:11px;overflow:hidden">
+<div><label class="l" for="t">WHAT DO YOU WANT TO DO?<span aria-hidden="true" style="color:#B42318;margin-left:3px">*</span></label><input id="t" required class="f" value="Night market in Jodd Fairs"></div>
+
+<div>
+<span class="l">CATEGORY</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" style="border:2px solid #7A3E1D;border-radius:999px;padding:6px 12px;font:800 13px 'Nunito','Noto Sans Thai';background:#FFE3D3;color:#7A3E1D">Eat</button>
+<button type="button" style="border:2px solid transparent;border-radius:999px;padding:6px 12px;font:700 13px 'Nunito','Noto Sans Thai';background:#D9F2E6;color:#215C40">Travel</button>
+<button type="button" style="border:2px solid transparent;border-radius:999px;padding:6px 12px;font:700 13px 'Nunito','Noto Sans Thai';background:#E6E0FF;color:#4A3A8C">Movie</button>
+<button type="button" style="border:2px solid transparent;border-radius:999px;padding:6px 12px;font:700 13px 'Nunito','Noto Sans Thai';background:#FFE4E2;color:#8E3B3A">Activity</button>
+<a href="Categories.html" style="display:inline-block;border:2px dashed #E9C6C3;border-radius:999px;padding:6px 12px;font:700 13px 'Nunito','Noto Sans Thai';background:transparent;color:#7A6670">+ New</a>
+</div>
+</div>
+
+<div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span class="l" style="margin:0">WHEN</span>
+<button type="button" onClick="{{ toggleAllDay }}" style="border:0;border-radius:999px;padding:4px 10px;font:800 12px 'Nunito','Noto Sans Thai';background:{{ adBg }};color:{{ adFg }}">All day</button></div>
+<div style="background:#fff;border:1.5px solid #F3DAD8;border-radius:14px">
+<div style="display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid #FBE7E5;font-size:15px"><span style="width:56px;font-size:12px;font-weight:800;color:#7A6670">Starts</span><span style="flex:1;font-weight:700">Sat, Dec 12</span><sc-if value="{{ timed }}" hint-placeholder-val="{{ true }}"><span style="background:#FCE8E6;border-radius:8px;padding:3px 8px;font-weight:800">18:00</span></sc-if></div>
+<div style="display:flex;align-items:center;padding:10px 14px;font-size:15px"><span style="width:56px;font-size:12px;font-weight:800;color:#7A6670">Ends</span><span style="flex:1;font-weight:700">Sun, Dec 13</span><sc-if value="{{ timed }}" hint-placeholder-val="{{ true }}"><span style="background:#FCE8E6;border-radius:8px;padding:3px 8px;font-weight:800">01:00</span></sc-if></div>
+</div>
+</div>
+
+<div><label class="l" for="p">WHERE</label><input id="p" class="f" value="Jodd Fairs, Rama 9"></div>
+
+<button type="button" style="border:1.5px dashed #E9C6C3;background:transparent;border-radius:14px;padding:10px;font:800 13px 'Nunito','Noto Sans Thai';color:#7A6670">+ Add link or note</button>
+
+
+</form>
+
+<div style="padding:12px 22px 34px">
+<a href="WishSolo.html" style="display:block;text-align:center;background:#F7B2B2;color:#7A2E2E;border-radius:18px;padding:16px;font:800 16px 'Nunito','Noto Sans Thai';">Save wish</a>
+</div>
+</div>
+
+</body></html>
