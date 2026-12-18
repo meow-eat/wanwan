@@ -1,5 +1,7 @@
 import { config } from "@/config";
 
+import { lifecycle } from "./group-lifecycle";
+
 export const copy = {
   appName: "Wanwan",
   tagline: "Plan your days, alone or together.",
@@ -78,6 +80,7 @@ export const copy = {
     notOwner: "Only the owner can do this.",
     groupFull: `This group is full (${config.group.maxMembers} people).`,
     inviteUnavailable: "This invite is no longer valid.",
+    groupArchived: "This group was deleted, so it is read-only.",
     botCheck: "The security check did not pass. Please try again.",
     network: "Could not reach Wanwan. Check your connection.",
     generic: "Something went wrong. Please try again.",
@@ -179,6 +182,7 @@ export const copy = {
     you: "You",
     owner: "Owner",
     invitePeople: "Invite people",
+    ...lifecycle,
   },
   invite: {
     title: "Invite friends",
@@ -205,11 +209,12 @@ export const copy = {
     revokeBody: "Nobody can join with it any more. People already in the group stay.",
     revoked: "Link revoked",
     ownerOnly: "Only the owner can invite people.",
+    archived: "This group was deleted. Restore it to invite people.",
   },
   join: {
     invitedBy: (inviter: string) => `${inviter} invited you to`,
     members: (n: number) => `${n} ${n === 1 ? "member" : "members"} · Friends group`,
-    // "Busy" is set in bold, so the sentence is kept in three parts.
+
     privacyBefore: "Members see your calendar as ",
     privacyBusy: "Busy",
     privacyAfter:
@@ -243,6 +248,7 @@ export const copy = {
     install: "Add to Home screen",
     logout: "Log out",
     logoutTitle: "Log out?",
+    deletedGroups: "Deleted groups",
     logoutBody: "You will need your username and password to come back.",
   },
   profile: { title: "Edit profile", photoSoon: "Profile photos are coming soon." },

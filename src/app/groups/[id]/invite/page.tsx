@@ -14,16 +14,18 @@ export const metadata = { title: copy.invite.title };
 export default async function InvitePage({ params }: { params: Promise<{ id: string }> }) {
   const { user, group } = await requireGroup((await params).id);
   const back = routes.groupMembers(group.id);
-  if (group.role !== "owner") {
+
+  const blocked =
+    group.status === "archived"
+      ? copy.invite.archived
+      : group.role !== "owner"
+        ? copy.invite.ownerOnly
+        : null;
+  if (blocked) {
     return (
       <Screen>
         <PageHeader title={copy.invite.title} back={back} />
-        <EmptyState
-          mascot="oops"
-          title={copy.invite.title}
-          body={copy.invite.ownerOnly}
-          heading="h2"
-        />
+        <EmptyState mascot="oops" title={copy.invite.title} body={blocked} heading="h2" />
       </Screen>
     );
   }

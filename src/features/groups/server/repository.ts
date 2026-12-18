@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { isCurrent } from "@/db/optimistic";
 import { groupMembers, groups, users } from "@/db/schema";
@@ -11,8 +11,10 @@ const summary = {
   kind: groups.kind,
   name: groups.name,
   status: groups.status,
+  archivedAt: groups.archivedAt,
+  purgeAfter: groups.purgeAfter,
   updatedAt: groups.updatedAt,
-  /** Each member's own choice. */
+
   color: groupMembers.color,
   ownerId: groups.ownerId,
 };
@@ -20,7 +22,6 @@ const summary = {
 const myMembership = (userId: string) =>
   and(eq(groupMembers.groupId, groups.id), eq(groupMembers.userId, userId));
 
-/** Active groups only. UUIDv7 ids sort by creation time, so the id is the cursor. */
 export function selectGroups(
   tx: Tx,
   visible: Scope,
@@ -51,7 +52,15 @@ export async function selectGroup(tx: Tx, visible: Scope, userId: string, groupI
   return group;
 }
 
-/** Current members of several groups at once, oldest first. */
+export function selectArchivedGroups(tx: Tx, visible: Scope, userId: string) {
+  return tx
+    .select(summary)
+    .from(groups)
+    .innerJoin(groupMembers, myMembership(userId))
+    .where(and(visible.groups, eq(groups.status, "archived")))
+    .orderBy(desc(groups.archivedAt), asc(groups.id));
+}
+
 export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
   return tx
     .select({
@@ -64,14 +73,13 @@ export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
     .where(
       and(
         inArray(groupMembers.groupId, groupIds),
-        isNull(groupMembers.leftAt),
+        or(isNull(groupMembers.leftAt), eq(groupMembers.leftWithGroup, true)),
         visible.groupMembers,
       ),
     )
     .orderBy(asc(groupMembers.joinedAt), asc(groupMembers.userId));
 }
 
-/** Held until the transaction ends, so parallel requests from one user take turns. */
 export async function lockUser(tx: Tx, userId: string) {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
 }
@@ -98,7 +106,6 @@ export async function insertMember(tx: Tx, values: typeof groupMembers.$inferIns
   await tx.insert(groupMembers).values(values);
 }
 
-/** Only changes the group if nobody saved since `expected`; see `db/optimistic.ts`. */
 export function updateGroupName(tx: Tx, groupId: string, name: string, expected: Date, now: Date) {
   return tx
     .update(groups)
@@ -112,4 +119,28 @@ export async function updateMemberColor(tx: Tx, groupId: string, userId: string,
     .update(groupMembers)
     .set({ color })
     .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+}
+
+export async function leaveGroup(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
+  const { rows } = await tx.execute<{ outcome: "left" | "archived" | null }>(sql`
+    select app_leave_group(${groupId}::uuid, ${now.toISOString()}::timestamptz,
+      ${purgeAfter.toISOString()}::timestamptz) as outcome
+  `);
+  return rows[0]?.outcome ?? null;
+}
+
+export async function archiveGroup(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
+  const { rows } = await tx.execute<{ done: boolean }>(sql`
+    select app_delete_group(${groupId}::uuid, ${now.toISOString()}::timestamptz,
+      ${purgeAfter.toISOString()}::timestamptz) as done
+  `);
+  return rows[0]?.done === true;
+}
+
+export async function restoreGroup(tx: Tx, groupId: string, now: Date, maxGroups: number) {
+  const { rows } = await tx.execute<{ outcome: "restored" | "limit" | null; skipped: number }>(sql`
+    select outcome, skipped
+    from app_restore_group(${groupId}::uuid, ${now.toISOString()}::timestamptz, ${maxGroups}::int)
+  `);
+  return rows[0] ?? { outcome: null, skipped: 0 };
 }

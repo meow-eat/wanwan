@@ -1,9 +1,15 @@
-/** Numbers and limits (spec: "Limits and defaults"). Later-milestone limits are added with their feature. */
 export const config = {
   username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/, suggestions: 2 },
   password: { min: 8, max: 128 },
   nickname: { max: 40 },
-  group: { nameMax: 40, maxPerUser: 20, maxMembers: 20, pageSize: 20, avatarPreview: 2 },
+  group: {
+    nameMax: 40,
+    maxPerUser: 20,
+    maxMembers: 20,
+    archiveDays: 30,
+    pageSize: 20,
+    avatarPreview: 2,
+  },
   invite: { expiryDays: [1, 7, 30], defaultExpiryDays: 7, tokenBytes: 16 },
   timezone: { fallback: "Asia/Bangkok", maxLength: 64 },
   session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24, userAgentMaxLength: 255 },

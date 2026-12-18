@@ -16,7 +16,7 @@
   --text-small: 0.8125rem;
   --text-body: 0.875rem;
   --text-row: 0.9375rem;
-  --text-field: 1rem; /* below 16px iOS zooms into a focused field */
+  --text-field: 1rem;
   --text-field--line-height: 1.5;
   --text-card: 1rem;
   --text-heading: 1.375rem;
@@ -29,10 +29,11 @@
   --container-app: 480px;
   --container-intro: 300px;
 
-  --spacing-field: 16px; /* between form fields */
+  --spacing-field: 16px;
+  --spacing-section: 28px;
   --spacing-auth: 30px;
   --spacing-button-y: 15px;
-  --spacing-row-min: 52px;
+  --spacing-row-min: 58px;
   --spacing-avatar: 46px;
   --spacing-qr: 200px;
   --spacing-switch-width: 50px;

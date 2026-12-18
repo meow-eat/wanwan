@@ -15,6 +15,7 @@ export const errorStatus = {
   USERNAME_TAKEN: 409,
   GROUP_LIMIT: 409,
   GROUP_FULL: 409,
+  GROUP_ARCHIVED: 409,
   RATE_LIMITED: 429,
   INTERNAL: 500,
 } as const;
@@ -24,7 +25,6 @@ export type ErrorCode = keyof typeof errorStatus;
 export type FieldErrorKey = keyof typeof copy.fieldErrors;
 
 export type ErrorDetails = {
-  /** Field name -> message key in `copy.fieldErrors`. */
   fields?: Record<string, FieldErrorKey>;
   attemptsLeft?: number;
   retryAfterMinutes?: number;

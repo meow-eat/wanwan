@@ -12,6 +12,7 @@ import { owner, truncate } from "@/test/owner-db";
 
 import { createGroup, getGroup, listGroups } from "./service";
 
+const NOW = new Date("2026-12-18T00:00:00Z");
 const { maxPerUser } = config.group;
 
 const create = async (cookie: string, body: unknown) => {
@@ -26,7 +27,6 @@ const patch = async (id: string, cookie: string, body: unknown) => {
   return { status: response.status, body: await response.json() };
 };
 
-/** Sends the `updatedAt` the group has now, like an editor that has just loaded it. */
 const patchCurrent = async (id: string, cookie: string, body: Record<string, unknown>) => {
   const { updatedAt } = await currentGroup(id);
   return patch(id, cookie, { ...body, updatedAt: updatedAt.toISOString() });
@@ -37,7 +37,7 @@ const currentGroup = async (id: string) => {
 };
 
 const make = (userId: string, name = "Crew") =>
-  createGroup(getDb(), userId, { name, color: "group-blue" });
+  createGroup(getDb(), userId, { name, color: "group-blue" }, NOW);
 
 let pim: Account;
 let nook: Account;
@@ -56,7 +56,7 @@ describe("creating a group", () => {
   it("makes the creator the owner and lists it", async () => {
     const { status, body } = await create(pim.cookie, { name: "  แก๊งวันหยุด " });
     expect(status).toBe(201);
-    const group = await getGroup(getDb(), pim.id, body.group.id);
+    const group = await getGroup(getDb(), pim.id, body.group.id, NOW);
     expect(group).toMatchObject({
       name: "แก๊งวันหยุด",
       kind: "friends",
@@ -64,8 +64,8 @@ describe("creating a group", () => {
       color: "group-duo",
       memberCount: 1,
     });
-    expect((await listGroups(getDb(), pim.id)).groups.map((g) => g.id)).toEqual([group.id]);
-    expect((await listGroups(getDb(), nook.id)).groups).toEqual([]);
+    expect((await listGroups(getDb(), pim.id, NOW)).groups.map((g) => g.id)).toEqual([group.id]);
+    expect((await listGroups(getDb(), nook.id, NOW)).groups).toEqual([]);
   });
 
   it.each([
@@ -111,7 +111,7 @@ describe("listing", () => {
     const first = await make(pim.id, "Old");
     await owner.db.update(groups).set({ status: "archived" }).where(eq(groups.id, first.id));
     for (let i = 0; i < maxPerUser; i++) await make(pim.id);
-    const list = await listGroups(getDb(), pim.id);
+    const list = await listGroups(getDb(), pim.id, NOW);
     expect(list.groups).toHaveLength(maxPerUser);
     expect(list.groups.map((g) => g.id)).not.toContain(first.id);
     expect(list.nextCursor).toBeNull();
@@ -120,12 +120,12 @@ describe("listing", () => {
   it("previews members and pages with a cursor", async () => {
     const { id } = await make(pim.id);
     await owner.db.insert(groupMembers).values({ groupId: id, userId: nook.id });
-    const list = await listGroups(getDb(), nook.id);
+    const list = await listGroups(getDb(), nook.id, NOW);
     expect(list).toMatchObject({
       nextCursor: null,
       groups: [{ memberCount: 2, preview: [{ nickname: "pim" }, { nickname: "nook" }] }],
     });
-    expect((await listGroups(getDb(), nook.id, id)).groups).toEqual([]);
+    expect((await listGroups(getDb(), nook.id, NOW, id)).groups).toEqual([]);
   });
 });
 
@@ -138,7 +138,7 @@ describe("changing a group", () => {
   });
 
   it("lets the owner rename it and moves updatedAt", async () => {
-    const before = await getGroup(getDb(), pim.id, groupId);
+    const before = await getGroup(getDb(), pim.id, groupId, NOW);
     const { status, body } = await patchCurrent(groupId, pim.cookie, { name: "Renamed" });
     expect(status).toBe(200);
     expect(body.group.name).toBe("Renamed");
@@ -150,15 +150,15 @@ describe("changing a group", () => {
       status: 403,
       body: { error: { code: "NOT_OWNER" } },
     });
-    expect((await getGroup(getDb(), pim.id, groupId)).name).toBe("Crew");
+    expect((await getGroup(getDb(), pim.id, groupId, NOW)).name).toBe("Crew");
   });
 
   it("does not let the database rename it for a member either", async () => {
     await expect(
-      scoped(getDb(), nook.id, (tx) => tx.update(groups).set({ name: "Mine now" })),
+      scoped(getDb(), nook.id, (tx) => tx.update(groups).set({ name: "Mine now" }), NOW),
     ).rejects.toMatchObject({ cause: { code: "42501" } });
-    await scoped(getDb(), pim.id, (tx) => tx.update(groups).set({ name: "Still mine" }));
-    expect((await getGroup(getDb(), pim.id, groupId)).name).toBe("Still mine");
+    await scoped(getDb(), pim.id, (tx) => tx.update(groups).set({ name: "Still mine" }), NOW);
+    expect((await getGroup(getDb(), pim.id, groupId, NOW)).name).toBe("Still mine");
   });
 
   it("takes the owner from groups.owner_id, not from the member role", async () => {
@@ -171,15 +171,15 @@ describe("changing a group", () => {
       .set({ role: "owner" })
       .where(eq(groupMembers.userId, nook.id));
     expect((await patchCurrent(groupId, nook.cookie, { name: "x" })).status).toBe(403);
-    const group = await getGroup(getDb(), pim.id, groupId);
+    const group = await getGroup(getDb(), pim.id, groupId, NOW);
     expect(group.role).toBe("owner");
     expect(group.members.map((m) => m.role)).toEqual(["owner", "member"]);
   });
 
   it("keeps each member's colour separate", async () => {
     await patchCurrent(groupId, nook.cookie, { color: "group-green" });
-    expect((await getGroup(getDb(), nook.id, groupId)).color).toBe("group-green");
-    expect((await getGroup(getDb(), pim.id, groupId)).color).toBe("group-blue");
+    expect((await getGroup(getDb(), nook.id, groupId, NOW)).color).toBe("group-green");
+    expect((await getGroup(getDb(), pim.id, groupId, NOW)).color).toBe("group-blue");
   });
 
   it("answers 404 to an outsider", async () => {

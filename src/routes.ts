@@ -14,6 +14,7 @@ export const routes = {
   settings: "/settings",
   editProfile: "/settings/profile",
   timezone: "/settings/timezone",
+  deletedGroups: "/settings/deleted-groups",
   security: "/settings/security",
   changePassword: "/settings/security/password",
   newRecoveryCode: "/settings/security/recovery-code",
@@ -39,4 +40,6 @@ export const apiRoutes = {
   groupInvites: (id: string) => `/api/groups/${id}/invites`,
   invite: (id: string) => `/api/invites/${id}`,
   join: (token: string) => `/api/join/${token}`,
+  leaveGroup: (id: string) => `/api/groups/${id}/leave`,
+  restoreGroup: (id: string) => `/api/groups/${id}/restore`,
 } as const;

@@ -4,9 +4,12 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClass } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
 import { iconSize } from "@/components/ui/icon-size";
 import { config } from "@/config";
 import { copy } from "@/copy";
+import { DeleteGroupButton } from "@/features/groups/components/DeleteGroupButton";
+import { LeaveGroupButton } from "@/features/groups/components/LeaveGroupButton";
 import { requireGroup } from "@/features/groups/server/current";
 import { routes } from "@/routes";
 
@@ -22,10 +25,6 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
       <Card>
         <ul>
           {group.members.map((member) => {
-            const notes = [
-              member.userId === user.id && copy.groups.you,
-              member.role === "owner" && copy.groups.owner,
-            ].filter(Boolean);
             return (
               <li
                 key={member.userId}
@@ -34,20 +33,40 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
                 <Avatar name={member.nickname} seed={member.userId} />
                 <span className="min-w-0 flex-1">
                   <b className="text-row block font-bold break-words">{member.nickname}</b>
-                  {notes.length > 0 && (
-                    <span className="text-text-muted text-meta block">{notes.join(" · ")}</span>
+                  {member.userId === user.id && (
+                    <span className="text-text-muted text-meta block">{copy.groups.you}</span>
                   )}
                 </span>
+                {member.role === "owner" && <Chip>{copy.groups.owner}</Chip>}
               </li>
             );
           })}
         </ul>
       </Card>
-      {group.role === "owner" && group.kind === "friends" && (
-        <Link href={routes.groupInvite(group.id)} className={buttonClass("secondary", "mt-3")}>
+      {group.status === "active" && group.role === "owner" && group.kind === "friends" && (
+        <Link href={routes.groupInvite(group.id)} className={buttonClass("tint", "mt-3")}>
           <UserPlus size={iconSize.sm} aria-hidden />
           {copy.groups.invitePeople}
         </Link>
+      )}
+      {group.status === "active" && (
+        <>
+          <SectionTitle>{copy.groups.settingsTitle}</SectionTitle>
+          <Card>
+            <LeaveGroupButton
+              groupId={group.id}
+              name={group.name}
+              isOwner={group.role === "owner"}
+            />
+            {group.role === "owner" && (
+              <DeleteGroupButton
+                groupId={group.id}
+                name={group.name}
+                memberCount={group.memberCount}
+              />
+            )}
+          </Card>
+        </>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ export const colors = {
   "surface-tint": "#FCE8E6",
   "surface-pink": "#FFE4E2",
   "border": "#F5E3E1",
+  "border-banner": "#F5CFCB",
   "border-field": "#F3DAD8",
   "divider": "#FBE7E5",
   "border-dashed": "#E8C9C6",

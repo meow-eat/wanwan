@@ -28,12 +28,11 @@ let mew: Account;
 let crew: string;
 
 const makeGroup = async (account: Account, name = "Weekend crew") =>
-  (await createGroup(getDb(), account.id, { name, color: "group-blue" })).id;
+  (await createGroup(getDb(), account.id, { name, color: "group-blue" }, START)).id;
 
 const tokenOf = (url: string) => url.split("/").at(-1)!;
 const ip = (n: number) => `10.0.0.${n}`;
 
-/** Adds members straight into the table, past the service, to get a group near the limit. */
 async function addMembers(groupId: string, count: number) {
   const rows = await owner.db
     .insert(users)
@@ -123,7 +122,7 @@ describe("creating a link", () => {
     const ok = await createRoute(jsonRequest("POST", pim.cookie, {}), params);
     expect(ok.status).toBe(201);
     const { invite: made } = await ok.json();
-    // The route uses the real clock.
+
     const days = (Date.parse(made.expiresAt) - Date.now()) / addDays(new Date(0), 1).getTime();
     expect(days).toBeCloseTo(config.invite.defaultExpiryDays, 2);
 

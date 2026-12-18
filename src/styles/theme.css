@@ -9,6 +9,7 @@
   --color-surface-tint: #FCE8E6; /* Segmented-control track, secondary pill buttons */
   --color-surface-pink: #FFE4E2; /* Pink badges and chips */
   --color-border: #F5E3E1; /* Card borders */
+  --color-border-banner: #F5CFCB; /* Border of the rose notice banner (deleted group) */
   --color-border-field: #F3DAD8; /* Input borders */
   --color-divider: #FBE7E5; /* Lines between rows */
   --color-border-dashed: #E8C9C6; /* Dashed add-buttons and empty slots */
