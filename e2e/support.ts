@@ -56,3 +56,14 @@ export async function registerAccount(baseURL: string, nickname: string, usernam
   await api.dispose();
   expect(response.ok()).toBe(true);
 }
+
+/**
+ * Logs in on the Log in page. It waits until the page is idle first: a field filled before React
+ * takes over the form is wiped, which showed up as an empty Username right after a fresh build.
+ */
+export async function logIn(page: Page, username: string) {
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel(/^Password/).fill("password123");
+  await page.getByRole("button", { name: "Log in" }).click();
+}

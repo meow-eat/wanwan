@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   expectAccessible,
   finishSignup,
+  logIn,
   makeInviteLink,
   openInviteScreen,
   registerAccount,
@@ -68,9 +69,7 @@ test("someone with an account opens the link, logs in from Sign up and lands bac
   await second.goto(url);
   await second.getByRole("link", { name: "Join group" }).click();
   await second.getByRole("link", { name: "Log in" }).click();
-  await second.getByLabel("Username").fill("nook_login");
-  await second.getByLabel(/^Password/).fill("password123");
-  await second.getByRole("button", { name: "Log in" }).click();
+  await logIn(second, "nook_login");
 
   await expect(second).toHaveURL(url);
   await second.getByRole("button", { name: "Join group" }).click();
