@@ -33,9 +33,14 @@ export function newSessionToken(): string {
   return randomBytes(config.session.tokenBytes).toString("base64url");
 }
 
+/** Secrets that must not be recoverable from the database (sessions, invite links) store this. */
+export function sha256Hex(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
 /** Only this hash is stored, so a leaked database cannot be used to sign in. */
 export function sessionIdFor(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+  return sha256Hex(token);
 }
 
 function sign(token: string, secret: string): string {

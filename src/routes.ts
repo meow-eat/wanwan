@@ -20,6 +20,8 @@ export const routes = {
   group: (id: string) => `/groups/${id}`,
   groupMembers: (id: string) => `/groups/${id}/members`,
   groupMoney: (id: string) => `/groups/${id}/money`,
+  groupInvite: (id: string) => `/groups/${id}/invite`,
+  join: (token: string) => `/join/${token}`,
   groupMemories: (id: string) => `/groups/${id}/memories`,
 } as const;
 
@@ -34,4 +36,7 @@ export const apiRoutes = {
   health: "/api/health",
   groups: "/api/groups",
   group: (id: string) => `/api/groups/${id}`,
+  groupInvites: (id: string) => `/api/groups/${id}/invites`,
+  invite: (id: string) => `/api/invites/${id}`,
+  join: (token: string) => `/api/join/${token}`,
 } as const;
