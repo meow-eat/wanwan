@@ -10,8 +10,10 @@ const now = new Date("2026-12-17T10:00:00Z");
 
 describe("session", () => {
   it("gives the cookie the same length as the session", () => {
-    const now = new Date("2027-01-01T00:00:00Z");
-    expect(sessionMaxAgeSeconds(30) * 1000).toBe(sessionExpiry(now, 30).getTime() - now.getTime());
+    const start = new Date("2027-01-01T00:00:00Z");
+    expect(sessionMaxAgeSeconds(30) * 1000).toBe(
+      sessionExpiry(start, 30).getTime() - start.getTime(),
+    );
   });
 
   it("expires after the ttl", () => {

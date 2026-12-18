@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { config } from "@/config";
+import { sessionExpiry, sessionMaxAgeSeconds } from "@/domain/session";
 
 import { SESSION_COOKIE, sessionCookieOptions, sessionSetCookie } from "./cookie";
 
-const maxAge = config.session.ttlDays * 24 * 60 * 60;
+const maxAge = sessionMaxAgeSeconds(config.session.ttlDays);
 
 describe("session cookie", () => {
+  it("lasts as long as the session in the database", () => {
+    const start = new Date("2027-01-01T00:00:00Z");
+    const lifetime = sessionExpiry(start, config.session.ttlDays).getTime() - start.getTime();
+    expect(sessionCookieOptions("https://wanwan.example").maxAge * 1000).toBe(lifetime);
+  });
+
   it("sets the signed value with the session lifetime, over https", () => {
     expect(sessionSetCookie("abc.def", "https://wanwan.example")).toBe(
       `${SESSION_COOKIE}=abc.def; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}; Secure`,

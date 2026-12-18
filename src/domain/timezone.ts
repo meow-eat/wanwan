@@ -1,9 +1,9 @@
 /** The one place that picks how dates are written, so a locale setting later changes one line. */
-const locale = "en-GB";
+const DATE_LOCALE = "en-GB";
 
 export function isValidTimezone(value: string): boolean {
   try {
-    new Intl.DateTimeFormat(locale, { timeZone: value });
+    new Intl.DateTimeFormat(DATE_LOCALE, { timeZone: value });
     return true;
   } catch {
     return false;
@@ -15,7 +15,7 @@ export function timezoneCity(value: string): string {
 }
 
 export function formatDay(value: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(DATE_LOCALE, {
     timeZone,
     day: "numeric",
     month: "short",
@@ -25,7 +25,7 @@ export function formatDay(value: Date, timeZone: string): string {
 
 /** The heading of the Today page: weekday, month and day. */
 export function formatToday(value: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(DATE_LOCALE, {
     timeZone,
     weekday: "short",
     month: "short",

@@ -5,19 +5,18 @@ import { sql } from "drizzle-orm";
 
 import { config } from "@/config";
 import { getDb } from "@/db/client";
+import { diskUsedPercent } from "@/domain/disk";
 import { env } from "@/lib/env";
 import { route } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
-
-const PERCENT = 100;
 
 async function checkDisk() {
   const dir = env().UPLOAD_DIR;
   await mkdir(dir, { recursive: true });
   await access(dir, constants.W_OK);
   const stats = await statfs(dir);
-  const usedPercent = Math.round((1 - stats.bavail / stats.blocks) * PERCENT);
+  const usedPercent = diskUsedPercent(stats.blocks, stats.bavail);
   return { status: usedPercent >= config.health.diskWarnPercent ? "warn" : "ok", usedPercent };
 }
 
