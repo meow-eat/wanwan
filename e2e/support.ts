@@ -2,8 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, request } from "@playwright/test";
 
 export async function expectAccessible(page: Page, name: string) {
-  // Next streams the title in; wait for it before scanning.
+  // Next streams the page body in after the loading skeleton and swaps it in. A scan during the
+  // swap reports a missing h1 that the finished page has, so wait until the page is still.
   await expect(page).toHaveTitle(/.+/);
+  await expect(page.locator("h1").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(
     violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
