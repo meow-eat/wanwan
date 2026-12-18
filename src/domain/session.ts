@@ -1,8 +1,9 @@
+import { addDays } from "./days";
+
 const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
 
 export function sessionExpiry(now: Date, ttlDays: number): Date {
-  return new Date(now.getTime() + ttlDays * DAY_MS);
+  return addDays(now, ttlDays);
 }
 
 export function isExpired(expiresAt: Date, now: Date): boolean {

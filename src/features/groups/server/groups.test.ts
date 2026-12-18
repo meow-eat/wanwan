@@ -1,51 +1,26 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { POST as signupRoute } from "@/app/api/auth/signup/route";
 import { PATCH as patchRoute } from "@/app/api/groups/[id]/route";
 import { POST as createRoute } from "@/app/api/groups/route";
 import { config } from "@/config";
 import { getDb } from "@/db/client";
-import { groupMembers, groups, users } from "@/db/schema";
+import { groupMembers, groups } from "@/db/schema";
 import { scoped } from "@/db/scope";
+import { type Account, jsonRequest, signUp } from "@/test/accounts";
 import { owner, truncate } from "@/test/owner-db";
 
 import { createGroup, getGroup, listGroups } from "./service";
 
-const ORIGIN = "http://localhost:3000";
 const { maxPerUser } = config.group;
 
-type Account = { id: string; cookie: string };
-
-async function signUp(username: string): Promise<Account> {
-  const response = await signupRoute(
-    request("POST", "", {
-      username,
-      nickname: username,
-      password: "password123",
-      timezone: "Asia/Bangkok",
-    }),
-  );
-  const cookie = response.headers.get("set-cookie")!.split(";")[0]!;
-  const [user] = await owner.db.select().from(users).where(eq(users.username, username));
-  return { id: user!.id, cookie };
-}
-
-function request(method: string, cookie: string, body: unknown) {
-  return new Request(`${ORIGIN}/api/test`, {
-    method,
-    headers: { origin: ORIGIN, ...(cookie ? { cookie } : {}) },
-    body: JSON.stringify(body),
-  });
-}
-
 const create = async (cookie: string, body: unknown) => {
-  const response = await createRoute(request("POST", cookie, body));
+  const response = await createRoute(jsonRequest("POST", cookie, body));
   return { status: response.status, body: await response.json() };
 };
 
 const patch = async (id: string, cookie: string, body: unknown) => {
-  const response = await patchRoute(request("PATCH", cookie, body), {
+  const response = await patchRoute(jsonRequest("PATCH", cookie, body), {
     params: Promise.resolve({ id }),
   });
   return { status: response.status, body: await response.json() };

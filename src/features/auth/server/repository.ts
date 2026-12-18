@@ -114,6 +114,12 @@ export async function countAttempt(db: Db, key: string, windowSeconds: number, n
   return row;
 }
 
+/** Reads without counting: the join limit counts only failures, so a look must not use it up. */
+export async function findAttempt(db: Db, key: string) {
+  const [row] = await db.select().from(rateLimits).where(eq(rateLimits.key, key));
+  return row;
+}
+
 export async function restartWindow(db: Db, key: string, now: Date) {
   await db.update(rateLimits).set({ windowStart: now }).where(eq(rateLimits.key, key));
 }

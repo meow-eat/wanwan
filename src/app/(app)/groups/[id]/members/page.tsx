@@ -1,8 +1,14 @@
+import { UserPlus } from "lucide-react";
+import Link from "next/link";
+
 import { Avatar } from "@/components/ui/Avatar";
+import { buttonClass } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
+import { iconSize } from "@/components/ui/icon-size";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import { requireGroup } from "@/features/groups/server/current";
+import { routes } from "@/routes";
 
 export const metadata = { title: copy.groups.membersTab };
 
@@ -37,6 +43,12 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
           })}
         </ul>
       </Card>
+      {group.role === "owner" && group.kind === "friends" && (
+        <Link href={routes.groupInvite(group.id)} className={buttonClass("secondary", "mt-3")}>
+          <UserPlus size={iconSize.sm} aria-hidden />
+          {copy.groups.invitePeople}
+        </Link>
+      )}
     </div>
   );
 }

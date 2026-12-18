@@ -11,6 +11,7 @@ import { Mascot } from "@/components/ui/Mascot";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { copy } from "@/copy";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
+import { withNext } from "@/lib/return-path";
 import { apiRoutes, routes } from "@/routes";
 
 import { useAuthForm } from "../hooks/use-auth-form";
@@ -18,14 +19,14 @@ import { recoveryStorage } from "../recovery-storage";
 import { Turnstile } from "./Turnstile";
 import { UsernameField } from "./UsernameField";
 
-export function LoginForm({ siteKey }: { siteKey: string }) {
+export function LoginForm({ siteKey, next }: { siteKey: string; next?: string }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const { onSubmit, error, busy, resetKey } = useAuthForm({
     path: apiRoutes.login,
     onSuccess: () => {
       recoveryStorage.clear();
-      router.replace(routes.home);
+      router.replace(next ?? routes.home);
       router.refresh();
     },
   });
@@ -74,7 +75,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
       <p className="text-text-muted text-body mt-5 text-center">
         {copy.login.newHere}{" "}
         <Link
-          href={routes.signup}
+          href={withNext(routes.signup, next)}
           className="text-accent inline-block py-2 font-extrabold underline"
         >
           {copy.login.create}

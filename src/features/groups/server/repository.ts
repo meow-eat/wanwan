@@ -2,7 +2,6 @@ import "server-only";
 
 import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
-import type { Db } from "@/db/client";
 import { groupMembers, groups, users } from "@/db/schema";
 import type { Scope, Tx } from "@/db/scope";
 
@@ -107,16 +106,4 @@ export async function updateMemberColor(tx: Tx, groupId: string, userId: string,
     .update(groupMembers)
     .set({ color })
     .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
-}
-
-type InvitePreview = { groupName: string; inviterNickname: string; memberCount: number };
-
-/** For visitors without a session: goes through the database function, not the tables. */
-export async function findInvitePreview(db: Db, tokenHash: string, now: Date) {
-  const { rows } = await db.execute<InvitePreview>(sql`
-    select group_name as "groupName", inviter_nickname as "inviterNickname",
-      member_count as "memberCount"
-    from app_invite_preview(${tokenHash}, ${now.toISOString()}::timestamptz)
-  `);
-  return rows[0];
 }
