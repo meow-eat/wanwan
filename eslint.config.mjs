@@ -25,8 +25,8 @@ const config = [
   },
   { files: ["scripts/*.mjs"], rules: { "no-console": "off" } },
 
-  // Maintainability rules (see "Code quality rules" in CLAUDE.md). Start as "warn" so the existing
-  // code can be cleaned up step by step; switch to "error" once `pnpm lint` shows no warnings.
+  // Maintainability rules (see "Code quality rules" in CLAUDE.md). All are errors: `pnpm lint` has
+  // no warnings, so a new violation must be fixed, not left in.
   {
     plugins: { "simple-import-sort": simpleImportSort, unicorn },
     rules: {
@@ -36,12 +36,12 @@ const config = [
       // One naming style for files: `kebab-case.ts`, or `PascalCase.tsx` for components.
       "unicorn/filename-case": ["error", { cases: { kebabCase: true, pascalCase: true } }],
       // Size and complexity: the "split above ~150 lines" rule, now checked by a tool.
-      "max-lines": ["warn", { max: 300, skipBlankLines: true, skipComments: true }],
-      "max-lines-per-function": ["warn", { max: 80, skipBlankLines: true, skipComments: true }],
-      complexity: ["warn", 10],
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", 10],
       // Config is read through `env()` (validated once), never straight from `process.env`.
       "no-restricted-properties": [
-        "warn",
+        "error",
         {
           object: "process",
           property: "env",
@@ -53,7 +53,7 @@ const config = [
   // React components are mostly markup, so they get a longer limit than plain functions.
   {
     files: ["**/*.tsx"],
-    rules: { "max-lines-per-function": ["warn", { max: 150, skipBlankLines: true }] },
+    rules: { "max-lines-per-function": ["error", { max: 150, skipBlankLines: true }] },
   },
   // Tests wrap many cases in one `describe`, and the schema is one long list of tables.
   {

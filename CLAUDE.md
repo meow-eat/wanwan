@@ -66,7 +66,7 @@ If the spec is silent or contradicts a screen, ask the user (AskUserQuestion) in
 - **Shared test helpers live in `src/test/`.** Do not copy `request()`, `cookieOf()` or similar into each test file.
 - **No second copy of the app** in the repo tree (no `wanwan-ci/`-style folders). Use git branches.
 - **File names:** `kebab-case.ts`, or `PascalCase.tsx` for a component. Imports are sorted automatically (`eslint --fix`).
-- **Size limits are enforced by `pnpm lint`:** file <= 300 lines, function <= 80 lines (components <= 150), complexity <= 10. A warning is a to-do, not noise: fix it or split the code. Never raise a limit or add `eslint-disable` to silence it without a comment saying why.
+- **Size limits are enforced by `pnpm lint`:** file <= 300 lines, function <= 80 lines (components <= 150), complexity <= 10. These are lint errors: fix them or split the code. Never raise a limit or add `eslint-disable` to silence it without a comment saying why.
 - Migrations are forward-only; never edit a merged migration. Provide a seed script.
 - Add a dependency only when really needed; check size, licence and maintenance first.
 

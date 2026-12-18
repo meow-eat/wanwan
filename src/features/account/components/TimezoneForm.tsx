@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
@@ -13,12 +12,13 @@ import { timezoneCity } from "@/domain/timezone";
 import { errorMessage } from "@/lib/api-client";
 import { useApiForm } from "@/lib/use-api-form";
 import { useClientValue } from "@/lib/use-client-value";
+import { useLeaveTo } from "@/lib/use-leave-to";
 import { apiRoutes, routes } from "@/routes";
 
 const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function TimezoneForm({ saved, auto }: { saved: string; auto: boolean }) {
-  const router = useRouter();
+  const leaveToSettings = useLeaveTo(routes.settings);
   const device = useClientValue(deviceZone, saved);
   const [mode, setMode] = useState<"device" | "choose">(auto ? "device" : "choose");
   const [zone, setZone] = useState(saved);
@@ -30,10 +30,7 @@ export function TimezoneForm({ saved, auto }: { saved: string; auto: boolean }) 
     path: apiRoutes.me,
     method: "PATCH",
     extra: () => ({ timezone: mode === "device" ? device : zone, timezoneAuto: mode === "device" }),
-    onSuccess: () => {
-      router.replace(routes.settings);
-      router.refresh();
-    },
+    onSuccess: leaveToSettings,
   });
   const message = error ? errorMessage(error) : undefined;
 

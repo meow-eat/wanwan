@@ -12,6 +12,8 @@ import { errorMessage, fieldMessage } from "@/lib/api-client";
 import { useApiForm } from "@/lib/use-api-form";
 import { apiRoutes } from "@/routes";
 
+import { CurrentPasswordField } from "./CurrentPasswordField";
+
 export function PasswordForm() {
   const [toast, setToast] = useState<string | null>(null);
   const { onSubmit, error, busy } = useApiForm({
@@ -26,20 +28,7 @@ export function PasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-field">
       {message && <Alert>{message}</Alert>}
-      <FormField
-        name="password"
-        label={copy.fields.currentPassword}
-        required
-        error={fieldMessage(error, "password")}
-      >
-        {(control) => (
-          <PasswordInput
-            {...control}
-            placeholder={copy.placeholders.currentPassword}
-            autoComplete="current-password"
-          />
-        )}
-      </FormField>
+      <CurrentPasswordField error={fieldMessage(error, "password")} />
       <FormField
         name="newPassword"
         label={copy.fields.newPassword}
