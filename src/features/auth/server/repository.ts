@@ -69,6 +69,7 @@ export async function findSession(db: Db, id: string) {
         id: users.id,
         username: users.username,
         nickname: users.nickname,
+        avatarPath: users.avatarPath,
         timezone: users.timezone,
         timezoneAuto: users.timezoneAuto,
         hideByDefault: users.hideByDefault,

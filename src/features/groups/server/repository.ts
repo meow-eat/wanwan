@@ -73,6 +73,7 @@ export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
       groupId: groupMembers.groupId,
       userId: groupMembers.userId,
       nickname: users.nickname,
+      avatarPath: users.avatarPath,
     })
     .from(groupMembers)
     .innerJoin(users, eq(users.id, groupMembers.userId))

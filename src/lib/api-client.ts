@@ -5,18 +5,10 @@ import type { ErrorCode, ErrorDetails } from "./errors";
 export type ApiError = ErrorDetails & { code: ErrorCode | "NETWORK" };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
-export async function api<T = unknown>(
-  path: string,
-  method: "POST" | "PATCH" | "DELETE",
-  body: unknown = {},
-): Promise<ApiResult<T>> {
+async function send<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
   let response: Response;
   try {
-    response = await fetch(path, {
-      method,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    response = await fetch(path, init);
   } catch {
     return { ok: false, error: { code: "NETWORK" } };
   }
@@ -27,6 +19,24 @@ export async function api<T = unknown>(
   return { ok: false, error: json?.error ?? { code: "INTERNAL" } };
 }
 
+export function api<T = unknown>(
+  path: string,
+  method: "POST" | "PATCH" | "DELETE",
+  body: unknown = {},
+): Promise<ApiResult<T>> {
+  return send<T>(path, {
+    method,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+/** The browser sets the multipart headers itself. */
+export function upload<T = unknown>(path: string, form: FormData): Promise<ApiResult<T>> {
+  return send<T>(path, { method: "POST", body: form });
+}
+
+/** These errors are shown next to a field, so there is no banner text. */
 const shownOnField = new Set<ApiError["code"]>(["VALIDATION", "BAD_PASSWORD", "USERNAME_TAKEN"]);
 
 const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>> = {
@@ -41,6 +51,9 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   INVITE_UNAVAILABLE: () => copy.errors.inviteUnavailable,
   GROUP_ARCHIVED: () => copy.errors.groupArchived,
   NOT_OWNER: () => copy.errors.notOwner,
+  FILE_TOO_LARGE: () => copy.photo.tooLarge,
+  NOT_A_PHOTO: () => copy.photo.notAPhoto,
+  HEIC_REJECTED: () => copy.photo.heic,
   BOT_CHECK_FAILED: () => copy.errors.botCheck,
   NETWORK: () => copy.errors.network,
 };

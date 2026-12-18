@@ -14,7 +14,11 @@ export function rateLimited(windowStart: Date, rule: Rule, now: Date): AppError 
   });
 }
 
-export async function takeAttempt({ db, clock }: AuthDeps, key: string, rule: Rule) {
+export async function takeAttempt(
+  { db, clock }: Pick<AuthDeps, "db" | "clock">,
+  key: string,
+  rule: Rule,
+) {
   const now = clock.now();
   const row = await countAttempt(db, key, rule.windowSeconds, now);
   if (row.count > rule.limit) throw rateLimited(row.windowStart, rule, now);

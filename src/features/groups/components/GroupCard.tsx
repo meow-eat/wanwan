@@ -6,6 +6,7 @@ import { Chip } from "@/components/ui/Chip";
 import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
 import type { GroupColor } from "@/domain/enums";
+import { avatarSrc } from "@/features/avatar/avatar-src";
 import { cn } from "@/lib/cn";
 import { routes } from "@/routes";
 
@@ -16,7 +17,7 @@ type Props = {
   name: string;
   color: GroupColor;
   memberCount: number;
-  preview: { userId: string; nickname: string }[];
+  preview: { userId: string; nickname: string; avatarPath: string | null }[];
 };
 
 export function GroupCard({ id, name, color, memberCount, preview }: Props) {
@@ -43,7 +44,12 @@ export function GroupCard({ id, name, color, memberCount, preview }: Props) {
       </span>
       <span className="flex flex-none items-center -space-x-2">
         {preview.map((member) => (
-          <Avatar key={member.userId} name={member.nickname} seed={member.userId} />
+          <Avatar
+            key={member.userId}
+            name={member.nickname}
+            seed={member.userId}
+            src={avatarSrc(member.userId, member.avatarPath)}
+          />
         ))}
         {more > 0 && (
           <span className="text-text-muted text-meta pl-3 font-extrabold">

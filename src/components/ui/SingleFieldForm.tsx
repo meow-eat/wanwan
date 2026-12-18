@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -22,11 +22,24 @@ type Props = {
   initial: string;
   submitLabel: string;
   required?: boolean;
+  /** More fields (for example read-only ones) shown under the text field. */
+  children?: ReactNode;
 };
 
 /** A page with one text field and a Save button: the profile name and the private name. */
 export function SingleFieldForm(props: Props) {
-  const { path, leaveTo, name, label, hint, placeholder, initial, submitLabel, required } = props;
+  const {
+    path,
+    leaveTo,
+    name,
+    label,
+    hint,
+    placeholder,
+    initial,
+    submitLabel,
+    required,
+    children,
+  } = props;
   const leave = useLeaveTo(leaveTo);
   const [value, setValue] = useState(initial);
   const { onSubmit, error, busy } = useApiForm({ path, method: "PATCH", onSuccess: leave });
@@ -51,6 +64,7 @@ export function SingleFieldForm(props: Props) {
           />
         )}
       </FormField>
+      {children}
       <Button type="submit" disabled={busy} className="mt-auto">
         {submitLabel}
       </Button>

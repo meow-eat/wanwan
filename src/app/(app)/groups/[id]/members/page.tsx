@@ -8,6 +8,7 @@ import { Chip } from "@/components/ui/Chip";
 import { iconSize } from "@/components/ui/icon-size";
 import { config } from "@/config";
 import { copy } from "@/copy";
+import { avatarSrc } from "@/features/avatar/avatar-src";
 import { DeleteGroupButton } from "@/features/groups/components/DeleteGroupButton";
 import { LeaveGroupButton } from "@/features/groups/components/LeaveGroupButton";
 import { requireGroup } from "@/features/groups/server/current";
@@ -30,7 +31,11 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
                 key={member.userId}
                 className="border-divider flex items-center gap-3 px-3.5 py-2.5 not-first:border-t"
               >
-                <Avatar name={member.nickname} seed={member.userId} />
+                <Avatar
+                  name={member.nickname}
+                  seed={member.userId}
+                  src={avatarSrc(member.userId, member.avatarPath)}
+                />
                 <span className="min-w-0 flex-1">
                   <b className="text-row block font-bold break-words">{member.nickname}</b>
                   {member.userId === user.id && (

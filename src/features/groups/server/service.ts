@@ -1,7 +1,5 @@
 import "server-only";
 
-import { z } from "zod";
-
 import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { assertUpdated } from "@/db/optimistic";
@@ -9,11 +7,10 @@ import { type Scope, scoped, type Tx } from "@/db/scope";
 import { addDays } from "@/domain/days";
 import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
 import { AppError } from "@/lib/errors";
+import { isUuid } from "@/lib/uuid";
 
 import { type CreateGroupInput, unpairSchema, type UpdateGroupInput } from "../schema";
 import * as repo from "./repository";
-
-const isUuid = (value: string) => z.uuid().safeParse(value).success;
 
 const roleOf = (userId: string, ownerId: string): MemberRole =>
   userId === ownerId ? "owner" : "member";
@@ -57,7 +54,7 @@ export async function listGroups(db: Db, userId: string, now: Date, cursor?: str
             memberCount: inGroup.length,
             preview: inGroup
               .slice(0, avatarPreview)
-              .map(({ userId, nickname }) => ({ userId, nickname })),
+              .map(({ userId, nickname, avatarPath }) => ({ userId, nickname, avatarPath })),
           };
         }),
         nextCursor: rows.length > pageSize ? (ids.at(-1) ?? null) : null,
@@ -73,6 +70,7 @@ async function loadGroup(tx: Tx, visible: Scope, userId: string, groupId: string
   const members = (await repo.selectMembers(tx, visible, [groupId])).map((member) => ({
     userId: member.userId,
     nickname: member.nickname,
+    avatarPath: member.avatarPath,
     role: roleOf(member.userId, row.ownerId),
   }));
   return { ...toGroupView(row, userId), members, memberCount: members.length };
