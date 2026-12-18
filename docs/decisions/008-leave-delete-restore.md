@@ -37,9 +37,16 @@ one group take turns, and checks who is asking with `app_current_user_id()`.
   is not `active`, so a link cannot work even if the revoke were missed.
 - **Toast** for restore lives in `ToastProvider` (app layout): the banner that asked for it is gone
   after `router.refresh()`.
-- **CSS in the same PR**: `--spacing-row-min` 52px to 58px and the new `--spacing-section` were
-  asked for by the owner while the screens were being matched. They apply to every list row and
-  section title, not only to this feature.
+- **CSS in the same PR**: `--spacing-row-min` 52px to 58px, the new `--spacing-section`, the `tint`
+  button variant and the restyled Members page are not about leaving or deleting. They apply to
+  every list row, section title and Members screen. The owner chose to keep them in this PR rather
+  than split them out (review of #15).
 - **Lock order** (`0008`): every path that locks both takes the member's user row first, then the
   group row, as `createGroup` and `app_join_invite` do. `app_restore_group` used to take the group
   first, so a restore and a join to the same group could wait for each other.
+- **Backfill in `0007`**: it still uses `left_at = archived_at`, the old rule, once, to flag the
+  members of archives that exist when it runs. That is safe: `0006` created the first archives and
+  the feature had not been released, so the only archives are from development databases, where
+  the old rule was correct unless two people left in the same instant (the bug `0007` fixes). The
+  migrations stay separate because `0006` is already applied on development databases and
+  forward-only migrations are not edited.

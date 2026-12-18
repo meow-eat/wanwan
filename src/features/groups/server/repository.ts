@@ -76,7 +76,6 @@ export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
     })
     .from(groupMembers)
     .innerJoin(users, eq(users.id, groupMembers.userId))
-    .innerJoin(groups, eq(groups.id, groupMembers.groupId))
     .where(
       and(
         inArray(groupMembers.groupId, groupIds),
