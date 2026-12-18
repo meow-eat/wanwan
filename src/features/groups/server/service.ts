@@ -125,12 +125,16 @@ export async function updateGroup(
       assertWritable(group);
       if (input.name !== undefined && input.name !== group.name) {
         if (group.role !== "owner") throw new AppError("NOT_OWNER");
-
         if (!input.updatedAt)
           throw new AppError("VALIDATION", { fields: { updatedAt: "required" } });
         assertUpdated(await repo.updateGroupName(tx, groupId, input.name, input.updatedAt, now));
       }
       if (input.color) await repo.updateMemberColor(tx, groupId, userId, input.color);
+      if (input.partnerNickname !== undefined) {
+        // Only a duo with two people has a "partner" to name.
+        if (group.kind !== "duo" || group.memberCount < 2) throw new AppError("NOT_FOUND");
+        await repo.updateMemberPartnerNickname(tx, groupId, userId, input.partnerNickname);
+      }
       return loadGroup(tx, visible, userId, groupId);
     },
     now,

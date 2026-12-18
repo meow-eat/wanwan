@@ -28,6 +28,8 @@
   --color-warning: #D4A017; /* Waiting, birthdays (icons) */
   --color-warning-text: #5C4600; /* Text on warning-soft */
   --color-warning-soft: #FFF1C2; /* Maybe, special-day background */
+  --color-info-soft: #F3EEFF; /* Reassurance note background (Remove my person) */
+  --color-info-text: #4A3A8C; /* Text on info-soft */
   --color-cat-eat-bg: #FFE3D3; /* Category Eat background */
   --color-cat-eat-fg: #7A3E1D; /* Category Eat text */
   --color-cat-travel-bg: #D9F2E6; /* Category Travel background */

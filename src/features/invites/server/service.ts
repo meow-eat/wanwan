@@ -6,7 +6,7 @@ import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { scoped } from "@/db/scope";
 import type { Clock } from "@/domain/clock";
-import { addDays } from "@/domain/days";
+import { addDays, addHours } from "@/domain/days";
 import { sha256Hex } from "@/features/auth/server/secrets";
 import { assertWritable, getGroup } from "@/features/groups/server/service";
 import { env } from "@/lib/env";
@@ -19,15 +19,28 @@ import * as repo from "./repository";
 
 type Deps = { db: Db; clock: Clock };
 
-async function requireOwnedFriendsGroup(db: Db, userId: string, groupId: string, now: Date) {
+/** Owners only. A member who is not the owner gets 403, someone outside the group 404. */
+async function requireOwnedGroup(db: Db, userId: string, groupId: string, now: Date) {
   const group = await getGroup(db, userId, groupId, now);
   assertWritable(group);
   if (group.role !== "owner") throw new AppError("NOT_OWNER");
+  return group;
+}
 
+async function requireOwnedFriendsGroup(db: Db, userId: string, groupId: string, now: Date) {
+  const group = await requireOwnedGroup(db, userId, groupId, now);
   if (group.kind !== "friends") throw new AppError("NOT_FOUND");
   return group;
 }
 
+/** A duo link is single use and short; it only exists while nobody has joined the duo yet. */
+function termsFor(group: { kind: string; memberCount: number }, days: number, now: Date) {
+  if (group.kind !== "duo") return { expiresAt: addDays(now, days), maxUses: null };
+  if (group.memberCount !== 1) throw new AppError("NOT_FOUND");
+  return { expiresAt: addHours(now, config.duo.inviteHours), maxUses: 1 };
+}
+
+/** The full URL exists only in this response; the database keeps the hash. */
 export async function createInvite(
   { db, clock }: Deps,
   userId: string,
@@ -35,18 +48,22 @@ export async function createInvite(
   input: CreateInviteInput,
 ) {
   const now = clock.now();
-  await requireOwnedFriendsGroup(db, userId, groupId, now);
+  const group = await requireOwnedGroup(db, userId, groupId, now);
+  const terms = termsFor(group, input.expiresInDays, now);
   const token = randomBytes(config.invite.tokenBytes).toString("base64url");
   const invite = await scoped(
     db,
     userId,
-    (tx) =>
-      repo.insertInvite(tx, {
+    async (tx) => {
+      // One personal link at a time: a new one replaces the old.
+      if (group.kind === "duo") await repo.revokeAllInvites(tx, groupId, now);
+      return repo.insertInvite(tx, {
         tokenHash: sha256Hex(token),
         groupId,
         createdBy: userId,
-        expiresAt: addDays(now, input.expiresInDays),
-      }),
+        ...terms,
+      });
+    },
     now,
   );
   const url = new URL(routes.join(token), env().APP_URL).toString();
@@ -101,6 +118,10 @@ export async function joinGroup(deps: Deps, userId: string, token: string, ip: s
   switch (result.outcome) {
     case "unavailable":
       return unavailable(deps, ip);
+    case "has_person":
+      throw new AppError("HAS_PERSON");
+    case "own_link":
+      throw new AppError("OWN_LINK");
     case "full":
       throw new AppError("GROUP_FULL");
     case "group_limit":

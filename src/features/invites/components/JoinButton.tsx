@@ -10,7 +10,7 @@ import { api, type ApiError, errorMessage } from "@/lib/api-client";
 import { apiRoutes, routes } from "@/routes";
 
 /** Joins, then opens the group. If the link just stopped working, the page is shown again. */
-export function JoinButton({ token }: { token: string }) {
+export function JoinButton({ token, label }: { token: string; label: string }) {
   const router = useRouter();
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export function JoinButton({ token }: { token: string }) {
     <>
       {error && <Alert>{errorMessage(error) ?? copy.errors.generic}</Alert>}
       <Button onClick={join} disabled={busy}>
-        {copy.join.join}
+        {label}
       </Button>
     </>
   );

@@ -14,6 +14,13 @@ const name = z
 
 const color = z.enum(groupColors, "invalid");
 
+/** The private name for My person. Empty clears it, so their profile name shows again. */
+const partnerNickname = z
+  .string("invalid")
+  .trim()
+  .refine((value) => [...value].length <= config.nickname.max, "nicknameLong")
+  .transform((value) => value || null);
+
 export const createGroupSchema = z.object({ name, color: color.default(groupColors[0]) });
 
 /**
@@ -21,8 +28,17 @@ export const createGroupSchema = z.object({ name, color: color.default(groupColo
  * does not need it.
  */
 export const updateGroupSchema = z
-  .object({ name: name.optional(), color: color.optional(), updatedAt: updatedAtField.optional() })
-  .refine((value) => value.name !== undefined || value.color !== undefined, "required")
+  .object({
+    name: name.optional(),
+    color: color.optional(),
+    partnerNickname: partnerNickname.optional(),
+    updatedAt: updatedAtField.optional(),
+  })
+  .refine(
+    (value) =>
+      value.name !== undefined || value.color !== undefined || value.partnerNickname !== undefined,
+    "required",
+  )
   .refine((value) => value.name === undefined || value.updatedAt !== undefined, {
     error: "required",
     path: ["updatedAt"],
@@ -30,3 +46,16 @@ export const updateGroupSchema = z
 
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;
 export type UpdateGroupInput = z.infer<typeof updateGroupSchema>;
+
+/** Typed to confirm removing My person. Case does not matter. */
+export const unpairSchema = z.object({
+  confirm: z
+    .string("invalid")
+    .trim()
+    .refine((value) => value.toUpperCase() === config.duo.unpairWord, "invalid"),
+});
+
+/** `{ kind: "duo" }` starts My person; anything else is a friends group. */
+export const startDuoSchema = z.object({ kind: z.literal("duo") });
+
+export const postGroupSchema = z.union([startDuoSchema, createGroupSchema]);

@@ -6,6 +6,7 @@ import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { groupInvites } from "@/db/schema";
 import type { Scope, Tx } from "@/db/scope";
+import type { GroupKind } from "@/domain/enums";
 
 export async function insertInvite(tx: Tx, values: typeof groupInvites.$inferInsert) {
   const [invite] = await tx
@@ -46,19 +47,27 @@ export async function revokeInvite(tx: Tx, visible: Scope, inviteId: string, now
   return rows.length > 0;
 }
 
+export async function revokeAllInvites(tx: Tx, groupId: string, now: Date) {
+  await tx
+    .update(groupInvites)
+    .set({ revokedAt: now })
+    .where(and(eq(groupInvites.groupId, groupId), isNull(groupInvites.revokedAt)));
+}
+
 type InvitePreview = {
   groupName: string;
   inviterNickname: string;
   memberCount: number;
   /** Set only when the viewer is already in the group. */
   memberGroupId: string | null;
+  kind: GroupKind;
 };
 
 /** Visitors without a session use the database function, not the tables (decisions/005). */
 export async function findInvitePreview(db: Pick<Db, "execute">, tokenHash: string, now: Date) {
   const { rows } = await db.execute<InvitePreview>(sql`
     select group_name as "groupName", inviter_nickname as "inviterNickname",
-      member_count as "memberCount", member_group_id as "memberGroupId"
+      member_count as "memberCount", member_group_id as "memberGroupId", kind
     from app_invite_preview(${tokenHash}, ${now.toISOString()}::timestamptz)
   `);
   return rows[0];
@@ -70,6 +79,8 @@ export const joinOutcomes = [
   "full",
   "group_limit",
   "unavailable",
+  "has_person",
+  "own_link",
 ] as const;
 export type JoinOutcome = (typeof joinOutcomes)[number];
 

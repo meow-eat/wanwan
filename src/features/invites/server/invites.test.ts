@@ -106,8 +106,9 @@ describe("creating a link", () => {
     expect((await listInvites(deps, pim.id, crew)).map((i) => i.id)).toEqual([row!.id]);
   });
 
-  it("refuses a duo group", async () => {
+  it("refuses a duo group that already has two people", async () => {
     await owner.db.update(groups).set({ kind: "duo" }).where(eq(groups.id, crew));
+    await owner.db.insert(groupMembers).values({ groupId: crew, userId: nook.id });
     await expect(createInvite(deps, pim.id, crew, { expiresInDays: 7 })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });

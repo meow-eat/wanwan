@@ -253,6 +253,7 @@ describe("invite preview", () => {
     expect(await findInvitePreview(getDb(), "hash", NOW)).toEqual({
       groupName: "Weekend crew",
       inviterNickname: "mew",
+      kind: "friends",
       memberCount: 2,
       memberGroupId: null,
     });

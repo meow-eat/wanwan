@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Screen } from "@/components/layout/Screen";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -13,6 +15,7 @@ export const metadata = { title: copy.invite.title };
 
 export default async function InvitePage({ params }: { params: Promise<{ id: string }> }) {
   const { user, group } = await requireGroup((await params).id);
+  if (group.kind === "duo") redirect(routes.addPerson);
   const back = routes.groupMembers(group.id);
 
   const blocked =

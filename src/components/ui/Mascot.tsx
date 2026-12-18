@@ -22,6 +22,7 @@ export type MascotName = keyof typeof mascots;
 /** Every size a mascot is drawn at, in px. */
 const sizes = {
   hero: { width: 230, height: 170 },
+  pitch: { width: 170, height: 140 },
   empty: { width: 220, height: 150 },
   alert: { width: 190, height: 140 },
   welcome: { width: 150, height: 110 },

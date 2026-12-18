@@ -44,7 +44,7 @@ export function JoinPreview({ token, groupName, inviterNickname, memberCount, si
       </div>
       <div className="px-page flex flex-col gap-2.5 pt-2.5 pb-8">
         {signedIn ? (
-          <JoinButton token={token} />
+          <JoinButton token={token} label={copy.join.join} />
         ) : (
           <Link href={withNext(routes.signup, here)} className={buttonClass()}>
             {copy.join.join}
