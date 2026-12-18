@@ -17,6 +17,10 @@ export const routes = {
   security: "/settings/security",
   changePassword: "/settings/security/password",
   newRecoveryCode: "/settings/security/recovery-code",
+  group: (id: string) => `/groups/${id}`,
+  groupMembers: (id: string) => `/groups/${id}/members`,
+  groupMoney: (id: string) => `/groups/${id}/money`,
+  groupMemories: (id: string) => `/groups/${id}/memories`,
 } as const;
 
 export const apiRoutes = {
@@ -29,4 +33,5 @@ export const apiRoutes = {
   myRecoveryCode: "/api/me/recovery-code",
   health: "/api/health",
   groups: "/api/groups",
+  group: (id: string) => `/api/groups/${id}`,
 } as const;

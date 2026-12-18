@@ -18,13 +18,18 @@
 ## Milestone 2 (Groups and My person), in progress
 
 - Done (#2): `scope(user)`, RLS on groups / members / invites, app database role `wanwan_app`
-  (decisions/005), read-only `GET /api/groups` and `GET /api/groups/:id`
+  (decisions/005), `GET /api/groups` and `GET /api/groups/:id`
 - Existing `.env` files need `APP_DB_PASSWORD`, `MIGRATION_DATABASE_URL` and the new `DATABASE_URL`
   from `.env.example`
 
+- Done (#3): create a friends group, Groups tab, group detail with Events / Members / Money /
+  Memories tabs (all but Members are empty states), rename (owner) and own colour
+- Choices for #3: name up to 40 characters, 20 groups counted across kinds, no "Hide my new events
+  here" switch (not in spec or schema), edit sheet on group detail (no screen exists for it)
+
 ## Next in Milestone 2
 
-- Replace the Coming soon pages at `/groups/new` and `/my-person/add`
+- Replace the Coming soon page at `/my-person/add` (#6)
 - Add `updated_at` conflict checks (409) with the first data two people can edit
 
 ## Not done yet

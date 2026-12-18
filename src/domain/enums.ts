@@ -1,7 +1,17 @@
 /** Declared once; shared by the database, Zod and the UI. */
 export const groupKinds = ["duo", "friends"] as const;
 export const groupStatuses = ["active", "archived"] as const;
+/** Colour token names from design/tokens.json; the first is the default. */
+export const groupColors = [
+  "group-duo",
+  "group-purple",
+  "group-blue",
+  "group-green",
+  "group-yellow",
+] as const;
+export type GroupColor = (typeof groupColors)[number];
 export const memberRoles = ["owner", "member"] as const;
+export type MemberRole = (typeof memberRoles)[number];
 export const eventStatuses = ["scheduled", "polling"] as const;
 export const rsvpStatuses = ["going", "maybe", "not_going"] as const;
 export const fxSources = ["auto", "manual"] as const;

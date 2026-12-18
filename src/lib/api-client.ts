@@ -35,6 +35,10 @@ export function errorMessage(error: ApiError): string | undefined {
       return copy.errors.badRecovery;
     case "RATE_LIMITED":
       return copy.errors.rateLimited(error.retryAfterMinutes ?? 1);
+    case "GROUP_LIMIT":
+      return copy.errors.groupLimit;
+    case "NOT_OWNER":
+      return copy.errors.notOwner;
     case "BOT_CHECK_FAILED":
       return copy.errors.botCheck;
     case "NETWORK":

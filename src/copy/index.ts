@@ -1,3 +1,5 @@
+import { config } from "@/config";
+
 export const copy = {
   appName: "Wanwan",
   tagline: "Plan your days, alone or together.",
@@ -56,6 +58,7 @@ export const copy = {
     timezone: "Pick a valid time zone.",
     invalid: "Check this field.",
     wrongPassword: "That password is not right.",
+    groupNameLong: `Use at most ${config.group.nameMax} characters.`,
   },
   errors: {
     badCredentials: (left: number) =>
@@ -69,6 +72,8 @@ export const copy = {
       suggestions.length
         ? `This username is taken. Try ${suggestions.join(" or ")}.`
         : "This username is taken.",
+    groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
+    notOwner: "Only the owner can rename this group.",
     botCheck: "The security check did not pass. Please try again.",
     network: "Could not reach Wanwan. Check your connection.",
     generic: "Something went wrong. Please try again.",
@@ -128,6 +133,47 @@ export const copy = {
     memories: { title: "Memories", body: "Photos and finished wishes will live here." },
     newGroup: "New group",
     addPerson: "My person",
+  },
+  groups: {
+    count: (n: number) => `${n} ${n === 1 ? "group" : "groups"}`,
+    members: (n: number) => `${n} ${n === 1 ? "member" : "members"}`,
+    moreMembers: (n: number) => `+${n}`,
+    person: "My person · optional",
+    addPersonTitle: "Add one special person",
+    addPersonBody: "Partner, spouse or anyone close. Just one.",
+    friends: "Friends and family",
+    friendsChip: "Friends",
+    personHint: {
+      before: "Looking to add your partner or someone close? Use ",
+      link: "My person",
+      after: " on the Groups page.",
+    },
+    friendsHint: `Up to ${config.group.maxMembers} people. The person who creates an event edits it.`,
+    emptyTitle: "No groups yet",
+    emptyBody: "Make one for your friends or family.",
+    join: "Join with a link or QR",
+    joinBody: "Open an invite from a friend",
+    newTitle: "New group",
+    name: "Group name",
+    namePlaceholder: "Weekend crew",
+    color: "Colour",
+    colors: {
+      "group-duo": "Pink",
+      "group-purple": "Purple",
+      "group-blue": "Blue",
+      "group-green": "Green",
+      "group-yellow": "Yellow",
+    },
+    create: "Create group",
+    edit: "Edit group",
+    tabsLabel: "Group sections",
+    events: "Events",
+    membersTab: "Members",
+    money: "Money",
+    memories: "Memories",
+    peopleCount: (n: number, max: number) => `${n} of ${max} people`,
+    you: "You",
+    owner: "Owner",
   },
   settings: {
     title: "Settings",
