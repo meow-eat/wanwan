@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
+
 import { api, type ApiError } from "./api-client";
 
-type Options<T> = {
+export type ApiFormOptions<T> = {
   path: string;
   method?: "POST" | "PATCH";
   /** Extra values sent along with the form fields. */
@@ -12,7 +13,13 @@ type Options<T> = {
   onError?: () => void;
 };
 
-export function useApiForm<T>({ path, method = "POST", extra, onSuccess, onError }: Options<T>) {
+export function useApiForm<T>({
+  path,
+  method = "POST",
+  extra,
+  onSuccess,
+  onError,
+}: ApiFormOptions<T>) {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 

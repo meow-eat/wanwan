@@ -1,9 +1,11 @@
 "use client";
 
-import { iconSize } from "@/components/ui/icon-size";
 import { Eye, EyeOff } from "lucide-react";
-import { useState, type InputHTMLAttributes } from "react";
+import { type InputHTMLAttributes, useState } from "react";
+
+import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
+
 import { Input } from "./Input";
 
 export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {

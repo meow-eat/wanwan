@@ -1,3 +1,5 @@
+import type { copy } from "@/copy";
+
 export const errorStatus = {
   VALIDATION: 400,
   BOT_CHECK_FAILED: 400,
@@ -16,9 +18,11 @@ export const errorStatus = {
 
 export type ErrorCode = keyof typeof errorStatus;
 
+export type FieldErrorKey = keyof typeof copy.fieldErrors;
+
 export type ErrorDetails = {
   /** Field name -> message key in `copy.fieldErrors`. */
-  fields?: Record<string, string>;
+  fields?: Record<string, FieldErrorKey>;
   attemptsLeft?: number;
   retryAfterMinutes?: number;
   suggestions?: string[];

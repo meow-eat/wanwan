@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { generateRecoveryWords, normalizeRecoveryCode } from "./recovery-code";
+
 import { attemptsLeft, retryAfterMinutes } from "./rate-limit";
+import { generateRecoveryWords, normalizeRecoveryCode } from "./recovery-code";
 import { isExpired, needsTouch, sessionExpiry } from "./session";
 import { isValidTimezone, timezoneCity } from "./timezone";
 import { usernameCandidates } from "./username";

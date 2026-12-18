@@ -1,9 +1,11 @@
-import { iconSize } from "@/components/ui/icon-size";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
 import { cn } from "@/lib/cn";
+
 import { Chip } from "./Chip";
 
 type Props = {
@@ -22,9 +24,8 @@ type Props = {
   danger?: boolean;
 };
 
-export function ListRow(props: Props) {
-  const { icon: Icon, title, description, value, href, onClick, control, soon, danger } = props;
-  const body = (
+function RowBody({ icon: Icon, title, description, value, control, soon, danger, href }: Props) {
+  return (
     <>
       <span
         className={cn(
@@ -56,25 +57,31 @@ export function ListRow(props: Props) {
       )}
     </>
   );
-  const className =
-    "flex min-h-row-min w-full items-center gap-3 border-divider px-3.5 py-2 text-left not-first:border-t";
+}
+
+const rowClass =
+  "flex min-h-row-min w-full items-center gap-3 border-divider px-3.5 py-2 text-left not-first:border-t";
+
+export function ListRow(props: Props) {
+  const { href, onClick, soon } = props;
+  const body = <RowBody {...props} />;
 
   if (href) {
     return (
-      <Link href={href} className={className}>
+      <Link href={href} className={rowClass}>
         {body}
       </Link>
     );
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={className}>
+      <button type="button" onClick={onClick} className={rowClass}>
         {body}
       </button>
     );
   }
   return (
-    <div className={className} aria-disabled={soon || undefined}>
+    <div className={rowClass} aria-disabled={soon || undefined}>
       {body}
     </div>
   );

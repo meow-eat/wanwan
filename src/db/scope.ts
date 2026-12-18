@@ -1,11 +1,20 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+
 import type { Db } from "./client";
 import { groupInvites, groupMembers, groups } from "./schema";
 
+/** The transaction handle drizzle passes to `db.transaction`; it has no exported name. */
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
-/** What a user may see, as conditions to put in `where`. RLS enforces the same underneath. */
+/**
+ * What a user may see, as conditions to put in `where`. Row level security enforces the same rules
+ * underneath (docs/decisions/005-row-level-security.md): a query that forgets its `where` returns
+ * nothing it should not, and these conditions keep the intent visible in the code.
+ *
+ * Every condition is built by a function because a query builder must not be reused between
+ * statements.
+ */
 export function scope(userId: string) {
   const mine = alias(groupMembers, "mine");
   const qb = new QueryBuilder();

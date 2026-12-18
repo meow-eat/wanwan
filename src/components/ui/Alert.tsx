@@ -1,5 +1,6 @@
-import { iconSize } from "@/components/ui/icon-size";
 import { CircleAlert } from "lucide-react";
+
+import { iconSize } from "@/components/ui/icon-size";
 
 export function Alert({ children }: { children: string }) {
   return (

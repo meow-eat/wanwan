@@ -1,25 +1,49 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type ChangeEventHandler, useState } from "react";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { copy } from "@/copy";
-import { groupColors, type GroupColor } from "@/domain/enums";
+import { type GroupColor, groupColors } from "@/domain/enums";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
 import { useApiForm } from "@/lib/use-api-form";
 import { apiRoutes, routes } from "@/routes";
+
 import { ColorPicker } from "./ColorPicker";
 
 export type EditableGroup = { id: string; name: string; color: GroupColor; canRename: boolean };
 
-/** Creates a group, or edits the given one. Members who are not the owner only pick a colour. */
-export function GroupForm({ group, onSaved }: { group?: EditableGroup; onSaved?: () => void }) {
+function GroupNameField({
+  error,
+  value,
+  onChange,
+}: {
+  error?: string;
+  value: string;
+  onChange: ChangeEventHandler<HTMLInputElement>;
+}) {
+  return (
+    <FormField name="name" label={copy.groups.name} required error={error}>
+      {(control) => (
+        <Input
+          {...control}
+          placeholder={copy.groups.namePlaceholder}
+          value={value}
+          onChange={onChange}
+        />
+      )}
+    </FormField>
+  );
+}
+
+/** Saves the form: creates a group, or patches the given one, then refreshes the page data. */
+function useGroupSave(group: EditableGroup | undefined, onSaved?: () => void) {
   const router = useRouter();
-  const [name, setName] = useState(group?.name ?? "");
-  const { onSubmit, error, busy } = useApiForm<{ group: { id: string } }>({
+  return useApiForm<{ group: { id: string } }>({
     path: group ? apiRoutes.group(group.id) : apiRoutes.groups,
     method: group ? "PATCH" : "POST",
     onSuccess: (data) => {
@@ -28,30 +52,29 @@ export function GroupForm({ group, onSaved }: { group?: EditableGroup; onSaved?:
       onSaved?.();
     },
   });
+}
+
+const blankGroup = { name: "", color: groupColors[0], canRename: true };
+
+/** Creates a group, or edits the given one. Members who are not the owner only pick a colour. */
+export function GroupForm({ group, onSaved }: { group?: EditableGroup; onSaved?: () => void }) {
+  const initial = group ?? blankGroup;
+  const [name, setName] = useState(initial.name);
+  const { onSubmit, error, busy } = useGroupSave(group, onSaved);
   const message = error ? errorMessage(error) : undefined;
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-field">
       {message && <Alert>{message}</Alert>}
-      {(group?.canRename ?? true) && (
-        <FormField
-          name="name"
-          label={copy.groups.name}
-          required
+      {initial.canRename && (
+        <GroupNameField
           error={fieldMessage(error, "name")}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              placeholder={copy.groups.namePlaceholder}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          )}
-        </FormField>
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       )}
       {!group && <p className="text-text-muted text-small">{copy.groups.friendsHint}</p>}
-      <ColorPicker name="color" initial={group?.color ?? groupColors[0]} />
+      <ColorPicker name="color" initial={initial.color} />
       <Button type="submit" disabled={busy}>
         {group ? copy.common.save : copy.groups.create}
       </Button>

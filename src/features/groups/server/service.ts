@@ -1,10 +1,13 @@
 import "server-only";
+
 import { z } from "zod";
+
 import { config } from "@/config";
 import type { Db } from "@/db/client";
-import { scoped, type Scope, type Tx } from "@/db/scope";
-import { groupColors, type GroupColor, type MemberRole } from "@/domain/enums";
+import { type Scope, scoped, type Tx } from "@/db/scope";
+import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
 import { AppError } from "@/lib/errors";
+
 import type { CreateGroupInput, UpdateGroupInput } from "../schema";
 import * as repo from "./repository";
 
@@ -17,6 +20,14 @@ const roleOf = (userId: string, ownerId: string): MemberRole =>
 const asColor = (value: string | null): GroupColor =>
   groupColors.find((color) => color === value) ?? groupColors[0];
 
+type GroupRow = Awaited<ReturnType<typeof repo.selectGroup>> & {};
+type MemberRow = Awaited<ReturnType<typeof repo.selectMembers>>[number];
+
+/** The shape both the list and the detail return: the viewer's role and colour, no `ownerId`. */
+function toGroupView({ ownerId, ...group }: GroupRow, userId: string) {
+  return { ...group, role: roleOf(userId, ownerId), color: asColor(group.color) };
+}
+
 export async function listGroups(db: Db, userId: string, cursor?: string) {
   const after = cursor && isUuid(cursor) ? cursor : undefined;
   const { pageSize, avatarPreview } = config.group;
@@ -25,13 +36,15 @@ export async function listGroups(db: Db, userId: string, cursor?: string) {
     const page = rows.slice(0, pageSize);
     const ids = page.map((group) => group.id);
     const members = ids.length ? await repo.selectMembers(tx, visible, ids) : [];
+    const membersByGroup = new Map<string, MemberRow[]>();
+    for (const member of members) {
+      membersByGroup.set(member.groupId, [...(membersByGroup.get(member.groupId) ?? []), member]);
+    }
     return {
-      groups: page.map(({ ownerId, ...group }) => {
-        const inGroup = members.filter((member) => member.groupId === group.id);
+      groups: page.map((row) => {
+        const inGroup = membersByGroup.get(row.id) ?? [];
         return {
-          ...group,
-          role: roleOf(userId, ownerId),
-          color: asColor(group.color),
+          ...toGroupView(row, userId),
           memberCount: inGroup.length,
           preview: inGroup
             .slice(0, avatarPreview)
@@ -47,19 +60,12 @@ export async function listGroups(db: Db, userId: string, cursor?: string) {
 async function loadGroup(tx: Tx, visible: Scope, userId: string, groupId: string) {
   const row = await repo.selectGroup(tx, visible, userId, groupId);
   if (!row) throw new AppError("NOT_FOUND");
-  const { ownerId, ...group } = row;
   const members = (await repo.selectMembers(tx, visible, [groupId])).map((member) => ({
     userId: member.userId,
     nickname: member.nickname,
-    role: roleOf(member.userId, ownerId),
+    role: roleOf(member.userId, row.ownerId),
   }));
-  return {
-    ...group,
-    role: roleOf(userId, ownerId),
-    color: asColor(group.color),
-    members,
-    memberCount: members.length,
-  };
+  return { ...toGroupView(row, userId), members, memberCount: members.length };
 }
 
 export async function getGroup(db: Db, userId: string, groupId: string) {

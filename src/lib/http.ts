@@ -1,7 +1,8 @@
 import type { z } from "zod";
+
 import { env } from "./env";
-import { AppError } from "./errors";
-import { logger } from "./logger";
+import { AppError, type FieldErrorKey } from "./errors";
+import { logger, stackFrames } from "./logger";
 
 /** `Args` carries the route context that Next passes to dynamic segments. */
 type Handler<Args extends unknown[]> = (request: Request, ...args: Args) => Promise<Response>;
@@ -17,18 +18,6 @@ function assertSameOrigin(request: Request): void {
 
 function errorResponse(error: AppError): Response {
   return Response.json({ error: { code: error.code, ...error.details } }, { status: error.status });
-}
-
-/**
- * Only the call sites. Database error messages carry query parameters (names, password hashes), so
- * the message is cut out first and nothing but `at ...` lines survive.
- */
-function stackFrames(stack = "", message = ""): string[] {
-  const afterMessage = message ? stack.slice(stack.indexOf(message) + message.length) : stack;
-  return afterMessage
-    .split("\n")
-    .filter((line) => /^\s+at /.test(line))
-    .slice(0, 5);
 }
 
 /** The one place where errors become HTTP responses. Also applies the CSRF origin check. */
@@ -58,9 +47,10 @@ export async function readJson<T extends z.ZodType>(
   const result = schema.safeParse(body);
   if (result.success) return result.data;
 
-  const fields: Record<string, string> = {};
+  const fields: Record<string, FieldErrorKey> = {};
   for (const issue of result.error.issues) {
-    fields[String(issue.path[0] ?? "form")] ??= issue.message;
+    // Schema messages are keys of `copy.fieldErrors` (see the schemas).
+    fields[String(issue.path[0] ?? "form")] ??= issue.message as FieldErrorKey;
   }
   throw new AppError("VALIDATION", { fields });
 }

@@ -13,16 +13,19 @@ export function sessionCookieOptions(appUrl: string) {
   };
 }
 
-/** `Set-Cookie` header value; pass null to clear. */
+/**
+ * `Set-Cookie` header value; pass null to clear. Built from `sessionCookieOptions` so the header
+ * and the cookie set in `proxy.ts` cannot drift apart.
+ */
 export function sessionSetCookie(value: string | null, appUrl: string): string {
-  const { maxAge, secure } = sessionCookieOptions(appUrl);
+  const { httpOnly, secure, sameSite, path, maxAge } = sessionCookieOptions(appUrl);
   return [
     `${SESSION_COOKIE}=${value ?? ""}`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
+    `Path=${path}`,
+    httpOnly && "HttpOnly",
+    `SameSite=${sameSite[0]!.toUpperCase()}${sameSite.slice(1)}`,
     `Max-Age=${value ? maxAge : 0}`,
-    secure ? "Secure" : "",
+    secure && "Secure",
   ]
     .filter(Boolean)
     .join("; ");

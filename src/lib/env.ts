@@ -10,6 +10,7 @@ export const envSchema = z
     TURNSTILE_SITE_KEY: z.string().default(""),
     TURNSTILE_SECRET: z.string().default(""),
     CLIENT_IP_HEADER: z.string().default(""),
+    LOG_QUERIES: z.stringbool().default(false),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "silent"]).default("info"),
   })
   .superRefine((value, context) => {

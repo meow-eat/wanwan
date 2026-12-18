@@ -1,13 +1,15 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+
+import { POST as signupRoute } from "@/app/api/auth/signup/route";
 import { PATCH as patchRoute } from "@/app/api/groups/[id]/route";
 import { POST as createRoute } from "@/app/api/groups/route";
-import { POST as signupRoute } from "@/app/api/auth/signup/route";
 import { config } from "@/config";
 import { getDb } from "@/db/client";
-import { scoped } from "@/db/scope";
 import { groupMembers, groups, users } from "@/db/schema";
+import { scoped } from "@/db/scope";
 import { owner, truncate } from "@/test/owner-db";
+
 import { createGroup, getGroup, listGroups } from "./service";
 
 const ORIGIN = "http://localhost:3000";

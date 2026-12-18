@@ -1,6 +1,7 @@
-import { iconSize } from "@/components/ui/icon-size";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { iconSize } from "@/components/ui/icon-size";
 import { IconLink } from "@/components/ui/IconButton";
 import { copy } from "@/copy";
 

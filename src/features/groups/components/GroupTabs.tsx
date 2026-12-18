@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
 import { copy } from "@/copy";
 import { cn } from "@/lib/cn";
 import { routes } from "@/routes";

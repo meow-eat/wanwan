@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Mascot } from "@/components/ui/Mascot";
 import { copy } from "@/copy";
+
 import { copyText, saveCodeImage } from "./recovery-actions";
 
 export function RecoveryCodePanel({ code, onContinue }: { code: string; onContinue: () => void }) {

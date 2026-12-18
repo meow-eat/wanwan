@@ -1,18 +1,20 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { PATCH as patchMe, GET as getMe } from "@/app/api/me/route";
-import { POST as changePasswordRoute } from "@/app/api/me/password/route";
-import { POST as newCodeRoute } from "@/app/api/me/recovery-code/route";
+
 import { POST as loginRoute } from "@/app/api/auth/login/route";
 import { POST as logoutRoute } from "@/app/api/auth/logout/route";
 import { POST as recoverRoute } from "@/app/api/auth/recover/route";
 import { POST as signupRoute } from "@/app/api/auth/signup/route";
 import { GET as healthRoute } from "@/app/api/health/route";
+import { POST as changePasswordRoute } from "@/app/api/me/password/route";
+import { POST as newCodeRoute } from "@/app/api/me/recovery-code/route";
+import { GET as getMe, PATCH as patchMe } from "@/app/api/me/route";
 import { getDb } from "@/db/client";
 import { owner, truncate } from "@/test/owner-db";
-import { authDeps, type AuthDeps } from "./deps";
-import { resolveSession } from "./sessions";
+
+import { type AuthDeps, authDeps } from "./deps";
 import { login, signup as signupService } from "./service";
+import { resolveSession } from "./sessions";
 
 const ORIGIN = "http://localhost:3000";
 const PASSWORD = "password123";

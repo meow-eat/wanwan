@@ -1,8 +1,9 @@
-import { iconSize } from "@/components/ui/icon-size";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+
 import { Screen } from "@/components/layout/Screen";
 import { buttonClass } from "@/components/ui/Button";
+import { iconSize } from "@/components/ui/icon-size";
 import { Mascot, type MascotName } from "@/components/ui/Mascot";
 import { copy } from "@/copy";
 import { requireUser } from "@/features/auth/server/current-user";

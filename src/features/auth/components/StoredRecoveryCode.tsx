@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { copy } from "@/copy";
+import { useClientValue } from "@/lib/use-client-value";
 import { routes } from "@/routes";
+
 import { recoveryStorage } from "../recovery-storage";
 import { RecoveryCodePanel } from "./RecoveryCodePanel";
-
-const noChanges = () => () => {};
 
 export function StoredRecoveryCode() {
   const router = useRouter();
   // undefined while rendering on the server, where there is no session storage.
-  const code = useSyncExternalStore(noChanges, recoveryStorage.get, () => undefined);
+  const code = useClientValue(recoveryStorage.get, undefined);
 
   if (code === undefined) return null;
   if (!code) {
