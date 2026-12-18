@@ -10,6 +10,8 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Integration tests share one database and truncate it, so files take turns.
+    fileParallelism: false,
     globalSetup: "./src/test/reset-db.ts",
     env: testEnv("http://localhost:3000"),
     coverage: {

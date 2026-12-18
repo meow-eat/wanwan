@@ -3,7 +3,8 @@ import { env } from "./env";
 import { AppError } from "./errors";
 import { logger } from "./logger";
 
-type Handler = (request: Request) => Promise<Response>;
+/** `Args` carries the route context that Next passes to dynamic segments. */
+type Handler<Args extends unknown[]> = (request: Request, ...args: Args) => Promise<Response>;
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -31,11 +32,11 @@ function stackFrames(stack = "", message = ""): string[] {
 }
 
 /** The one place where errors become HTTP responses. Also applies the CSRF origin check. */
-export function route(handler: Handler): Handler {
-  return async (request) => {
+export function route<Args extends unknown[]>(handler: Handler<Args>): Handler<Args> {
+  return async (request, ...args) => {
     try {
       assertSameOrigin(request);
-      return await handler(request);
+      return await handler(request, ...args);
     } catch (error) {
       if (error instanceof AppError) return errorResponse(error);
       const { name, message, stack } = error instanceof Error ? error : new Error("Unknown");
