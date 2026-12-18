@@ -1,12 +1,7 @@
--- Review of PR #15 (docs/decisions/008-leave-delete-restore.md).
-
--- "Now" for the policies below. scoped() sets it from the injected clock, so a test can move time;
--- without it the real clock is used. It is set the same way as app.user_id.
 CREATE FUNCTION app_current_now() RETURNS timestamptz
 LANGUAGE sql STABLE
 RETURN coalesce(nullif(current_setting('app.now', true), '')::timestamptz, now());--> statement-breakpoint
 
--- An archive is readable until purge_after, even before a purge job has removed it.
 CREATE OR REPLACE FUNCTION app_can_read_archive(p_group_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
@@ -19,10 +14,6 @@ AS $$
 	)
 $$;--> statement-breakpoint
 
--- Same as 0007 except the lock order. Every path that takes both locks takes the users first, then
--- the group (createGroup and app_join_invite do), otherwise a restore and a join to the same group
--- can wait for each other. The people to lock are read before the group is locked: nothing but a
--- restore changes who is flagged in an archive, and a second restore finds the group active.
 CREATE OR REPLACE FUNCTION app_restore_group(p_group_id uuid, p_now timestamptz, p_max_groups integer)
 RETURNS TABLE (outcome text, skipped integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp

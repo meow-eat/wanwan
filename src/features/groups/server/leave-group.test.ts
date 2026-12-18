@@ -63,7 +63,7 @@ describe("leaving a group", () => {
       archivedAt: MARCH_1,
       purgeAfter: days(MARCH_1, config.group.archiveDays),
     });
-    // The last one out can still bring it back.
+
     await expect(restoreGroup(db, pim, crew, days(MARCH_1, 1))).resolves.toMatchObject({
       skipped: 0,
     });
@@ -90,7 +90,6 @@ describe("leaving a group", () => {
 });
 
 describe("when everyone leaves in the same instant", () => {
-  // The rule used to be left_at = archived_at, which cannot tell these two apart.
   it("keeps the earlier leavers out of the archive and out of a restore", async () => {
     await leaveGroup(db, nook, crew, MARCH_1);
     await leaveGroup(db, mew, crew, MARCH_1);

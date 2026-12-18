@@ -46,7 +46,6 @@ async function makeGroup(name: string, ownerId: string, memberIds: string[] = []
 const invite = (groupId: string, createdBy: string, values = {}) =>
   owner.db.insert(groupInvites).values({ tokenHash: "hash", groupId, createdBy, ...values });
 
-/** Drizzle wraps the Postgres error; the reason is in its cause. */
 const refusedByRls = { cause: { message: expect.stringMatching(/row-level security/) } };
 
 let pim: string;
@@ -170,7 +169,6 @@ describe("row level security", () => {
   });
 });
 
-/** No `where` on purpose: Postgres then skips the SELECT policy for the new row (review of #9). */
 describe("writes that forget their WHERE", () => {
   const asUser = (userId: string, statement: ReturnType<typeof sql>) =>
     scoped(getDb(), userId, (tx) => tx.execute(statement), NOW);
@@ -237,7 +235,6 @@ describe("writes that forget their WHERE", () => {
 });
 
 describe("scope", () => {
-  // Read as the table owner, so only the condition itself is filtering.
   const invitesFor = (userId: string) =>
     owner.db.select().from(groupInvites).where(scope(userId, NOW).groupInvites);
 

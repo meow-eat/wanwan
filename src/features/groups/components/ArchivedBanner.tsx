@@ -7,7 +7,6 @@ import { RestoreGroupButton } from "./RestoreGroupButton";
 
 type Props = { groupId: string; isOwner: boolean; until: string; daysLeft: number };
 
-/** Shown on top of a deleted group (GroupArchived screen): it can be read, not changed. */
 export function ArchivedBanner({ groupId, isOwner, until, daysLeft }: Props) {
   const t = copy.groups;
   return (

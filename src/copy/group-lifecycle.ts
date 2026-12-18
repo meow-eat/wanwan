@@ -1,6 +1,5 @@
 import { config } from "@/config";
 
-/** Leave, delete and restore a group. Kept apart so `index.ts` stays under the size limit. */
 export const lifecycle = {
   leave: "Leave group",
   leaveTitle: (name: string) => `Leave ${name}?`,
@@ -13,8 +12,7 @@ export const lifecycle = {
   deleteTitle: (name: string) => `Delete ${name}?`,
   deleteBody: (members: number, days: number) =>
     `All ${members} ${members === 1 ? "member loses" : "members lose"} access. You can restore it within ${days} days from Settings. After that it is gone for good.`,
-  // The name is set in bold apart from the label, which is shown in capitals: the check is
-  // case-sensitive, so the person must see the name exactly as they have to type it.
+
   deleteTypeLabel: "Confirm group name",
   deleteTypeBefore: "Type ",
   deleteTypeAfter: " to confirm.",
@@ -22,7 +20,7 @@ export const lifecycle = {
   deleteHint: "Owner only. Everyone loses access.",
   keep: "Keep it",
   archivedTitle: "This group was deleted",
-  // The date is set in bold between the two parts.
+
   archivedReadBefore: "You can read it until ",
   archivedReadAfter: (daysLeft: number) =>
     ` (${daysLeft} ${daysLeft === 1 ? "day" : "days"} left). Nothing can be added or changed.`,

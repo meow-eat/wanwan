@@ -14,7 +14,7 @@ const summary = {
   archivedAt: groups.archivedAt,
   purgeAfter: groups.purgeAfter,
   updatedAt: groups.updatedAt,
-  /** Each member's own choice. */
+
   color: groupMembers.color,
   ownerId: groups.ownerId,
 };
@@ -22,7 +22,6 @@ const summary = {
 const myMembership = (userId: string) =>
   and(eq(groupMembers.groupId, groups.id), eq(groupMembers.userId, userId));
 
-/** Active groups only. UUIDv7 ids sort by creation time, so the id is the cursor. */
 export function selectGroups(
   tx: Tx,
   visible: Scope,
@@ -53,7 +52,6 @@ export async function selectGroup(tx: Tx, visible: Scope, userId: string, groupI
   return group;
 }
 
-/** Groups deleted (or emptied) while the user was in them, still inside their 30 days. */
 export function selectArchivedGroups(tx: Tx, visible: Scope, userId: string) {
   return tx
     .select(summary)
@@ -63,10 +61,6 @@ export function selectArchivedGroups(tx: Tx, visible: Scope, userId: string) {
     .orderBy(desc(groups.archivedAt), asc(groups.id));
 }
 
-/**
- * Members of several groups at once, oldest first: those still in an active group, and those who
- * were in an archived one at deletion (`left_with_group`).
- */
 export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
   return tx
     .select({
@@ -86,7 +80,6 @@ export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
     .orderBy(asc(groupMembers.joinedAt), asc(groupMembers.userId));
 }
 
-/** Held until the transaction ends, so parallel requests from one user take turns. */
 export async function lockUser(tx: Tx, userId: string) {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
 }
@@ -113,7 +106,6 @@ export async function insertMember(tx: Tx, values: typeof groupMembers.$inferIns
   await tx.insert(groupMembers).values(values);
 }
 
-/** Only changes the group if nobody saved since `expected`; see `db/optimistic.ts`. */
 export function updateGroupName(tx: Tx, groupId: string, name: string, expected: Date, now: Date) {
   return tx
     .update(groups)
@@ -129,10 +121,6 @@ export async function updateMemberColor(tx: Tx, groupId: string, userId: string,
     .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
 }
 
-/**
- * The three changes the app role cannot write itself run as database functions that check the
- * caller and lock the group (drizzle/0006, docs/decisions/008).
- */
 export async function leaveGroup(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
   const { rows } = await tx.execute<{ outcome: "left" | "archived" | null }>(sql`
     select app_leave_group(${groupId}::uuid, ${now.toISOString()}::timestamptz,

@@ -214,7 +214,7 @@ export const copy = {
   join: {
     invitedBy: (inviter: string) => `${inviter} invited you to`,
     members: (n: number) => `${n} ${n === 1 ? "member" : "members"} · Friends group`,
-    // "Busy" is set in bold, so the sentence is kept in three parts.
+
     privacyBefore: "Members see your calendar as ",
     privacyBusy: "Busy",
     privacyAfter:

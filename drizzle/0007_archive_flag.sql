@@ -1,8 +1,5 @@
 ALTER TABLE "group_members" ADD COLUMN "left_with_group" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 
--- Who was in a group when it was deleted is now a flag, not "left_at = archived_at": a member who
--- left in the same instant the last one archived the group would have looked like they were there.
--- Deleting a group also revokes its invite links. (docs/decisions/008-leave-delete-restore.md)
 UPDATE group_members m SET left_with_group = true
 FROM groups g
 WHERE g.id = m.group_id AND g.status = 'archived' AND m.left_at = g.archived_at;--> statement-breakpoint
@@ -46,7 +43,6 @@ BEGIN
 		WHERE group_id = p_group_id AND left_at IS NULL AND user_id <> v_user
 		ORDER BY joined_at, user_id LIMIT 1;
 	IF v_next IS NULL THEN
-		-- The last member keeps the owner role, so they can restore the group.
 		UPDATE group_members SET left_at = p_now, left_with_group = true
 			WHERE group_id = p_group_id AND user_id = v_user;
 		UPDATE groups SET status = 'archived', archived_at = p_now, purge_after = p_purge_after,
@@ -56,7 +52,6 @@ BEGIN
 		RETURN 'archived';
 	END IF;
 
-	-- The old owner goes first: group_members_one_owner allows one current owner.
 	UPDATE group_members SET left_at = p_now, role = 'member'
 		WHERE group_id = p_group_id AND user_id = v_user;
 	UPDATE group_members SET role = 'owner' WHERE group_id = p_group_id AND user_id = v_next;
@@ -78,7 +73,6 @@ BEGIN
 	IF v_user IS NULL OR NOT FOUND OR NOT app_is_member(p_group_id) THEN
 		RETURN false;
 	END IF;
-	-- left_with_group is how restore knows who was in the group.
 	UPDATE group_members SET left_at = p_now, left_with_group = true
 		WHERE group_id = p_group_id AND left_at IS NULL;
 	UPDATE groups SET status = 'archived', archived_at = p_now, purge_after = p_purge_after,
@@ -88,8 +82,6 @@ BEGIN
 END
 $$;--> statement-breakpoint
 
--- Restoring clears the flag for everyone, also for members who stay out because they are at the
--- limit: otherwise the flag would still be set the next time the group is archived.
 CREATE OR REPLACE FUNCTION app_restore_group(p_group_id uuid, p_now timestamptz, p_max_groups integer)
 RETURNS TABLE (outcome text, skipped integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
@@ -114,7 +106,6 @@ BEGIN
 		RETURN;
 	END IF;
 
-	-- The same lock createGroup takes, in id order, so a count below cannot go stale.
 	PERFORM 1 FROM users
 		WHERE id IN (SELECT user_id FROM group_members
 			WHERE group_id = p_group_id AND left_with_group)

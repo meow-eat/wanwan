@@ -155,7 +155,7 @@ export const groupMembers = pgTable(
     partnerNickname: text("partner_nickname"),
     joinedAt: at("joined_at").notNull().defaultNow(),
     leftAt: at("left_at"),
-    /** In the group when it was deleted. Set apart from `left_at` because times can be equal. */
+
     leftWithGroup: boolean("left_with_group").notNull().default(false),
   },
   (t) => [
@@ -417,7 +417,6 @@ export const wishes = pgTable(
     deletedBy: ref("deleted_by", () => users.id),
   },
   (t) => [
-    // Solo wishes have no list; a Together wish has no visibility; a Duo personal wish needs one.
     check(
       "wishes_list_shape",
       sql`case

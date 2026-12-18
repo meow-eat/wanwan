@@ -22,7 +22,7 @@ import { owner } from "@/test/owner-db";
 import { deleteGroup, leaveGroup, listGroups, restoreGroup } from "./service";
 
 const db = getDb();
-/** Long enough for the restore to reach the row lock the test is holding. */
+
 const RESTORE_REACHES_LOCK_MS = 300;
 
 let pim: string;
@@ -129,17 +129,15 @@ describe("restoring a group", () => {
 });
 
 describe("restoring while a join holds a member", () => {
-  // app_join_invite and createGroup lock the user row, then the group row. A restore that took
-  // them the other way round would wait for the join, which waits for the restore: a deadlock.
   it("takes the member before the group, like a join does", async () => {
     await deleteGroup(db, pim, crew, MARCH_1);
     let restoring!: ReturnType<typeof restoreGroup>;
     await owner.db.transaction(async (tx) => {
       await tx.select().from(users).where(eq(users.id, nook)).for("update");
       restoring = restoreGroup(db, pim, crew, days(MARCH_1, 1));
-      restoring.catch(() => undefined); // judged below; keeps a failure from going unhandled
+      restoring.catch(() => undefined);
       await new Promise((resolve) => setTimeout(resolve, RESTORE_REACHES_LOCK_MS));
-      // With the old order the restore already holds the group, and this is a deadlock.
+
       await tx.select().from(groups).where(eq(groups.id, crew)).for("update");
     });
     await expect(restoring).resolves.toMatchObject({ group: { status: "active" } });

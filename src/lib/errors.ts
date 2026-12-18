@@ -25,7 +25,6 @@ export type ErrorCode = keyof typeof errorStatus;
 export type FieldErrorKey = keyof typeof copy.fieldErrors;
 
 export type ErrorDetails = {
-  /** Field name -> message key in `copy.fieldErrors`. */
   fields?: Record<string, FieldErrorKey>;
   attemptsLeft?: number;
   retryAfterMinutes?: number;

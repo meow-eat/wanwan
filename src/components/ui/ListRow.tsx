@@ -13,16 +13,16 @@ type Props = {
   title: string;
   description?: string;
   value?: string;
-  /** Turns the row into a link. */
+
   href?: string;
-  /** Turns the row into a button. */
+
   onClick?: () => void;
-  /** A control on the right, e.g. a Switch. */
+
   control?: ReactNode;
   soon?: boolean;
-  /** For actions such as logging out. */
+
   danger?: boolean;
-  /** Shows the arrow on a row that opens a sheet; a link row always has it. */
+
   chevron?: boolean;
 };
 

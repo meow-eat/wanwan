@@ -14,7 +14,7 @@ export const metadata = { title: copy.invite.title };
 export default async function InvitePage({ params }: { params: Promise<{ id: string }> }) {
   const { user, group } = await requireGroup((await params).id);
   const back = routes.groupMembers(group.id);
-  // An archive is read-only, so nobody gets a link, not even its owner.
+
   const blocked =
     group.status === "archived"
       ? copy.invite.archived

@@ -1,4 +1,3 @@
-/** Numbers and limits (spec: "Limits and defaults"). Later-milestone limits are added with their feature. */
 export const config = {
   username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/, suggestions: 2 },
   password: { min: 8, max: 128 },

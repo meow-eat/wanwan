@@ -10,7 +10,6 @@ import { AppError } from "@/lib/errors";
 
 import { getGroup } from "./service";
 
-/** For Server Components. Cached so a layout and its page load the group once. */
 export const requireGroup = cache(async (groupId: string) => {
   const user = await requireUser();
   try {

@@ -18,19 +18,18 @@ type Props = {
   title: string;
   description?: string;
   sheetTitle: string;
-  /** Text and fields between the sheet title and the buttons. */
+
   children: ReactNode;
   confirmLabel: string;
   cancelLabel: string;
   path: string;
   method: "POST" | "DELETE";
-  /** False keeps the confirm button off, e.g. until the group name is typed. */
+
   canConfirm?: boolean;
-  /** Called when the sheet closes, so the caller can clear what it holds. */
+
   onClosed?: () => void;
 };
 
-/** A row that opens a confirm sheet; confirming sends the request and leaves the group's page. */
 export function GroupDangerAction(props: Props) {
   const { icon, title, description, sheetTitle, children, confirmLabel, cancelLabel } = props;
   const router = useRouter();

@@ -27,7 +27,6 @@ const patch = async (id: string, cookie: string, body: unknown) => {
   return { status: response.status, body: await response.json() };
 };
 
-/** Sends the `updatedAt` the group has now, like an editor that has just loaded it. */
 const patchCurrent = async (id: string, cookie: string, body: Record<string, unknown>) => {
   const { updatedAt } = await currentGroup(id);
   return patch(id, cookie, { ...body, updatedAt: updatedAt.toISOString() });

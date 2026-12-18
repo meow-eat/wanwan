@@ -15,7 +15,6 @@ const typeHintId = "confirm-name-hint";
 
 type Props = { groupId: string; name: string; memberCount: number };
 
-/** Typing the name is the guard against deleting by accident (spec: Leaving groups). */
 export function DeleteGroupButton({ groupId, name, memberCount }: Props) {
   const t = copy.groups;
   const [typed, setTyped] = useState("");
@@ -30,7 +29,7 @@ export function DeleteGroupButton({ groupId, name, memberCount }: Props) {
       cancelLabel={t.keep}
       path={apiRoutes.group(groupId)}
       method="DELETE"
-      // Exactly as shown: the name is case and space sensitive, as the hint says.
+
       canConfirm={typed === name}
       onClosed={() => setTyped("")}
     >

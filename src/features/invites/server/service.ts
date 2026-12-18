@@ -19,17 +19,15 @@ import * as repo from "./repository";
 
 type Deps = { db: Db; clock: Clock };
 
-/** Owners only. A member who is not the owner gets 403, someone outside the group 404. */
 async function requireOwnedFriendsGroup(db: Db, userId: string, groupId: string, now: Date) {
   const group = await getGroup(db, userId, groupId, now);
   assertWritable(group);
   if (group.role !== "owner") throw new AppError("NOT_OWNER");
-  // Duo links are single use and come with My person, not from here.
+
   if (group.kind !== "friends") throw new AppError("NOT_FOUND");
   return group;
 }
 
-/** The full URL exists only in this response; the database keeps the hash. */
 export async function createInvite(
   { db, clock }: Deps,
   userId: string,
@@ -66,7 +64,6 @@ export async function listInvites({ db, clock }: Deps, userId: string, groupId: 
   );
 }
 
-/** Row level security hides other groups' links, so a stranger's id is simply not found. */
 export async function revokeInvite({ db, clock }: Deps, userId: string, inviteId: string) {
   const now = clock.now();
   const revoked = await scoped(
@@ -78,13 +75,11 @@ export async function revokeInvite({ db, clock }: Deps, userId: string, inviteId
   if (!revoked) throw new AppError("NOT_FOUND");
 }
 
-/** Unknown, expired, revoked and used-up tokens are one answer, and each counts against the IP. */
 async function unavailable(deps: Deps, ip: string): Promise<never> {
   await recordBadToken(deps, ip);
   throw new AppError("INVITE_UNAVAILABLE");
 }
 
-/** Public. With a user, the preview also says whether they are already in the group. */
 export async function previewInvite(deps: Deps, token: string, ip: string, userId?: string) {
   await assertNotBlocked(deps, ip);
   if (!inviteTokenSchema.safeParse(token).success) return unavailable(deps, ip);

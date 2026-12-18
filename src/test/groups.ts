@@ -22,7 +22,6 @@ export async function makeUser(username: string) {
   return user!.id;
 }
 
-/** The first user owns it; the others joined in the order given, a day apart. */
 export async function makeGroup(name: string, [ownerId, ...others]: string[]) {
   const [group] = await owner.db
     .insert(groups)
@@ -57,7 +56,6 @@ export const currentOwners = (groupId: string) =>
       ),
     );
 
-/** Three friends in one group, pim as owner: the setup every group lifecycle test starts from. */
 export async function seedCrew() {
   await truncate("users, rate_limits");
   const [pim, nook, mew] = [await makeUser("pim"), await makeUser("nook"), await makeUser("mew")];

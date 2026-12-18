@@ -1,10 +1,3 @@
--- Leaving, deleting and restoring a group (docs/decisions/008-leave-delete-restore.md).
--- The app role cannot write owner_id, role or the archive columns, so these changes go through
--- SECURITY DEFINER functions. Each one checks who is asking and takes the group lock first, so
--- two requests for the same group take turns.
-
--- A former member may read the archive of a group that was archived while they were in it.
--- left_at = archived_at is what tells "was in it at deletion" from "left earlier".
 CREATE FUNCTION app_can_read_archive(p_group_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
@@ -24,9 +17,6 @@ ALTER POLICY groups_select ON groups USING (
 ALTER POLICY group_members_select ON group_members
 	USING (app_is_member(group_id) OR app_can_read_archive(group_id));--> statement-breakpoint
 
--- NULL when the caller is not a current member of an active friends group. 'left' or 'archived'
--- otherwise. A leaving owner hands the group to the member who has been in it longest; the last
--- member to leave archives it.
 CREATE FUNCTION app_leave_group(p_group_id uuid, p_now timestamptz, p_purge_after timestamptz)
 RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
@@ -55,14 +45,12 @@ BEGIN
 		WHERE group_id = p_group_id AND left_at IS NULL AND user_id <> v_user
 		ORDER BY joined_at, user_id LIMIT 1;
 	IF v_next IS NULL THEN
-		-- The last member keeps the owner role, so they can restore the group.
 		UPDATE group_members SET left_at = p_now WHERE group_id = p_group_id AND user_id = v_user;
 		UPDATE groups SET status = 'archived', archived_at = p_now, purge_after = p_purge_after,
 			updated_at = p_now WHERE id = p_group_id;
 		RETURN 'archived';
 	END IF;
 
-	-- The old owner goes first: group_members_one_owner allows one current owner.
 	UPDATE group_members SET left_at = p_now, role = 'member'
 		WHERE group_id = p_group_id AND user_id = v_user;
 	UPDATE group_members SET role = 'owner' WHERE group_id = p_group_id AND user_id = v_next;
@@ -71,7 +59,6 @@ BEGIN
 END
 $$;--> statement-breakpoint
 
--- False unless the caller owns an active friends group they are still in.
 CREATE FUNCTION app_delete_group(p_group_id uuid, p_now timestamptz, p_purge_after timestamptz)
 RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
@@ -85,7 +72,6 @@ BEGIN
 	IF v_user IS NULL OR NOT FOUND OR NOT app_is_member(p_group_id) THEN
 		RETURN false;
 	END IF;
-	-- Everyone gets the same left_at: it is how restore knows who was in the group.
 	UPDATE group_members SET left_at = p_now WHERE group_id = p_group_id AND left_at IS NULL;
 	UPDATE groups SET status = 'archived', archived_at = p_now, purge_after = p_purge_after,
 		updated_at = p_now WHERE id = p_group_id;
@@ -93,9 +79,6 @@ BEGIN
 END
 $$;--> statement-breakpoint
 
--- outcome is NULL when the caller may not restore it (not the owner, not archived, or past
--- purge_after), 'limit' when the owner is already in p_max_groups groups, else 'restored'.
--- Members who are at the limit now stay out; `skipped` counts them.
 CREATE FUNCTION app_restore_group(p_group_id uuid, p_now timestamptz, p_max_groups integer)
 RETURNS TABLE (outcome text, skipped integer)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
@@ -121,7 +104,6 @@ BEGIN
 		RETURN;
 	END IF;
 
-	-- The same lock createGroup takes, in id order, so a count below cannot go stale.
 	PERFORM 1 FROM users
 		WHERE id IN (SELECT user_id FROM group_members
 			WHERE group_id = p_group_id AND left_at = v_archived_at)
