@@ -27,6 +27,10 @@
 - Choices for #3: name up to 40 characters, 20 groups counted across kinds, no "Hide my new events
   here" switch (not in spec or schema), edit sheet on group detail (no screen exists for it)
 
+- Done (#4): invite link + QR (1/7/30 days), revoke, join preview / expired / full pages, join
+  with `?next=` return after sign up or log in, 10 bad tokens per hour per IP then 429
+  (decisions/006). Migration 0005. Join entry in Groups list ("Join with a link or QR") still soon.
+
 ## Next in Milestone 2
 
 - Replace the Coming soon page at `/my-person/add` (#6)

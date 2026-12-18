@@ -12,7 +12,8 @@ import { routes } from "@/routes";
 import { recoveryStorage } from "../recovery-storage";
 import { RecoveryCodePanel } from "./RecoveryCodePanel";
 
-export function StoredRecoveryCode() {
+/** `next` is where the person was going before they signed up, such as an invite link. */
+export function StoredRecoveryCode({ next }: { next?: string }) {
   const router = useRouter();
   // undefined while rendering on the server, where there is no session storage.
   const code = useClientValue(recoveryStorage.get, undefined);
@@ -35,7 +36,7 @@ export function StoredRecoveryCode() {
     <RecoveryCodePanel
       code={code}
       onContinue={() => {
-        router.replace(routes.welcome);
+        router.replace(next ?? routes.welcome);
         recoveryStorage.clear();
       }}
     />

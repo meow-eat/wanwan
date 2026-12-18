@@ -1,13 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-async function expectAccessible(page: Page, name: string) {
-  await expect(page).toHaveTitle(/.+/);
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
-  ).toEqual([]);
-}
+import { expectAccessible } from "./support";
 
 test("sign up, create a group, see it in Groups, open Members, rename it", async ({ page }) => {
   await page.goto("/signup");

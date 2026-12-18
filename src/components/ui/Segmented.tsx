@@ -20,7 +20,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
           onClick={() => onChange(option.value)}
           className={cn(
             "rounded-chip min-h-touch text-body flex-1 font-extrabold",
-            option.value === value ? "bg-surface text-accent" : "text-text-muted",
+            option.value === value ? "bg-surface text-accent" : "text-text",
           )}
         >
           {option.label}

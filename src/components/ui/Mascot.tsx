@@ -4,6 +4,8 @@ const mascots = {
   wave: "M01-shiba-wave",
   calendar: "M02-fox-calendar",
   sleeping: "M05-seal-sleeping",
+  party: "M06-seal-party",
+  squeezed: "M09-bear-squeezed-door",
   search: "M08-fox-magnifier",
   camera: "M11-puppy-camera",
   oops: "M14-cat-oops",

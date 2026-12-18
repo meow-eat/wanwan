@@ -7,7 +7,7 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError 
 
 export async function api<T = unknown>(
   path: string,
-  method: "POST" | "PATCH",
+  method: "POST" | "PATCH" | "DELETE",
   body: unknown = {},
 ): Promise<ApiResult<T>> {
   let response: Response;
@@ -35,6 +35,8 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   BAD_RECOVERY: () => copy.errors.badRecovery,
   RATE_LIMITED: (error) => copy.errors.rateLimited(error.retryAfterMinutes ?? 1),
   GROUP_LIMIT: () => copy.errors.groupLimit,
+  GROUP_FULL: () => copy.errors.groupFull,
+  INVITE_UNAVAILABLE: () => copy.errors.inviteUnavailable,
   NOT_OWNER: () => copy.errors.notOwner,
   BOT_CHECK_FAILED: () => copy.errors.botCheck,
   NETWORK: () => copy.errors.network,
