@@ -49,7 +49,7 @@ test("an owner makes a link, a new person signs up through it and joins", async 
   await page.reload();
   await page.getByRole("button", { name: "Revoke" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
-  await expect(page.getByText("No active links.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Active links" })).toHaveCount(0);
   const visitor = await (await browser.newContext({ baseURL: new URL(url).origin })).newPage();
   await visitor.goto(url);
   await expect(visitor.getByRole("heading", { name: "This invite is not valid" })).toBeVisible();

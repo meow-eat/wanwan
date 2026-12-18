@@ -196,20 +196,23 @@ export const copy = {
     shareText: (group: string) => `Join ${group} on Wanwan`,
     spotsLeft: (n: number, max: number) => `${n} of ${max} spots left`,
     activeTitle: "Active links",
-    noneActive: "No active links. Create one to invite friends.",
     expiresOn: (date: string) => `Expires ${date}`,
     joinedCount: (n: number) => `${n} ${n === 1 ? "person" : "people"} joined`,
     revoke: "Revoke",
+    revokeThis: "Revoke this link",
     revokeTitle: "Revoke this link?",
     revokeBody: "Nobody can join with it any more. People already in the group stay.",
     revoked: "Link revoked",
     ownerOnly: "Only the owner can invite people.",
   },
   join: {
-    invitedYou: (inviter: string, group: string) => `${inviter} invited you to ${group}`,
+    invitedBy: (inviter: string) => `${inviter} invited you to`,
     members: (n: number) => `${n} ${n === 1 ? "member" : "members"} · Friends group`,
-    privacy:
-      "Members see your calendar as Busy only while voting on a date. Hidden events show nothing. You can leave any time.",
+    // "Busy" is set in bold, so the sentence is kept in three parts.
+    privacyBefore: "Members see your calendar as ",
+    privacyBusy: "Busy",
+    privacyAfter:
+      " only while voting on a date. Hidden events show nothing. You can leave any time.",
     join: "Join group",
     notNow: "Not now",
     haveAccount: "I already have an account",
