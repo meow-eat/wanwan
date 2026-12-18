@@ -1,7 +1,5 @@
 import { config } from "@/config";
-
-/** The word typed to confirm removing My person; the schema and the form both read it from here. */
-export const unpairWord = "UNPAIR";
+import { unpairWord } from "@/domain/duo";
 
 export const myPerson = {
   groupName: "Duo",

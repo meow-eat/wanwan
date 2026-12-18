@@ -8,7 +8,6 @@ import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
 import { addDays } from "@/domain/days";
 import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
-import * as duoRepo from "@/features/duo/server/repository";
 import { AppError } from "@/lib/errors";
 
 import { type CreateGroupInput, unpairSchema, type UpdateGroupInput } from "../schema";
@@ -175,7 +174,7 @@ async function removeMyPerson(tx: Tx, groupId: string, now: Date, confirm?: stri
     throw new AppError("VALIDATION", { fields: { confirm: "invalid" } });
   }
   const purgeAfter = addDays(now, config.duo.keepDays);
-  if (!(await duoRepo.archiveDuo(tx, groupId, now, purgeAfter))) throw new AppError("NOT_FOUND");
+  if (!(await repo.archiveDuo(tx, groupId, now, purgeAfter))) throw new AppError("NOT_FOUND");
   return { purgeAfter };
 }
 

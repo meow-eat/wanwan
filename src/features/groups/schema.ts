@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { config } from "@/config";
-import { unpairWord } from "@/copy/my-person";
+import { unpairWord } from "@/domain/duo";
 import { groupColors } from "@/domain/enums";
 import { updatedAtField } from "@/lib/updated-at";
 

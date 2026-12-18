@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { unpairWord } from "../src/copy/my-person";
+import { unpairWord } from "../src/domain/duo";
 import { expectAccessible, finishSignup } from "./support";
 
 test("two people pair, rename each other privately and unpair", async ({ page, browser }) => {

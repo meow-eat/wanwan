@@ -9,7 +9,7 @@ Follows 008. Issue #6.
 /api/groups/:id/invites` makes the link (24 hours, `max_uses` 1), `/api/join/:token` accepts,
   `PATCH /api/groups/:id` with `partnerNickname` sets the private name, and `DELETE
 /api/groups/:id` removes: a friends group is archived by its owner, and a duo needs the confirm word
-  (`unpairWord` in `src/copy/my-person.ts`) in the body. One group service function picks which.
+  (`unpairWord` in `src/domain/duo.ts`) in the body. One group service function picks which.
 - **One open duo per user is a database rule** (trigger `app_guard_one_duo`, which locks the user
   row first). A pending duo counts, so the service checks first and gives a friendly error.
 - **`app_join_invite` hands duo links to `app_join_duo`.** It locks the user, then the link's
@@ -28,7 +28,14 @@ Follows 008. Issue #6.
 - The invite preview now returns `kind`, so one join page words both kinds of link.
 - Open: the invite URL is `/join/<token>`, not `/p/<token>` as in the screen.
 
-## A removed duo is not readable
+## A removed duo is not readable, on purpose
 
-A person who is removed leaves with `left_with_group` unset, so the read-only archive from 008 does
-not apply to a duo: the old duo holds the other person's side, and My person has no archive view.
+`app_unpair_duo` does not set `left_with_group`. That flag is what opens the read-only archive and
+the Deleted groups list (decision 008), and both are for friends groups: `app_restore_group` only
+restores friends groups, and the group page sends a duo to My person, which has no archive view. A
+removed duo would show a Restore button that cannot work.
+
+The only way back is pairing the same two people again within the keep period. `app_join_duo`
+finds the archived duo by its members and reopens exactly the rows that the unpair closed. If an
+archive view for duos is wanted later, it needs its own issue: set the flag here and add a restore
+path for duos.

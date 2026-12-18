@@ -8,11 +8,11 @@ import {
 } from "@/app/api/groups/[id]/route";
 import { GET as listRoute } from "@/app/api/groups/route";
 import { config } from "@/config";
-import { unpairWord } from "@/copy/my-person";
 import { getDb } from "@/db/client";
 import { groupInvites, groupMembers, groups } from "@/db/schema";
 import type { Clock } from "@/domain/clock";
 import { addDays, addHours } from "@/domain/days";
+import { unpairWord } from "@/domain/duo";
 import {
   createGroup,
   deleteGroup,
@@ -276,6 +276,23 @@ describe("removing my person", () => {
     expect((await openRows(pim.id))[0]!.leftAt).toEqual(START);
     expect(await getMyPerson(deps.db, mew.id, START)).toEqual({ state: "none" });
     expect((await getRoute(jsonRequest("GET", mew.cookie), context(id))).status).toBe(404);
+  });
+
+  it("takes a DELETE with no body for a friends group, and refuses it for a duo", async () => {
+    const friends = await createGroup(
+      deps.db,
+      pim.id,
+      { name: "Crew", color: "group-blue" },
+      START,
+    );
+    expect((await unpairRoute(jsonRequest("DELETE", pim.cookie), context(friends.id))).status).toBe(
+      200,
+    );
+    const id = await pair(pim, mew);
+    expect((await unpairRoute(jsonRequest("DELETE", pim.cookie), context(id))).status).toBe(400);
+    expect((await unpairRoute(jsonRequest("DELETE", pim.cookie, "{"), context(id))).status).toBe(
+      400,
+    );
   });
 
   it("answers 200 on the route", async () => {

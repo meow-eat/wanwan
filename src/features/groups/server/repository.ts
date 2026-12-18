@@ -163,3 +163,12 @@ export async function updateMemberPartnerNickname(
     .set({ partnerNickname })
     .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
 }
+
+/** The archive columns are not writable by the app role, so the database function does it. */
+export async function archiveDuo(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
+  const { rows } = await tx.execute<{ ok: boolean }>(sql`
+    select app_unpair_duo(${groupId}::uuid, ${now.toISOString()}::timestamptz,
+      ${purgeAfter.toISOString()}::timestamptz) as ok
+  `);
+  return rows[0]?.ok === true;
+}

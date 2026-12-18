@@ -39,11 +39,7 @@ export function route<Args extends unknown[]>(handler: Handler<Args>): Handler<A
   };
 }
 
-export async function readJson<T extends z.ZodType>(
-  request: Request,
-  schema: T,
-): Promise<z.infer<T>> {
-  const body: unknown = await request.json().catch(() => null);
+function parseBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
   const result = schema.safeParse(body);
   if (result.success) return result.data;
 
@@ -53,6 +49,30 @@ export async function readJson<T extends z.ZodType>(
     fields[String(issue.path[0] ?? "form")] ??= issue.message as FieldErrorKey;
   }
   throw new AppError("VALIDATION", { fields });
+}
+
+export async function readJson<T extends z.ZodType>(
+  request: Request,
+  schema: T,
+): Promise<z.infer<T>> {
+  return parseBody(schema, await request.json().catch(() => null));
+}
+
+function parseJsonOrNull(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** For a DELETE that may carry a body: no body at all is the same as `{}`. */
+export async function readOptionalJson<T extends z.ZodType>(
+  request: Request,
+  schema: T,
+): Promise<z.infer<T>> {
+  const text = (await request.text()).trim();
+  return parseBody(schema, text === "" ? {} : parseJsonOrNull(text));
 }
 
 export function readCookie(request: Request, name: string): string | undefined {

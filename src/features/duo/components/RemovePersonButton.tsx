@@ -7,7 +7,7 @@ import { Callout } from "@/components/ui/Callout";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { copy } from "@/copy";
-import { unpairWord } from "@/copy/my-person";
+import { unpairWord } from "@/domain/duo";
 import { GroupDangerAction } from "@/features/groups/components/GroupDangerAction";
 import { apiRoutes } from "@/routes";
 

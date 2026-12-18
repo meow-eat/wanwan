@@ -35,12 +35,3 @@ export async function selectMyDuo(tx: Tx, visible: Scope, userId: string) {
     .where(and(eq(groupMembers.userId, userId), isNull(groupMembers.leftAt), visible.groupMembers));
   return row;
 }
-
-/** The archive columns are not writable by the app role, so the database function does it. */
-export async function archiveDuo(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
-  const { rows } = await tx.execute<{ ok: boolean }>(sql`
-    select app_unpair_duo(${groupId}::uuid, ${now.toISOString()}::timestamptz,
-      ${purgeAfter.toISOString()}::timestamptz) as ok
-  `);
-  return rows[0]?.ok === true;
-}

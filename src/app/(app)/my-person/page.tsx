@@ -10,6 +10,7 @@ import { ListRow } from "@/components/ui/ListRow";
 import { copy } from "@/copy";
 import { getDb } from "@/db/client";
 import { systemClock } from "@/domain/clock";
+import { formatDay } from "@/domain/timezone";
 import { requireUser } from "@/features/auth/server/current-user";
 import { RemovePersonButton } from "@/features/duo/components/RemovePersonButton";
 import { getMyPerson } from "@/features/duo/server/service";
@@ -22,7 +23,6 @@ export default async function MyPersonPage() {
   const mine = await getMyPerson(getDb(), user.id, systemClock.now());
   if (mine.state !== "active") redirect(routes.addPerson);
   const { person } = mine;
-  const since = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: user.timezone });
   const t = copy.myPerson;
 
   return (
@@ -36,7 +36,9 @@ export default async function MyPersonPage() {
           </span>
           <span className="min-w-0 flex-1">
             <b className="text-card block truncate font-extrabold">{person.displayName}</b>
-            <span className="text-text-muted text-small">{t.since(since.format(mine.since))}</span>
+            <span className="text-text-muted text-small">
+              {t.since(formatDay(mine.since, user.timezone))}
+            </span>
           </span>
           <Link
             href={routes.myPersonName}
