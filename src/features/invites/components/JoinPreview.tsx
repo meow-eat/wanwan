@@ -53,14 +53,6 @@ export function JoinPreview({ token, groupName, inviterNickname, memberCount, si
         <Link href={signedIn ? routes.groups : routes.welcome} className={buttonClass("secondary")}>
           {copy.join.notNow}
         </Link>
-        {!signedIn && (
-          <Link
-            href={withNext(routes.login, here)}
-            className="text-text text-body min-h-touch flex items-center justify-center font-extrabold"
-          >
-            {copy.join.haveAccount}
-          </Link>
-        )}
       </div>
     </div>
   );

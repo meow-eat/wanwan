@@ -1,25 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, finishSignup } from "./support";
+import {
+  expectAccessible,
+  finishSignup,
+  makeInviteLink,
+  openInviteScreen,
+  registerAccount,
+} from "./support";
 
 test("an owner makes a link, a new person signs up through it and joins", async ({
   page,
   browser,
 }) => {
-  await page.goto("/signup");
-  await finishSignup(page, "พิม", "pim_invites");
-  await page.getByRole("link", { name: /With friends or family/ }).click();
-  await page.getByLabel(/^Group name/).fill("Weekend crew");
-  await page.getByRole("button", { name: "Create group" }).click();
-  await page.getByRole("link", { name: "Members" }).click();
-  await page.getByRole("link", { name: "Invite people" }).click();
-
-  await expect(page.getByRole("heading", { name: "Invite friends" })).toBeVisible();
+  await openInviteScreen(page, { nickname: "พิม", username: "pim_invites" }, "Weekend crew");
   await expectAccessible(page, "invite");
-  await page.getByRole("button", { name: "7 days" }).click();
-  await page.getByRole("button", { name: "Create link" }).click();
-  await expect(page.getByAltText("QR code for the invite link")).toBeVisible();
-  const url = (await page.getByTestId("invite-url").textContent())!;
+  const url = await makeInviteLink(page);
   expect(url).toMatch(/\/join\/[\w-]{22}$/);
   await expectAccessible(page, "invite with link");
 
@@ -49,10 +44,36 @@ test("an owner makes a link, a new person signs up through it and joins", async 
   await page.reload();
   await page.getByRole("button", { name: "Revoke" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
+  await expect(page.getByText("Link revoked")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Active links" })).toHaveCount(0);
   const visitor = await (await browser.newContext({ baseURL: new URL(url).origin })).newPage();
   await visitor.goto(url);
   await expect(visitor.getByRole("heading", { name: "This invite is not valid" })).toBeVisible();
   await expectAccessible(visitor, "invite not valid");
+  await friend.close();
+});
+
+test("someone with an account opens the link, logs in from Sign up and lands back to join", async ({
+  page,
+  browser,
+}) => {
+  await openInviteScreen(page, { nickname: "พิม", username: "pim_login" }, "Movie night");
+  const url = await makeInviteLink(page);
+
+  // The friend already has an account and opens the link signed out.
+  const { origin } = new URL(url);
+  await registerAccount(origin, "นุ๊ก", "nook_login");
+  const friend = await browser.newContext({ baseURL: origin });
+  const second = await friend.newPage();
+  await second.goto(url);
+  await second.getByRole("link", { name: "Join group" }).click();
+  await second.getByRole("link", { name: "Log in" }).click();
+  await second.getByLabel("Username").fill("nook_login");
+  await second.getByLabel(/^Password/).fill("password123");
+  await second.getByRole("button", { name: "Log in" }).click();
+
+  await expect(second).toHaveURL(url);
+  await second.getByRole("button", { name: "Join group" }).click();
+  await expect(second.getByRole("heading", { name: "Movie night" })).toBeVisible();
   await friend.close();
 });

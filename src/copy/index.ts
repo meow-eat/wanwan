@@ -186,7 +186,6 @@ export const copy = {
     expires: "Expires",
     expiryOption: (days: number) => `${days} ${days === 1 ? "day" : "days"}`,
     create: "Create link",
-    createNew: "Create new link",
     creating: "Making the link",
     shownOnce: "This link is shown only once. Share it now, or create a new one later.",
     copy: "Copy link",
@@ -215,7 +214,6 @@ export const copy = {
       " only while voting on a date. Hidden events show nothing. You can leave any time.",
     join: "Join group",
     notNow: "Not now",
-    haveAccount: "I already have an account",
     expiredTitle: "This invite is not valid",
     expiredBody: (days: number) =>
       `Links last ${days} days by default. Ask the person who invited you to send a new one.`,

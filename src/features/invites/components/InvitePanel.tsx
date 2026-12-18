@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { Segmented } from "@/components/ui/Segmented";
 import { Toast } from "@/components/ui/Toast";
@@ -35,7 +34,11 @@ export function InvitePanel({ groupId, groupName, spotsLeft, invites }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const revoke = useRevokeInvite(() => setCreated(null));
+  // One confirm sheet for every Revoke button. Only revoking the link just made hides its QR.
+  const revoke = useRevokeInvite((id) => {
+    if (id === created?.id) setCreated(null);
+    setToast(copy.invite.revoked);
+  });
   // Only phones and some browsers have the share sheet; others keep Copy.
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const others = invites.filter((invite) => invite.id !== created?.id);
@@ -82,15 +85,10 @@ export function InvitePanel({ groupId, groupName, spotsLeft, invites }: Props) {
         <p className="text-text-muted text-meta text-center">
           {copy.invite.spotsLeft(spotsLeft, config.group.maxMembers)}
         </p>
-        {created && (
-          <Button variant="secondary" onClick={create} disabled={busy}>
-            {busy ? copy.invite.creating : copy.invite.createNew}
-          </Button>
-        )}
         {others.length > 0 && (
           <>
             <SectionTitle>{copy.invite.activeTitle}</SectionTitle>
-            <ActiveInvites invites={others} />
+            <ActiveInvites invites={others} onRevoke={revoke.ask} />
           </>
         )}
       </div>
