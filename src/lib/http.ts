@@ -65,7 +65,7 @@ export function readCookie(request: Request, name: string): string | undefined {
  * A client can send any header, so none is trusted unless a proxy is configured to set it. A proxy
  * appends, hence the last value. Without one, everyone shares a single per-IP allowance.
  */
-export function clientIp(request: Request, header = env().CLIENT_IP_HEADER): string {
+export function clientIp(request: { headers: Headers }, header = env().CLIENT_IP_HEADER): string {
   const value = header ? request.headers.get(header) : null;
   return value?.split(",").at(-1)?.trim() || "unknown";
 }

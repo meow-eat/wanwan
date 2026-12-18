@@ -36,6 +36,13 @@
       "when": 1797544490247,
       "tag": "0004_rls_rename",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797590915361,
+      "tag": "0005_join_invite",
+      "breakpoints": true
     }
   ]
 }

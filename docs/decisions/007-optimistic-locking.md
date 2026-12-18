@@ -1,4 +1,4 @@
-# 006: Optimistic locking with `updated_at`
+# 007: Optimistic locking with `updated_at`
 
 Used by #7. Several people can edit the same group, so a save must not overwrite a change the
 editor never saw.

@@ -29,6 +29,10 @@
 - Done (#7): `PATCH /api/groups/:id` needs `updatedAt`, refuses a stale rename with 409 `CONFLICT`
   (helper `db/optimistic.ts`, millisecond compare); edit sheet offers "Load the latest"
 
+- Done (#4): invite link + QR (1/7/30 days), revoke, join preview / expired / full pages, join
+  with `?next=` return after sign up or log in, 10 bad tokens per hour per IP then 429
+  (decisions/006). Migration 0005. Join entry in Groups list ("Join with a link or QR") still soon.
+
 ## Next in Milestone 2
 
 - Replace the Coming soon page at `/my-person/add` (#6)

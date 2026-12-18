@@ -14,6 +14,7 @@ import { config } from "@/config";
 import { copy } from "@/copy";
 import { passwordChecks } from "@/domain/password";
 import { type ApiError, errorMessage, fieldMessage } from "@/lib/api-client";
+import { withNext } from "@/lib/return-path";
 import { useFields } from "@/lib/use-fields";
 import { apiRoutes, routes } from "@/routes";
 
@@ -36,7 +37,7 @@ function passwordMessage(error: ApiError | null, typed: string) {
   return outOfDate ? undefined : fieldMessage(error, "password");
 }
 
-export function SignupForm({ siteKey }: { siteKey: string }) {
+export function SignupForm({ siteKey, next }: { siteKey: string; next?: string }) {
   const router = useRouter();
   const { values, bind } = useFields({ nickname: "", username: "", password: "" });
   const { onSubmit, error, busy, resetKey } = useAuthForm<{ recoveryCode: string }>({
@@ -44,7 +45,7 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
     extra: () => ({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     onSuccess: ({ recoveryCode }) => {
       recoveryStorage.set(recoveryCode);
-      router.replace(routes.recoveryCode);
+      router.replace(withNext(routes.recoveryCode, next));
     },
   });
   const message = error ? errorMessage(error) : undefined;
@@ -52,7 +53,7 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
 
   return (
     <>
-      <PageHeader back={routes.login} />
+      <PageHeader back={withNext(routes.login, next)} />
       <div className="flex items-center gap-3 px-6 py-3">
         <Mascot name={error ? "oops" : "wave"} size="heading" />
         <div className="min-w-0">
@@ -116,7 +117,7 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
         <p className="text-text-muted text-body text-center">
           {copy.signup.haveAccount}{" "}
           <Link
-            href={routes.login}
+            href={withNext(routes.login, next)}
             className="text-accent inline-block py-2 font-extrabold underline"
           >
             {copy.signup.login}

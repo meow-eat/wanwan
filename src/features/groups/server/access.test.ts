@@ -7,10 +7,9 @@ import { GET as listGroupsRoute } from "@/app/api/groups/route";
 import { createDb, getDb } from "@/db/client";
 import { groupInvites, groupMembers, groups, users } from "@/db/schema";
 import { scope, scoped } from "@/db/scope";
+import { findInvitePreview } from "@/features/invites/server/repository";
 import { testAppDatabaseUrl } from "@/test/env";
 import { owner, truncate } from "@/test/owner-db";
-
-import { findInvitePreview } from "./repository";
 
 const ORIGIN = "http://localhost:3000";
 const NOW = new Date("2026-12-18T00:00:00Z");
@@ -235,6 +234,7 @@ describe("invite preview", () => {
       groupName: "Weekend crew",
       inviterNickname: "mew",
       memberCount: 2,
+      memberGroupId: null,
     });
   });
 
