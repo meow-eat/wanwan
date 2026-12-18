@@ -13,8 +13,9 @@ Follows 002. Shared data is filtered twice: by `scope(user)` in queries, and by 
 - **Writes are narrowed per column** (`0003`). The app role cannot update ids, `owner_id`, `role` or the
   archive columns. A trigger stops it bringing back a member who left, or changing another member's
   colour or private name. Transfer, rejoin and restore need `SECURITY DEFINER` functions (#4, #5).
-- **Ownership is `groups.owner_id`**, in `scope(user)` as in the policies.
-- **RLS is the outer limit, not the full rule.** Who may rename stays in the service layer.
+- **Ownership is `groups.owner_id`**, in `scope(user)`, the service and the policies.
+- **Only the owner renames** (`0004`), checked by a trigger and again in the service.
+- **RLS is the outer limit, not the full rule.** The service still validates and explains refusals.
 - **Closed until needed.** Nothing can delete groups or memberships, join by invite (#4), or let
   former members read an archive (#5). Each of those adds its own migration.
 - A new table with shared data needs `ENABLE ROW LEVEL SECURITY` and policies in its migration.

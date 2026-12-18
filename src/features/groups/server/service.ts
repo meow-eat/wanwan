@@ -3,12 +3,16 @@ import { z } from "zod";
 import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { scoped, type Scope, type Tx } from "@/db/scope";
-import { groupColors, type GroupColor } from "@/domain/enums";
+import { groupColors, type GroupColor, type MemberRole } from "@/domain/enums";
 import { AppError } from "@/lib/errors";
 import type { CreateGroupInput, UpdateGroupInput } from "../schema";
 import * as repo from "./repository";
 
 const isUuid = (value: string) => z.uuid().safeParse(value).success;
+
+/** `groups.owner_id` is what decides, here as in the database policies. */
+const roleOf = (userId: string, ownerId: string): MemberRole =>
+  userId === ownerId ? "owner" : "member";
 
 const asColor = (value: string | null): GroupColor =>
   groupColors.find((color) => color === value) ?? groupColors[0];
@@ -22,10 +26,11 @@ export async function listGroups(db: Db, userId: string, cursor?: string) {
     const ids = page.map((group) => group.id);
     const members = ids.length ? await repo.selectMembers(tx, visible, ids) : [];
     return {
-      groups: page.map((group) => {
+      groups: page.map(({ ownerId, ...group }) => {
         const inGroup = members.filter((member) => member.groupId === group.id);
         return {
           ...group,
+          role: roleOf(userId, ownerId),
           color: asColor(group.color),
           memberCount: inGroup.length,
           preview: inGroup
@@ -40,12 +45,21 @@ export async function listGroups(db: Db, userId: string, cursor?: string) {
 
 /** Not yours and not there look the same, so ids cannot be probed. */
 async function loadGroup(tx: Tx, visible: Scope, userId: string, groupId: string) {
-  const group = await repo.selectGroup(tx, visible, userId, groupId);
-  if (!group) throw new AppError("NOT_FOUND");
-  const members = (await repo.selectMembers(tx, visible, [groupId])).map(
-    ({ userId, nickname, role }) => ({ userId, nickname, role }),
-  );
-  return { ...group, color: asColor(group.color), members, memberCount: members.length };
+  const row = await repo.selectGroup(tx, visible, userId, groupId);
+  if (!row) throw new AppError("NOT_FOUND");
+  const { ownerId, ...group } = row;
+  const members = (await repo.selectMembers(tx, visible, [groupId])).map((member) => ({
+    userId: member.userId,
+    nickname: member.nickname,
+    role: roleOf(member.userId, ownerId),
+  }));
+  return {
+    ...group,
+    role: roleOf(userId, ownerId),
+    color: asColor(group.color),
+    members,
+    memberCount: members.length,
+  };
 }
 
 export async function getGroup(db: Db, userId: string, groupId: string) {

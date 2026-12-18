@@ -12,13 +12,13 @@ const summary = {
   updatedAt: groups.updatedAt,
   /** Each member's own choice. */
   color: groupMembers.color,
-  role: groupMembers.role,
+  ownerId: groups.ownerId,
 };
 
 const myMembership = (userId: string) =>
   and(eq(groupMembers.groupId, groups.id), eq(groupMembers.userId, userId));
 
-/** UUIDv7 ids sort by creation time, so the id is the cursor. */
+/** Active groups only. UUIDv7 ids sort by creation time, so the id is the cursor. */
 export function selectGroups(
   tx: Tx,
   visible: Scope,
@@ -29,7 +29,13 @@ export function selectGroups(
     .select(summary)
     .from(groups)
     .innerJoin(groupMembers, myMembership(userId))
-    .where(and(visible.groups, page.after ? gt(groups.id, page.after) : undefined))
+    .where(
+      and(
+        visible.groups,
+        eq(groups.status, "active"),
+        page.after ? gt(groups.id, page.after) : undefined,
+      ),
+    )
     .orderBy(asc(groups.id))
     .limit(page.limit);
 }
@@ -50,7 +56,6 @@ export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
       groupId: groupMembers.groupId,
       userId: groupMembers.userId,
       nickname: users.nickname,
-      role: groupMembers.role,
     })
     .from(groupMembers)
     .innerJoin(users, eq(users.id, groupMembers.userId))

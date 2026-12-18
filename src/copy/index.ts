@@ -1,3 +1,5 @@
+import { config } from "@/config";
+
 export const copy = {
   appName: "Wanwan",
   tagline: "Plan your days, alone or together.",
@@ -56,7 +58,7 @@ export const copy = {
     timezone: "Pick a valid time zone.",
     invalid: "Check this field.",
     wrongPassword: "That password is not right.",
-    groupNameLong: "Use at most 40 characters.",
+    groupNameLong: `Use at most ${config.group.nameMax} characters.`,
   },
   errors: {
     badCredentials: (left: number) =>
@@ -70,7 +72,7 @@ export const copy = {
       suggestions.length
         ? `This username is taken. Try ${suggestions.join(" or ")}.`
         : "This username is taken.",
-    groupLimit: "You are already in 20 groups, which is the most you can have.",
+    groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
     notOwner: "Only the owner can rename this group.",
     botCheck: "The security check did not pass. Please try again.",
     network: "Could not reach Wanwan. Check your connection.",
@@ -141,7 +143,12 @@ export const copy = {
     addPersonBody: "Partner, spouse or anyone close. Just one.",
     friends: "Friends and family",
     friendsChip: "Friends",
-    friendsHint: "Up to 20 people. The person who creates an event edits it.",
+    personHint: {
+      before: "Looking to add your partner or someone close? Use ",
+      link: "My person",
+      after: " on the Groups page.",
+    },
+    friendsHint: `Up to ${config.group.maxMembers} people. The person who creates an event edits it.`,
     emptyTitle: "No groups yet",
     emptyBody: "Make one for your friends or family.",
     join: "Join with a link or QR",

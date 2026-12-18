@@ -11,6 +11,7 @@ export const groupColors = [
 ] as const;
 export type GroupColor = (typeof groupColors)[number];
 export const memberRoles = ["owner", "member"] as const;
+export type MemberRole = (typeof memberRoles)[number];
 export const eventStatuses = ["scheduled", "polling"] as const;
 export const rsvpStatuses = ["going", "maybe", "not_going"] as const;
 export const fxSources = ["auto", "manual"] as const;
