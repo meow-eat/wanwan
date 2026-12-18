@@ -55,7 +55,11 @@ export function ActiveInvites({ invites }: { invites: ActiveInvite[] }) {
                   {copy.invite.joinedCount(invite.usedCount)}
                 </span>
               </span>
-              <Button variant="soft" className="w-auto" onClick={() => setRevoking(invite.id)}>
+              <Button
+                variant="soft"
+                className="w-auto! shrink-0"
+                onClick={() => setRevoking(invite.id)}
+              >
                 {copy.invite.revoke}
               </Button>
             </li>
