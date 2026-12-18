@@ -265,6 +265,21 @@ describe("saving over someone else's change", () => {
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
   });
 
+  it("lets a colour-only save through without updatedAt, even after a rename", async () => {
+    await patch(groupId, pim.cookie, { name: "From A", updatedAt: opened });
+    const saved = await patch(groupId, pim.cookie, { color: "group-blue" });
+    expect(saved).toMatchObject({ status: 200, body: { group: { name: "From A" } } });
+  });
+
+  it("ignores an unchanged name, so a stale colour save is not a conflict", async () => {
+    const saved = await patchCurrent(groupId, pim.cookie, { name: "From A" });
+    expect(saved.status).toBe(200);
+    const before = (await currentGroup(groupId)).updatedAt;
+    const stale = { name: "From A", color: "group-blue", updatedAt: opened };
+    expect((await patch(groupId, pim.cookie, stale)).status).toBe(200);
+    expect((await currentGroup(groupId)).updatedAt).toEqual(before);
+  });
+
   it("needs updatedAt", async () => {
     expect(await patch(groupId, pim.cookie, { name: "x" })).toMatchObject({
       status: 400,

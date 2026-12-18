@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { signUpAndOpenNewGroup } from "./helpers";
+
 async function expectAccessible(page: Page, name: string) {
   await expect(page).toHaveTitle(/.+/);
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -10,16 +12,7 @@ async function expectAccessible(page: Page, name: string) {
 }
 
 test("sign up, create a group, see it in Groups, open Members, rename it", async ({ page }) => {
-  await page.goto("/signup");
-  await page.getByLabel("Nickname").fill("พิม");
-  await page.getByLabel("Username").fill("pim_groups");
-  await page.getByLabel(/^Password/).fill("password123");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByLabel("I saved my recovery code").check();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("link", { name: /With friends or family/ }).click();
-
-  await expect(page).toHaveURL("/groups/new");
+  await signUpAndOpenNewGroup(page, "พิม", "pim_groups");
   await expectAccessible(page, "new group");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page.getByText("Please fill this in.")).toBeVisible();
@@ -47,14 +40,7 @@ test("sign up, create a group, see it in Groups, open Members, rename it", async
 });
 
 test("a stale rename is refused with a way to load the latest name", async ({ page, context }) => {
-  await page.goto("/signup");
-  await page.getByLabel("Nickname").fill("มิว");
-  await page.getByLabel("Username").fill("mew_conflict");
-  await page.getByLabel(/^Password/).fill("password123");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await page.getByLabel("I saved my recovery code").check();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("link", { name: /With friends or family/ }).click();
+  await signUpAndOpenNewGroup(page, "มิว", "mew_conflict");
   await page.getByLabel(/^Group name/).fill("Weekend crew");
   await page.getByRole("button", { name: "Create group" }).click();
   await expect(page.getByRole("heading", { name: "Weekend crew" })).toBeVisible();

@@ -16,9 +16,17 @@ const color = z.enum(groupColors, "invalid");
 
 export const createGroupSchema = z.object({ name, color: color.default(groupColors[0]) });
 
+/**
+ * `updatedAt` guards the shared name only; a colour is the member's own, so a colour-only save
+ * does not need it.
+ */
 export const updateGroupSchema = z
-  .object({ name: name.optional(), color: color.optional(), updatedAt: updatedAtField })
-  .refine((value) => value.name !== undefined || value.color !== undefined, "required");
+  .object({ name: name.optional(), color: color.optional(), updatedAt: updatedAtField.optional() })
+  .refine((value) => value.name !== undefined || value.color !== undefined, "required")
+  .refine((value) => value.name === undefined || value.updatedAt !== undefined, {
+    error: "required",
+    path: ["updatedAt"],
+  });
 
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;
 export type UpdateGroupInput = z.infer<typeof updateGroupSchema>;

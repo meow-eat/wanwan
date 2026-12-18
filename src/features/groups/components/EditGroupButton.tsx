@@ -14,20 +14,35 @@ import { type EditableGroup, GroupForm } from "./GroupForm";
 export function EditGroupButton({ group }: { group: EditableGroup }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // The form restarts only when the person asks for the latest values, never on a background
+  // refresh, so what they are typing is not lost. `formStamp` is the key that restarts it.
+  const [formStamp, setFormStamp] = useState(group.updatedAt);
+  const [wantsLatest, setWantsLatest] = useState(false);
+  if (wantsLatest && group.updatedAt !== formStamp) {
+    setFormStamp(group.updatedAt);
+    setWantsLatest(false);
+  }
+  const openSheet = () => {
+    setWantsLatest(false);
+    setOpen(true);
+  };
+  const reload = () => {
+    setWantsLatest(true);
+    router.refresh();
+  };
   return (
     <>
-      <IconButton label={copy.groups.edit} onClick={() => setOpen(true)}>
+      <IconButton label={copy.groups.edit} onClick={openSheet}>
         <Pencil size={iconSize.md} aria-hidden />
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={copy.groups.edit}>
-        {/* Mounted only while open, so it always starts from the saved values. The key restarts
-            it from the latest values once a refresh brings a newer `updatedAt`. */}
+        {/* Mounted only while open, so it always starts from the saved values. */}
         {open && (
           <GroupForm
-            key={group.updatedAt}
+            key={formStamp}
             group={group}
             onSaved={() => setOpen(false)}
-            onReload={() => router.refresh()}
+            onReload={reload}
           />
         )}
       </Sheet>

@@ -98,7 +98,9 @@ export async function createGroup(db: Db, userId: string, input: CreateGroupInpu
   });
 }
 
-/** The name belongs to the group and only its owner changes it; the colour is each member's own. */
+/** The name belongs to the group and only its owner changes it; the colour is each member's own.
+ * Only a name that differs from the saved one is written, so a colour-only save from a form that
+ * always sends the name cannot clash with someone else's rename. */
 export async function updateGroup(
   db: Db,
   userId: string,
@@ -109,9 +111,10 @@ export async function updateGroup(
   if (!isUuid(groupId)) throw new AppError("NOT_FOUND");
   return scoped(db, userId, async (tx, visible) => {
     const group = await loadGroup(tx, visible, userId, groupId);
-    if (input.name !== undefined) {
+    if (input.name !== undefined && input.name !== group.name) {
       if (group.role !== "owner") throw new AppError("NOT_OWNER");
-      // A colour is the member's own, so only the shared name can clash with someone else's save.
+      // The schema already demands it with a name; this keeps direct callers honest.
+      if (!input.updatedAt) throw new AppError("VALIDATION", { fields: { updatedAt: "required" } });
       assertUpdated(await repo.updateGroupName(tx, groupId, input.name, input.updatedAt, now));
     }
     if (input.color) await repo.updateMemberColor(tx, groupId, userId, input.color);

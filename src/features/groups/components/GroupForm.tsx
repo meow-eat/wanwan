@@ -48,12 +48,19 @@ function GroupNameField({
 }
 
 /** Saves the form: creates a group, or patches the given one, then refreshes the page data. */
-function useGroupSave(group: EditableGroup | undefined, onSaved?: () => void) {
+function useGroupSave(group: EditableGroup | undefined, name: string, onSaved?: () => void) {
   const router = useRouter();
   return useApiForm<{ group: { id: string } }>({
     path: group ? apiRoutes.group(group.id) : apiRoutes.groups,
     method: group ? "PATCH" : "POST",
-    extra: group && (() => ({ updatedAt: group.updatedAt })),
+    // An untouched name is left out (JSON drops `undefined`), so saving only a colour cannot
+    // clash with a rename someone else made meanwhile.
+    extra:
+      group &&
+      (() => ({
+        updatedAt: group.updatedAt,
+        ...(name === group.name && { name: undefined }),
+      })),
     onSuccess: (data) => {
       if (!group) router.replace(routes.group(data.group.id));
       router.refresh();
@@ -76,7 +83,7 @@ export function GroupForm({
 }) {
   const initial = group ?? blankGroup;
   const [name, setName] = useState(initial.name);
-  const { onSubmit, error, busy } = useGroupSave(group, onSaved);
+  const { onSubmit, error, busy } = useGroupSave(group, name, onSaved);
   const message = error ? errorMessage(error) : undefined;
 
   return (
