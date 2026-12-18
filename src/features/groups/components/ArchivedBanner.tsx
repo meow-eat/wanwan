@@ -19,7 +19,7 @@ export function ArchivedBanner({ groupId, isOwner, until, daysLeft }: Props) {
           <b className="text-card block leading-tight">{t.archivedTitle}</b>
           <span className="text-text text-body mt-0.5 block">
             {t.archivedReadBefore}
-            <b className="text-text">{until}</b>
+            <b>{until}</b>
             {t.archivedReadAfter(daysLeft)}
           </span>
         </p>

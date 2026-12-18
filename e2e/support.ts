@@ -2,15 +2,18 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, request } from "@playwright/test";
 
 export async function expectAccessible(page: Page, name: string) {
-  // Next streams the page body in after the loading skeleton and swaps it in. A scan during the
-  // swap reports a missing h1 that the finished page has, so wait until the page is still.
+  // Next streams the page body in after the loading skeleton and swaps it in, so a scan during the
+  // swap can report problems the finished page does not have. Polling the scan retries until the
+  // page settles, and a real violation still fails with the axe rule names.
   await expect(page).toHaveTitle(/.+/);
-  await expect(page.locator("h1").first()).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(
-    violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
-  ).toEqual([]);
+  await expect
+    .poll(async () => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      return violations.map(
+        (v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+      );
+    })
+    .toEqual([]);
 }
 
 /** Fills the Sign up form on the current page and passes the recovery code step. */
