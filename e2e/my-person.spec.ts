@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { unpairWord } from "../src/copy/my-person";
 import { expectAccessible, finishSignup } from "./support";
 
 test("two people pair, rename each other privately and unpair", async ({ page, browser }) => {
@@ -51,7 +52,7 @@ test("two people pair, rename each other privately and unpair", async ({ page, b
   const sheet = page.getByRole("dialog");
   await expectAccessible(page, "remove my person");
   await expect(sheet.getByRole("button", { name: "Remove หมีน้อย", exact: true })).toBeDisabled();
-  await sheet.getByLabel("Type UNPAIR to confirm").fill("UNPAIR");
+  await sheet.getByLabel(`Type ${unpairWord} to confirm`).fill(unpairWord);
   await sheet.getByRole("button", { name: "Remove หมีน้อย", exact: true }).click();
   await expect(page).toHaveURL(/\/groups$/);
   await expect(page.getByText("Add one special person")).toBeVisible();

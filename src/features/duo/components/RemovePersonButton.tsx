@@ -6,8 +6,8 @@ import { useState } from "react";
 import { Callout } from "@/components/ui/Callout";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { config } from "@/config";
 import { copy } from "@/copy";
+import { unpairWord } from "@/copy/my-person";
 import { GroupDangerAction } from "@/features/groups/components/GroupDangerAction";
 import { apiRoutes } from "@/routes";
 
@@ -30,8 +30,8 @@ export function RemovePersonButton({ groupId, name }: Props) {
       path={apiRoutes.group(groupId)}
       method="DELETE"
       // The button is only on when the typed text equals the word, so the word is what is sent.
-      body={{ confirm: config.duo.unpairWord }}
-      canConfirm={typed.trim() === config.duo.unpairWord}
+      body={{ confirm: unpairWord }}
+      canConfirm={typed.trim() === unpairWord}
       onClosed={() => setTyped("")}
     >
       <p className="text-text-muted text-body">{t.removeBody}</p>

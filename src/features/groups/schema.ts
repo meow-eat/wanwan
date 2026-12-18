@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { config } from "@/config";
+import { unpairWord } from "@/copy/my-person";
 import { groupColors } from "@/domain/enums";
 import { updatedAtField } from "@/lib/updated-at";
 
@@ -52,8 +53,11 @@ export const unpairSchema = z.object({
   confirm: z
     .string("invalid")
     .trim()
-    .refine((value) => value.toUpperCase() === config.duo.unpairWord, "invalid"),
+    .refine((value) => value.toUpperCase() === unpairWord, "invalid"),
 });
+
+/** The body of DELETE: friends groups send none, My person sends the word (checked by the service). */
+export const removeGroupSchema = z.object({ confirm: z.string().optional() });
 
 /** `{ kind: "duo" }` starts My person; anything else is a friends group. */
 export const startDuoSchema = z.object({ kind: z.literal("duo") });

@@ -49,6 +49,18 @@ AS $$
 		AND g.status = 'active'
 $$;--> statement-breakpoint
 
+-- Active groups that count toward the per-user limit. A duo whose link nobody has used yet is
+-- hidden from every list, so it must not count: the user could not remove it to make room.
+CREATE FUNCTION app_active_group_count(p_user uuid, p_except uuid) RETURNS integer
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+	SELECT count(*)::integer FROM group_members m JOIN groups g ON g.id = m.group_id
+	WHERE m.user_id = p_user AND m.left_at IS NULL AND g.status = 'active'
+		AND g.id IS DISTINCT FROM p_except
+		AND (g.kind <> 'duo' OR (SELECT count(*) FROM group_members x
+			WHERE x.group_id = g.id AND x.left_at IS NULL) >= 2)
+$$;--> statement-breakpoint
+
 -- Accepting a duo link. Locks: the user, then the link's group and the user's own pending duo (if
 -- any), in id order. Two people accepting each other's links therefore take turns instead of
 -- deadlocking, and the second one finds the first already paired. Outcomes add own_link and
@@ -109,10 +121,16 @@ BEGIN
 	END IF;
 
 	-- Joining replaces the user's own pending duo, so that one does not count.
-	IF (SELECT count(*) FROM group_members m JOIN groups g ON g.id = m.group_id
-		WHERE m.user_id = v_user AND m.left_at IS NULL AND g.status = 'active'
-			AND g.id IS DISTINCT FROM v_mine) >= p_max_groups THEN
+	IF app_active_group_count(v_user, v_mine) >= p_max_groups THEN
 		RETURN QUERY SELECT 'group_limit'::text, NULL::uuid;
+		RETURN;
+	END IF;
+
+	-- The inviter gets this duo too (new or restored), so their limit holds as well. The link
+	-- simply stops working: the accepter did nothing wrong, and the answer does not reveal how
+	-- many groups the inviter has.
+	IF app_active_group_count(v_inviter, v_invite.group_id) >= p_max_groups THEN
+		RETURN QUERY SELECT 'unavailable'::text, NULL::uuid;
 		RETURN;
 	END IF;
 
@@ -131,10 +149,13 @@ BEGIN
 		PERFORM 1 FROM groups g WHERE g.id = v_restore FOR UPDATE;
 		-- The new group is not needed; the inviter's open membership has to go before the old one opens.
 		DELETE FROM groups g WHERE g.id = v_invite.group_id;
+		-- Only the rows that the unpair closed come back; they share the archive time.
+		UPDATE group_members m SET left_at = NULL
+		WHERE m.group_id = v_restore
+			AND m.left_at = (SELECT g.archived_at FROM groups g WHERE g.id = v_restore);
 		UPDATE groups g
 		SET status = 'active', archived_at = NULL, purge_after = NULL, updated_at = p_now
 		WHERE g.id = v_restore;
-		UPDATE group_members m SET left_at = NULL WHERE m.group_id = v_restore;
 		RETURN QUERY SELECT 'joined'::text, v_restore;
 		RETURN;
 	END IF;
@@ -202,8 +223,7 @@ BEGIN
 		RETURN;
 	END IF;
 
-	IF (SELECT count(*) FROM group_members m JOIN groups g ON g.id = m.group_id
-		WHERE m.user_id = v_user AND m.left_at IS NULL AND g.status = 'active') >= p_max_groups THEN
+	IF app_active_group_count(v_user, NULL) >= p_max_groups THEN
 		RETURN QUERY SELECT 'group_limit'::text, NULL::uuid;
 		RETURN;
 	END IF;

@@ -8,16 +8,23 @@ import {
 } from "@/app/api/groups/[id]/route";
 import { GET as listRoute } from "@/app/api/groups/route";
 import { config } from "@/config";
+import { unpairWord } from "@/copy/my-person";
 import { getDb } from "@/db/client";
 import { groupInvites, groupMembers, groups } from "@/db/schema";
 import type { Clock } from "@/domain/clock";
 import { addDays, addHours } from "@/domain/days";
-import { createGroup, getGroup, listGroups } from "@/features/groups/server/service";
+import {
+  createGroup,
+  deleteGroup,
+  getGroup,
+  listGroups,
+  updateGroup,
+} from "@/features/groups/server/service";
 import { createInvite, joinGroup } from "@/features/invites/server/service";
 import { type Account, jsonRequest, signUp } from "@/test/accounts";
 import { owner, truncate } from "@/test/owner-db";
 
-import { getMyPerson, startDuo, unpairDuo } from "./service";
+import { getMyPerson, startDuo } from "./service";
 
 const START = new Date("2026-12-18T00:00:00Z");
 let now = START;
@@ -27,6 +34,10 @@ const deps = { db: getDb(), clock };
 let pim: Account;
 let mew: Account;
 let nook: Account;
+
+/** What the route does for a duo: the typed word is checked, then both people leave. */
+const unpairDuo = (d: typeof deps, userId: string, groupId: string) =>
+  deleteGroup(d.db, userId, groupId, d.clock.now(), unpairWord);
 
 const tokenOf = (url: string) => url.split("/").at(-1)!;
 let ipCounter = 0;
@@ -131,6 +142,17 @@ describe("the personal link", () => {
     expect(await accept(await signUp("late"), link.url)).toMatchObject({ joined: true });
   });
 
+  it("does not count a hidden duo toward the limit, and holds the inviter to it on accept", async () => {
+    for (let i = 0; i < config.group.maxPerUser - 1; i++) {
+      await createGroup(deps.db, pim.id, { name: `Crew ${i}`, color: "group-blue" }, START);
+    }
+    const link = await personalLink(pim);
+    // The pending duo is invisible, so it does not take the 20th place.
+    await createGroup(deps.db, pim.id, { name: "Last", color: "group-blue" }, START);
+    await expect(accept(mew, link.url)).rejects.toMatchObject({ code: "INVITE_UNAVAILABLE" });
+    expect(await getMyPerson(deps.db, mew.id, START)).toEqual({ state: "none" });
+  });
+
   it("lets only one of two simultaneous accepts through", async () => {
     const { url } = await personalLink(pim);
     const results = await Promise.allSettled([accept(mew, url), accept(nook, url)]);
@@ -218,6 +240,13 @@ describe("the private name", () => {
     });
   });
 
+  it("is not a group name: a duo cannot be renamed", async () => {
+    const id = await pair(pim, mew);
+    await expect(
+      updateGroup(deps.db, pim.id, id, { name: "Us", updatedAt: START }, START),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
   it("is limited in length, needs a duo with two people and a member", async () => {
     const id = await pair(pim, mew);
     expect((await rename(pim, id, "x".repeat(config.nickname.max + 1))).status).toBe(400);
@@ -235,7 +264,7 @@ describe("the private name", () => {
 });
 
 describe("removing my person", () => {
-  const unpair = (account: Account, id: string, confirm: string = config.duo.unpairWord) =>
+  const unpair = (account: Account, id: string, confirm: string = unpairWord) =>
     unpairRoute(jsonRequest("DELETE", account.cookie, { confirm }), context(id));
 
   it("archives the duo for the keep period and both leave it", async () => {
@@ -262,15 +291,6 @@ describe("removing my person", () => {
     expect((await unpair(mew, again)).status).toBe(404);
     const pending = await personalLink(mew);
     await expect(unpairDuo(deps, mew.id, pending.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-    const friends = await createGroup(
-      deps.db,
-      pim.id,
-      { name: "Crew", color: "group-blue" },
-      START,
-    );
-    await expect(unpairDuo(deps, pim.id, friends.id)).rejects.toMatchObject({
-      code: "NOT_FOUND",
-    });
     expect((await unpair(pim, "not-an-id")).status).toBe(404);
   });
 

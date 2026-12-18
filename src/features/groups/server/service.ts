@@ -8,9 +8,10 @@ import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
 import { addDays } from "@/domain/days";
 import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
+import * as duoRepo from "@/features/duo/server/repository";
 import { AppError } from "@/lib/errors";
 
-import type { CreateGroupInput, UpdateGroupInput } from "../schema";
+import { type CreateGroupInput, unpairSchema, type UpdateGroupInput } from "../schema";
 import * as repo from "./repository";
 
 const isUuid = (value: string) => z.uuid().safeParse(value).success;
@@ -109,6 +110,21 @@ export async function createGroup(db: Db, userId: string, input: CreateGroupInpu
   );
 }
 
+async function renameGroup(
+  tx: Tx,
+  group: { id: string; kind: string; name: string; role: string },
+  name: string,
+  input: UpdateGroupInput,
+  now: Date,
+) {
+  // A duo has no name of its own to show: each person sees the other by name.
+  if (group.kind === "duo") throw new AppError("VALIDATION", { fields: { name: "invalid" } });
+  if (name === group.name) return;
+  if (group.role !== "owner") throw new AppError("NOT_OWNER");
+  if (!input.updatedAt) throw new AppError("VALIDATION", { fields: { updatedAt: "required" } });
+  assertUpdated(await repo.updateGroupName(tx, group.id, name, input.updatedAt, now));
+}
+
 export async function updateGroup(
   db: Db,
   userId: string,
@@ -123,12 +139,7 @@ export async function updateGroup(
     async (tx, visible) => {
       const group = await loadGroup(tx, visible, userId, groupId);
       assertWritable(group);
-      if (input.name !== undefined && input.name !== group.name) {
-        if (group.role !== "owner") throw new AppError("NOT_OWNER");
-        if (!input.updatedAt)
-          throw new AppError("VALIDATION", { fields: { updatedAt: "required" } });
-        assertUpdated(await repo.updateGroupName(tx, groupId, input.name, input.updatedAt, now));
-      }
+      if (input.name !== undefined) await renameGroup(tx, group, input.name, input, now);
       if (input.color) await repo.updateMemberColor(tx, groupId, userId, input.color);
       if (input.partnerNickname !== undefined) {
         // Only a duo with two people has a "partner" to name.
@@ -159,7 +170,26 @@ export async function leaveGroup(db: Db, userId: string, groupId: string, now: D
   );
 }
 
-export async function deleteGroup(db: Db, userId: string, groupId: string, now: Date) {
+async function removeMyPerson(tx: Tx, groupId: string, now: Date, confirm?: string) {
+  if (!unpairSchema.safeParse({ confirm }).success) {
+    throw new AppError("VALIDATION", { fields: { confirm: "invalid" } });
+  }
+  const purgeAfter = addDays(now, config.duo.keepDays);
+  if (!(await duoRepo.archiveDuo(tx, groupId, now, purgeAfter))) throw new AppError("NOT_FOUND");
+  return { purgeAfter };
+}
+
+/**
+ * Deleting a friends group (owner) and removing My person (either person, with the typed word) are
+ * the same request on purpose, see decisions/009. The kind decides which one runs.
+ */
+export async function deleteGroup(
+  db: Db,
+  userId: string,
+  groupId: string,
+  now: Date,
+  confirm?: string,
+) {
   if (!isUuid(groupId)) throw new AppError("NOT_FOUND");
   return scoped(
     db,
@@ -167,6 +197,7 @@ export async function deleteGroup(db: Db, userId: string, groupId: string, now: 
     async (tx, visible) => {
       const group = await loadGroup(tx, visible, userId, groupId);
       assertWritable(group);
+      if (group.kind === "duo") return removeMyPerson(tx, groupId, now, confirm);
       if (group.role !== "owner") throw new AppError("NOT_OWNER");
       const purgeAfter = purgeDeadline(now);
       if (!(await repo.archiveGroup(tx, groupId, now, purgeAfter))) throw new AppError("NOT_FOUND");

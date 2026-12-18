@@ -1,6 +1,5 @@
 import { requireSession } from "@/features/auth/server/request";
-import { unpairDuo } from "@/features/duo/server/service";
-import { unpairSchema, updateGroupSchema } from "@/features/groups/schema";
+import { removeGroupSchema, updateGroupSchema } from "@/features/groups/schema";
 import { deleteGroup, getGroup, updateGroup } from "@/features/groups/server/service";
 import { readJson, route } from "@/lib/http";
 
@@ -21,15 +20,10 @@ export const PATCH = route(async (request, { params }: Context) => {
   return Response.json({ group });
 });
 
-/** A friends group is archived; My person is removed with the typed word (see decisions/009). */
+/** A friends group is archived by its owner; My person is removed with the typed word. */
 export const DELETE = route(async (request, { params }: Context) => {
   const { deps, user } = await requireSession(request);
+  const { confirm } = await readJson(request, removeGroupSchema);
   const { id } = await params;
-  const group = await getGroup(deps.db, user.id, id, deps.clock.now());
-  if (group.kind !== "duo") {
-    return Response.json(await deleteGroup(deps.db, user.id, id, deps.clock.now()));
-  }
-  await readJson(request, unpairSchema);
-  await unpairDuo(deps, user.id, id);
-  return Response.json({ ok: true });
+  return Response.json(await deleteGroup(deps.db, user.id, id, deps.clock.now(), confirm));
 });

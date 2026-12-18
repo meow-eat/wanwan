@@ -8,7 +8,8 @@ Follows 008. Issue #6.
 - **No new endpoints.** `POST /api/groups` with `{ "kind": "duo" }` starts it, `POST
 /api/groups/:id/invites` makes the link (24 hours, `max_uses` 1), `/api/join/:token` accepts,
   `PATCH /api/groups/:id` with `partnerNickname` sets the private name, and `DELETE
-/api/groups/:id` with `{ "confirm": "UNPAIR" }` removes. DELETE only handles duos for now.
+/api/groups/:id` removes: a friends group is archived by its owner, and a duo needs the confirm word
+  (`unpairWord` in `src/copy/my-person.ts`) in the body. One group service function picks which.
 - **One open duo per user is a database rule** (trigger `app_guard_one_duo`, which locks the user
   row first). A pending duo counts, so the service checks first and gives a friendly error.
 - **`app_join_invite` hands duo links to `app_join_duo`.** It locks the user, then the link's

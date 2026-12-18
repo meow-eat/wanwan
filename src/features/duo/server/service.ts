@@ -1,19 +1,13 @@
 import "server-only";
 
-import { z } from "zod";
-
 import { config } from "@/config";
 import { copy } from "@/copy";
 import type { Db } from "@/db/client";
 import { scoped } from "@/db/scope";
-import type { Clock } from "@/domain/clock";
-import { addDays } from "@/domain/days";
 import * as groupsRepo from "@/features/groups/server/repository";
 import { AppError } from "@/lib/errors";
 
 import * as repo from "./repository";
-
-type Deps = { db: Db; clock: Clock };
 
 export type MyPerson =
   | { state: "none" }
@@ -70,17 +64,4 @@ export async function startDuo(db: Db, userId: string, now: Date) {
     },
     now,
   );
-}
-
-/** Removes my person: archives the duo for the keep period. Either of the two can do it. */
-export async function unpairDuo({ db, clock }: Deps, userId: string, groupId: string) {
-  if (!z.uuid().safeParse(groupId).success) throw new AppError("NOT_FOUND");
-  const now = clock.now();
-  const done = await scoped(
-    db,
-    userId,
-    (tx) => repo.archiveDuo(tx, groupId, now, addDays(now, config.duo.keepDays)),
-    now,
-  );
-  if (!done) throw new AppError("NOT_FOUND");
 }

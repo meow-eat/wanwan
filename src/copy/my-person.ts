@@ -1,5 +1,8 @@
 import { config } from "@/config";
 
+/** The word typed to confirm removing My person; the schema and the form both read it from here. */
+export const unpairWord = "UNPAIR";
+
 export const myPerson = {
   groupName: "Duo",
   addTitle: "My person",
@@ -51,7 +54,7 @@ export const myPerson = {
   removeBody: `Your shared wishlist, special days, history and memories are kept for ${config.duo.keepDays} days. Add the same person back within that time and they return.`,
   removeNotice: (name: string) =>
     `Private items and Hidden events stay private. ${name} will be told that you removed them.`,
-  typeToConfirm: `Type ${config.duo.unpairWord} to confirm`,
+  typeToConfirm: `Type ${unpairWord} to confirm`,
   remove: (name: string) => `Remove ${name}`,
   keep: (name: string) => `Keep ${name}`,
   removed: "Removed",

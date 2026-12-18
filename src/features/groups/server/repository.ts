@@ -97,7 +97,7 @@ export function countActiveGroups(tx: Tx, userId: string) {
       eq(groupMembers.userId, userId),
       isNull(groupMembers.leftAt),
       sql`exists (select 1 from ${groups} where ${groups.id} = ${groupMembers.groupId}
-        and ${groups.status} = 'active')`,
+        and ${groups.status} = 'active' and ${isListed})`,
     ),
   );
 }
