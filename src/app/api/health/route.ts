@@ -10,12 +10,14 @@ import { route } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
+const PERCENT = 100;
+
 async function checkDisk() {
   const dir = env().UPLOAD_DIR;
   await mkdir(dir, { recursive: true });
   await access(dir, constants.W_OK);
   const stats = await statfs(dir);
-  const usedPercent = Math.round((1 - stats.bavail / stats.blocks) * 100);
+  const usedPercent = Math.round((1 - stats.bavail / stats.blocks) * PERCENT);
   return { status: usedPercent >= config.health.diskWarnPercent ? "warn" : "ok", usedPercent };
 }
 

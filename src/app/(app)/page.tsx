@@ -3,17 +3,14 @@ import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { copy } from "@/copy";
+import { systemClock } from "@/domain/clock";
+import { formatToday } from "@/domain/timezone";
 import { requireUser } from "@/features/auth/server/current-user";
 import { routes } from "@/routes";
 
 export default async function HomePage() {
   const user = await requireUser();
-  const today = new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: user.timezone,
-  }).format(new Date());
+  const today = formatToday(systemClock.now(), user.timezone);
 
   return (
     <>

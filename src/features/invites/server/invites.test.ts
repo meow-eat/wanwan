@@ -14,6 +14,7 @@ import { createGroup } from "@/features/groups/server/service";
 import { type Account, jsonRequest, signUp } from "@/test/accounts";
 import { owner, truncate } from "@/test/owner-db";
 
+import { inviteTokenSchema } from "../schema";
 import { createInvite, joinGroup, listInvites, previewInvite, revokeInvite } from "./service";
 
 const START = new Date("2026-12-18T00:00:00Z");
@@ -75,6 +76,7 @@ describe("creating a link", () => {
     const token = tokenOf(created.url);
     expect(created.url).toBe(`http://localhost:3000/join/${token}`);
     expect(Buffer.from(token, "base64url")).toHaveLength(config.invite.tokenBytes);
+    expect(inviteTokenSchema.safeParse(token).success).toBe(true);
 
     const [row] = await owner.db.select().from(groupInvites);
     expect(row).toMatchObject({ tokenHash: sha256Hex(token), createdBy: pim.id, usedCount: 0 });

@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { attemptsLeft, retryAfterMinutes } from "./rate-limit";
 import { generateRecoveryWords, normalizeRecoveryCode } from "./recovery-code";
-import { isExpired, needsTouch, sessionExpiry } from "./session";
+import { isExpired, needsTouch, sessionExpiry, sessionMaxAgeSeconds } from "./session";
 import { isValidTimezone, timezoneCity } from "./timezone";
 import { usernameCandidates } from "./username";
 
 const now = new Date("2026-12-17T10:00:00Z");
 
 describe("session", () => {
+  it("gives the cookie the same length as the session", () => {
+    const now = new Date("2027-01-01T00:00:00Z");
+    expect(sessionMaxAgeSeconds(30) * 1000).toBe(sessionExpiry(now, 30).getTime() - now.getTime());
+  });
+
   it("expires after the ttl", () => {
     const expiry = sessionExpiry(now, 30);
     expect(expiry.toISOString()).toBe("2027-01-16T10:00:00.000Z");

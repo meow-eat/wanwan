@@ -1,5 +1,12 @@
 import { addDays, HOUR_MS } from "./days";
 
+const EPOCH = new Date(0);
+
+/** Seconds for the cookie's Max-Age, from the same day length as `sessionExpiry`. */
+export function sessionMaxAgeSeconds(ttlDays: number): number {
+  return (addDays(EPOCH, ttlDays).getTime() - EPOCH.getTime()) / 1000;
+}
+
 export function sessionExpiry(now: Date, ttlDays: number): Date {
   return addDays(now, ttlDays);
 }

@@ -1,4 +1,5 @@
 import { config } from "@/config";
+import { sessionMaxAgeSeconds } from "@/domain/session";
 
 export const SESSION_COOKIE = "wanwan_session";
 
@@ -11,7 +12,7 @@ export function sessionCookieOptions(appUrl: string) {
     secure: appUrl.startsWith("https:"),
     sameSite: "lax" as keyof typeof sameSiteName,
     path: "/",
-    maxAge: config.session.ttlDays * 24 * 60 * 60,
+    maxAge: sessionMaxAgeSeconds(config.session.ttlDays),
   };
 }
 

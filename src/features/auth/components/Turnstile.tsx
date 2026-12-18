@@ -3,6 +3,8 @@
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 
+import { turnstileScriptUrl } from "../turnstile-urls";
+
 declare global {
   interface Window {
     turnstile?: {
@@ -39,10 +41,7 @@ export function Turnstile({ siteKey, resetKey }: { siteKey: string; resetKey: nu
   if (!siteKey) return null;
   return (
     <>
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        onReady={() => setReady(true)}
-      />
+      <Script src={turnstileScriptUrl} onReady={() => setReady(true)} />
       <div ref={ref} />
       <input type="hidden" name="turnstileToken" value={token} />
     </>

@@ -14,5 +14,8 @@ export const createInviteSchema = z.object({
 
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 
-/** 16 random bytes in base64url. Anything else cannot be a token we made. */
-export const inviteTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/);
+/** Base64url writes 4 characters for every 3 bytes and no padding. */
+const tokenLength = Math.ceil((config.invite.tokenBytes * 4) / 3);
+
+/** Anything that is not this long and in this alphabet cannot be a token we made. */
+export const inviteTokenSchema = z.string().regex(new RegExp(`^[A-Za-z0-9_-]{${tokenLength}}$`));
