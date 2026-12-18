@@ -141,7 +141,7 @@ export async function updateMemberColor(tx: Tx, groupId: string, userId: string,
 
 /**
  * The three changes the app role cannot write itself run as database functions that check the
- * caller and lock the group (drizzle/0006, docs/decisions/007).
+ * caller and lock the group (drizzle/0006, docs/decisions/008).
  */
 export async function leaveGroup(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
   const { rows } = await tx.execute<{ outcome: "left" | "archived" | null }>(sql`

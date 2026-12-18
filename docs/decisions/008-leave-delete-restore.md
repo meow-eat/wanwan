@@ -1,6 +1,6 @@
-# 006: Leave, delete and restore a group
+# 008: Leave, delete and restore a group
 
-Follows 005. The app role cannot write `owner_id`, `role` or the archive columns, so each change is
+Follows 007. The app role cannot write `owner_id`, `role` or the archive columns, so each change is
 one `SECURITY DEFINER` function in `0006`. Each takes the group row lock first, so two requests for
 one group take turns, and checks who is asking with `app_current_user_id()`.
 

@@ -32,7 +32,7 @@
   with `?next=` return after sign up or log in, 10 bad tokens per hour per IP then 429
   (decisions/006). Migration 0005. Join entry in Groups list ("Join with a link or QR") still soon.
 - Done (#5): leave (owner passes on, last one out archives), delete with typed name, restore in 30
-  days, read-only archive, Settings > Deleted groups (decisions/007, migration 0006)
+  days, read-only archive, Settings > Deleted groups (decisions/008, migration 0006)
 
 ## Next in Milestone 2
 

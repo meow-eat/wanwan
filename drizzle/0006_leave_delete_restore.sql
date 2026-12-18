@@ -1,4 +1,4 @@
--- Leaving, deleting and restoring a group (docs/decisions/007-leave-delete-restore.md).
+-- Leaving, deleting and restoring a group (docs/decisions/008-leave-delete-restore.md).
 -- The app role cannot write owner_id, role or the archive columns, so these changes go through
 -- SECURITY DEFINER functions. Each one checks who is asking and takes the group lock first, so
 -- two requests for the same group take turns.
