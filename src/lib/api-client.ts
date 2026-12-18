@@ -38,6 +38,7 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   CONFLICT: () => copy.errors.conflict,
   GROUP_FULL: () => copy.errors.groupFull,
   INVITE_UNAVAILABLE: () => copy.errors.inviteUnavailable,
+  GROUP_ARCHIVED: () => copy.errors.groupArchived,
   NOT_OWNER: () => copy.errors.notOwner,
   BOT_CHECK_FAILED: () => copy.errors.botCheck,
   NETWORK: () => copy.errors.network,

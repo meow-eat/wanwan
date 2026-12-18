@@ -22,9 +22,21 @@ type Props = {
   soon?: boolean;
   /** For actions such as logging out. */
   danger?: boolean;
+  /** Shows the arrow on a row that opens a sheet; a link row always has it. */
+  chevron?: boolean;
 };
 
-function RowBody({ icon: Icon, title, description, value, control, soon, danger, href }: Props) {
+function RowBody({
+  icon: Icon,
+  title,
+  description,
+  value,
+  control,
+  soon,
+  danger,
+  href,
+  chevron,
+}: Props) {
   return (
     <>
       <span
@@ -52,7 +64,7 @@ function RowBody({ icon: Icon, title, description, value, control, soon, danger,
       {value && <span className="text-text-muted text-small">{value}</span>}
       {soon && <Chip>{copy.common.comingSoon}</Chip>}
       {control}
-      {href && (
+      {(href || chevron) && (
         <ChevronRight size={iconSize.sm} aria-hidden className="text-text-faint flex-none" />
       )}
     </>
@@ -60,7 +72,7 @@ function RowBody({ icon: Icon, title, description, value, control, soon, danger,
 }
 
 const rowClass =
-  "flex min-h-row-min w-full items-center gap-3 border-divider px-3.5 py-2 text-left not-first:border-t";
+  "flex min-h-row-min w-full items-center gap-3 border-divider px-3.5 py-2.5 text-left not-first:border-t";
 
 export function ListRow(props: Props) {
   const { href, onClick, soon } = props;

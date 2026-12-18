@@ -8,7 +8,7 @@ import { scoped } from "@/db/scope";
 import type { Clock } from "@/domain/clock";
 import { addDays } from "@/domain/days";
 import { sha256Hex } from "@/features/auth/server/secrets";
-import { getGroup } from "@/features/groups/server/service";
+import { assertWritable, getGroup } from "@/features/groups/server/service";
 import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { routes } from "@/routes";
@@ -20,8 +20,9 @@ import * as repo from "./repository";
 type Deps = { db: Db; clock: Clock };
 
 /** Owners only. A member who is not the owner gets 403, someone outside the group 404. */
-async function requireOwnedFriendsGroup(db: Db, userId: string, groupId: string) {
-  const group = await getGroup(db, userId, groupId);
+async function requireOwnedFriendsGroup(db: Db, userId: string, groupId: string, now: Date) {
+  const group = await getGroup(db, userId, groupId, now);
+  assertWritable(group);
   if (group.role !== "owner") throw new AppError("NOT_OWNER");
   // Duo links are single use and come with My person, not from here.
   if (group.kind !== "friends") throw new AppError("NOT_FOUND");
@@ -35,8 +36,8 @@ export async function createInvite(
   groupId: string,
   input: CreateInviteInput,
 ) {
-  await requireOwnedFriendsGroup(db, userId, groupId);
   const now = clock.now();
+  await requireOwnedFriendsGroup(db, userId, groupId, now);
   const token = randomBytes(config.invite.tokenBytes).toString("base64url");
   const invite = await scoped(db, userId, (tx) =>
     repo.insertInvite(tx, {
@@ -51,7 +52,7 @@ export async function createInvite(
 }
 
 export async function listInvites({ db, clock }: Deps, userId: string, groupId: string) {
-  await requireOwnedFriendsGroup(db, userId, groupId);
+  await requireOwnedFriendsGroup(db, userId, groupId, clock.now());
   return scoped(db, userId, (tx, visible) =>
     repo.selectActiveInvites(tx, visible, groupId, clock.now()),
   );

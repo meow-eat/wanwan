@@ -1,5 +1,7 @@
 import { config } from "@/config";
 
+import { lifecycle } from "./group-lifecycle";
+
 export const copy = {
   appName: "Wanwan",
   tagline: "Plan your days, alone or together.",
@@ -78,6 +80,7 @@ export const copy = {
     notOwner: "Only the owner can do this.",
     groupFull: `This group is full (${config.group.maxMembers} people).`,
     inviteUnavailable: "This invite is no longer valid.",
+    groupArchived: "This group was deleted, so it is read-only.",
     botCheck: "The security check did not pass. Please try again.",
     network: "Could not reach Wanwan. Check your connection.",
     generic: "Something went wrong. Please try again.",
@@ -179,6 +182,7 @@ export const copy = {
     you: "You",
     owner: "Owner",
     invitePeople: "Invite people",
+    ...lifecycle,
   },
   invite: {
     title: "Invite friends",
@@ -243,6 +247,7 @@ export const copy = {
     install: "Add to Home screen",
     logout: "Log out",
     logoutTitle: "Log out?",
+    deletedGroups: "Deleted groups",
     logoutBody: "You will need your username and password to come back.",
   },
   profile: { title: "Edit profile", photoSoon: "Profile photos are coming soon." },

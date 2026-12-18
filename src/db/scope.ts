@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 
 import type { Db } from "./client";
@@ -23,6 +23,20 @@ export function scope(userId: string) {
       .select({ id: mine.groupId })
       .from(mine)
       .where(and(eq(mine.userId, userId), isNull(mine.leftAt)));
+  // Groups archived while the user was in them: `left_at` equals `archived_at` for those who were
+  // there at deletion, and differs for anyone who left earlier (`app_can_read_archive`).
+  const archivedGroupIds = () =>
+    qb
+      .select({ id: groups.id })
+      .from(groups)
+      .innerJoin(mine, eq(mine.groupId, groups.id))
+      .where(
+        and(
+          eq(mine.userId, userId),
+          eq(groups.status, "archived"),
+          eq(mine.leftAt, groups.archivedAt),
+        ),
+      );
   // `groups.owner_id` decides who owns a group, the same as `app_is_owner` in the database.
   const ownedGroupIds = () =>
     qb
@@ -31,8 +45,11 @@ export function scope(userId: string) {
       .where(and(eq(groups.ownerId, userId), inArray(groups.id, myGroupIds())));
 
   return {
-    groups: inArray(groups.id, myGroupIds()),
-    groupMembers: inArray(groupMembers.groupId, myGroupIds()),
+    groups: or(inArray(groups.id, myGroupIds()), inArray(groups.id, archivedGroupIds())),
+    groupMembers: or(
+      inArray(groupMembers.groupId, myGroupIds()),
+      inArray(groupMembers.groupId, archivedGroupIds()),
+    ),
     groupInvites: inArray(groupInvites.groupId, ownedGroupIds()),
   };
 }

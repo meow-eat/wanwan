@@ -7,6 +7,10 @@ const variants = {
   secondary: "bg-surface border border-border text-text py-3.5 text-row",
   soft: "bg-surface-tint text-on-primary rounded-field! py-2.5 text-body",
   danger: "bg-danger-soft text-danger py-3.5 text-row",
+  // Invite people on the Members tab (GroupMembers screen): a tinted pill, a friendly action.
+  tint: "bg-surface-tint border border-border text-accent-strong py-3.5 text-row",
+  // The final "Delete" in a confirm sheet (DeleteGroup screen): solid, so it reads as the last step.
+  dangerSolid: "bg-danger text-surface py-3.5 text-row",
 } as const;
 
 export type ButtonVariant = keyof typeof variants;

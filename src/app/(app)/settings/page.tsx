@@ -1,4 +1,4 @@
-import { Bell, Cake, Globe, Heart, Image as ImageIcon, Lock, Wallet } from "lucide-react";
+import { Bell, Cake, Globe, Heart, Image as ImageIcon, Lock, Trash2, Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -57,6 +57,7 @@ export default async function SettingsPage() {
         <SectionTitle>{t.account}</SectionTitle>
         <Card>
           <ListRow icon={Lock} title={t.security} value={t.securityValue} href={routes.security} />
+          <ListRow icon={Trash2} title={t.deletedGroups} href={routes.deletedGroups} />
           <ListRow icon={ImageIcon} title={t.install} soon />
           <LogoutRow />
         </Card>

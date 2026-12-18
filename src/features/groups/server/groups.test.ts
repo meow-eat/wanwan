@@ -12,6 +12,7 @@ import { owner, truncate } from "@/test/owner-db";
 
 import { createGroup, getGroup, listGroups } from "./service";
 
+const NOW = new Date("2026-12-18T00:00:00Z");
 const { maxPerUser } = config.group;
 
 const create = async (cookie: string, body: unknown) => {
@@ -56,7 +57,7 @@ describe("creating a group", () => {
   it("makes the creator the owner and lists it", async () => {
     const { status, body } = await create(pim.cookie, { name: "  แก๊งวันหยุด " });
     expect(status).toBe(201);
-    const group = await getGroup(getDb(), pim.id, body.group.id);
+    const group = await getGroup(getDb(), pim.id, body.group.id, NOW);
     expect(group).toMatchObject({
       name: "แก๊งวันหยุด",
       kind: "friends",
@@ -138,7 +139,7 @@ describe("changing a group", () => {
   });
 
   it("lets the owner rename it and moves updatedAt", async () => {
-    const before = await getGroup(getDb(), pim.id, groupId);
+    const before = await getGroup(getDb(), pim.id, groupId, NOW);
     const { status, body } = await patchCurrent(groupId, pim.cookie, { name: "Renamed" });
     expect(status).toBe(200);
     expect(body.group.name).toBe("Renamed");
@@ -150,7 +151,7 @@ describe("changing a group", () => {
       status: 403,
       body: { error: { code: "NOT_OWNER" } },
     });
-    expect((await getGroup(getDb(), pim.id, groupId)).name).toBe("Crew");
+    expect((await getGroup(getDb(), pim.id, groupId, NOW)).name).toBe("Crew");
   });
 
   it("does not let the database rename it for a member either", async () => {
@@ -158,7 +159,7 @@ describe("changing a group", () => {
       scoped(getDb(), nook.id, (tx) => tx.update(groups).set({ name: "Mine now" })),
     ).rejects.toMatchObject({ cause: { code: "42501" } });
     await scoped(getDb(), pim.id, (tx) => tx.update(groups).set({ name: "Still mine" }));
-    expect((await getGroup(getDb(), pim.id, groupId)).name).toBe("Still mine");
+    expect((await getGroup(getDb(), pim.id, groupId, NOW)).name).toBe("Still mine");
   });
 
   it("takes the owner from groups.owner_id, not from the member role", async () => {
@@ -171,15 +172,15 @@ describe("changing a group", () => {
       .set({ role: "owner" })
       .where(eq(groupMembers.userId, nook.id));
     expect((await patchCurrent(groupId, nook.cookie, { name: "x" })).status).toBe(403);
-    const group = await getGroup(getDb(), pim.id, groupId);
+    const group = await getGroup(getDb(), pim.id, groupId, NOW);
     expect(group.role).toBe("owner");
     expect(group.members.map((m) => m.role)).toEqual(["owner", "member"]);
   });
 
   it("keeps each member's colour separate", async () => {
     await patchCurrent(groupId, nook.cookie, { color: "group-green" });
-    expect((await getGroup(getDb(), nook.id, groupId)).color).toBe("group-green");
-    expect((await getGroup(getDb(), pim.id, groupId)).color).toBe("group-blue");
+    expect((await getGroup(getDb(), nook.id, groupId, NOW)).color).toBe("group-green");
+    expect((await getGroup(getDb(), pim.id, groupId, NOW)).color).toBe("group-blue");
   });
 
   it("answers 404 to an outsider", async () => {

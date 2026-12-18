@@ -30,9 +30,10 @@
   --container-intro: 300px;
 
   --spacing-field: 16px; /* between form fields */
+  --spacing-section: 28px; /* above each section title: the gap between big groups */
   --spacing-auth: 30px;
   --spacing-button-y: 15px;
-  --spacing-row-min: 52px;
+  --spacing-row-min: 58px;
   --spacing-avatar: 46px;
   --spacing-qr: 200px;
   --spacing-switch-width: 50px;
