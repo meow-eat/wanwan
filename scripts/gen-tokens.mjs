@@ -1,6 +1,6 @@
 // Generates src/styles/theme.css and src/lib/tokens.ts from design/tokens.json.
 // This is the ONLY place hex values are turned into code. Do not edit the generated files by hand.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 const SRC = process.argv[2] ?? "tokens.json";

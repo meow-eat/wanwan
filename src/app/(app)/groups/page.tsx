@@ -1,10 +1,11 @@
 import { ChevronRight, HeartHandshake, Plus, QrCode } from "lucide-react";
 import Link from "next/link";
+
 import { buttonClass } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconLink } from "@/components/ui/IconButton";
 import { iconSize } from "@/components/ui/icon-size";
+import { IconLink } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { copy } from "@/copy";
 import { getDb } from "@/db/client";

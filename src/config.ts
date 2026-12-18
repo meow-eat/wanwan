@@ -17,15 +17,4 @@ export const config = {
   argon2: { memoryCost: 19_456, timeCost: 2, parallelism: 1 },
   health: { diskWarnPercent: 80 },
   toastMs: 3000,
-  /** The PNG made by "Save image" on the recovery code, in px. */
-  recoveryImage: {
-    width: 720,
-    marginX: 60,
-    titleY: 100,
-    firstRowY: 180,
-    rowHeight: 64,
-    bottomSpace: 200,
-    titleSize: 40,
-    wordSize: 32,
-  },
 } as const;

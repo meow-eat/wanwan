@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { copy } from "@/copy";

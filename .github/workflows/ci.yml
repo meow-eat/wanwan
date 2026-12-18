@@ -46,9 +46,9 @@ jobs:
       - name: Verify
         if: env.FULL == 'true'
         run: pnpm verify
-      - name: Quick checks (lint, types, colours, unit and integration tests)
+      - name: Quick checks (lint, types, colours, duplicates, unit and integration tests)
         if: env.FULL != 'true'
-        run: pnpm gen:tokens && pnpm lint && pnpm typecheck && pnpm check:colors && pnpm test
+        run: pnpm gen:tokens && pnpm lint && pnpm typecheck && pnpm check:colors && pnpm check:dupes && pnpm test
       - name: Generated files are committed
         run: git diff --exit-code
       - if: env.FULL == 'true'

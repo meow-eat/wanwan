@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
@@ -9,18 +9,16 @@ import { Input } from "@/components/ui/Input";
 import { copy } from "@/copy";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
 import { useApiForm } from "@/lib/use-api-form";
+import { useLeaveTo } from "@/lib/use-leave-to";
 import { apiRoutes, routes } from "@/routes";
 
 export function ProfileForm({ nickname }: { nickname: string }) {
-  const router = useRouter();
+  const leaveToSettings = useLeaveTo(routes.settings);
   const [value, setValue] = useState(nickname);
   const { onSubmit, error, busy } = useApiForm({
     path: apiRoutes.me,
     method: "PATCH",
-    onSuccess: () => {
-      router.replace(routes.settings);
-      router.refresh();
-    },
+    onSuccess: leaveToSettings,
   });
   const message = error ? errorMessage(error) : undefined;
 

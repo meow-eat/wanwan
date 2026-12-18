@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
-import { Input } from "@/components/ui/Input";
 import { Mascot } from "@/components/ui/Mascot";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { copy } from "@/copy";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
 import { apiRoutes, routes } from "@/routes";
-import { useAuthForm } from "../hooks/useAuthForm";
+
+import { useAuthForm } from "../hooks/use-auth-form";
 import { recoveryStorage } from "../recovery-storage";
 import { Turnstile } from "./Turnstile";
+import { UsernameField } from "./UsernameField";
 
 export function LoginForm({ siteKey }: { siteKey: string }) {
   const router = useRouter();
@@ -39,24 +41,12 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
       </div>
       <form onSubmit={onSubmit} noValidate className="mt-7 flex flex-col gap-field">
         {message && <Alert>{message}</Alert>}
-        <FormField
-          name="username"
-          label={copy.fields.username}
-          required
+        <UsernameField
+          placeholder={copy.placeholders.username}
           error={fieldMessage(error, "username")}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              placeholder={copy.placeholders.username}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          )}
-        </FormField>
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
         <FormField
           name="password"
           label={copy.fields.password}

@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import Link from "next/link";
+
 import { Avatar } from "@/components/ui/Avatar";
 import { Chip } from "@/components/ui/Chip";
 import { iconSize } from "@/components/ui/icon-size";
@@ -7,6 +8,7 @@ import { copy } from "@/copy";
 import type { GroupColor } from "@/domain/enums";
 import { cn } from "@/lib/cn";
 import { routes } from "@/routes";
+
 import { groupColorClass } from "./colors";
 
 type Props = {

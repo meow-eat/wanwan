@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { config } from "@/config";
 import { groupColors } from "@/domain/enums";
 

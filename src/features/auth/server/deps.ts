@@ -1,7 +1,9 @@
 import "server-only";
-import { getDb, type Db } from "@/db/client";
-import { systemClock, type Clock } from "@/domain/clock";
+
+import { type Db, getDb } from "@/db/client";
+import { type Clock, systemClock } from "@/domain/clock";
 import { env } from "@/lib/env";
+
 import { turnstileVerifier, type VerifyHuman } from "./turnstile";
 
 export type AuthDeps = {

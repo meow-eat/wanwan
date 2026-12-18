@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 async function expectAccessible(page: Page, name: string) {
   // Next streams the title in; wait for it before scanning.

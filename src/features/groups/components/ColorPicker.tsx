@@ -1,6 +1,7 @@
 import { copy } from "@/copy";
-import { groupColors, type GroupColor } from "@/domain/enums";
+import { type GroupColor, groupColors } from "@/domain/enums";
 import { cn } from "@/lib/cn";
+
 import { groupColorClass } from "./colors";
 
 /** Native radios, so arrow keys and form submission work without extra code. */

@@ -2,11 +2,13 @@
 
 import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "@/components/ui/IconButton";
+
 import { iconSize } from "@/components/ui/icon-size";
+import { IconButton } from "@/components/ui/IconButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { copy } from "@/copy";
-import { GroupForm, type EditableGroup } from "./GroupForm";
+
+import { type EditableGroup, GroupForm } from "./GroupForm";
 
 export function EditGroupButton({ group }: { group: EditableGroup }) {
   const [open, setOpen] = useState(false);

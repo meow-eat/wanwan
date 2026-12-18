@@ -1,5 +1,6 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+
 import { env } from "../lib/env";
 
 export type Db = NodePgDatabase;
@@ -14,7 +15,7 @@ const globalDb = globalThis as unknown as { wanwanDb?: ReturnType<typeof createD
 
 export function getDb(): Db {
   globalDb.wanwanDb ??= createDb(env().DATABASE_URL, {
-    logQueries: process.env.LOG_QUERIES === "1",
+    logQueries: env().LOG_QUERIES,
   });
   return globalDb.wanwanDb.db;
 }

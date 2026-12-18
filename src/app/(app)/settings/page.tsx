@@ -1,5 +1,6 @@
-import { Bell, Wallet, Globe, Heart, Lock, Cake, Image as ImageIcon } from "lucide-react";
+import { Bell, Cake, Globe, Heart, Image as ImageIcon, Lock, Wallet } from "lucide-react";
 import Link from "next/link";
+
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card, SectionTitle } from "@/components/ui/Card";

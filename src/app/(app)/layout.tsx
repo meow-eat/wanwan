@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Screen } from "@/components/layout/Screen";
 import { TimezoneSync } from "@/features/account/components/TimezoneSync";

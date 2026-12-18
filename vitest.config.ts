@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vitest/config";
+
 import { testEnv } from "./src/test/env.ts";
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));

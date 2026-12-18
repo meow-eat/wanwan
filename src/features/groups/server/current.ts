@@ -1,9 +1,12 @@
 import "server-only";
+
 import { notFound } from "next/navigation";
 import { cache } from "react";
+
 import { getDb } from "@/db/client";
 import { requireUser } from "@/features/auth/server/current-user";
 import { AppError } from "@/lib/errors";
+
 import { getGroup } from "./service";
 
 /** For Server Components. Cached so a layout and its page load the group once. */

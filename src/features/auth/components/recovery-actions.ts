@@ -1,4 +1,3 @@
-import { config } from "@/config";
 import { copy } from "@/copy";
 import { color } from "@/lib/tokens";
 
@@ -18,9 +17,20 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Layout of the PNG made by "Save image", in px. Drawing coordinates, not a product limit. */
+const image = {
+  width: 720,
+  marginX: 60,
+  titleY: 100,
+  firstRowY: 180,
+  rowHeight: 64,
+  bottomSpace: 200,
+  titleSize: 40,
+  wordSize: 32,
+} as const;
+
 export function saveCodeImage(words: string[]) {
-  const { width, marginX, titleY, firstRowY, rowHeight, bottomSpace, titleSize, wordSize } =
-    config.recoveryImage;
+  const { width, marginX, titleY, firstRowY, rowHeight, bottomSpace, titleSize, wordSize } = image;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = bottomSpace + words.length * rowHeight;
