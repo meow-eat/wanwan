@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
-
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
-import { Toast } from "@/components/ui/Toast";
+import { Button, type ButtonVariant } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/ToastProvider";
 import { copy } from "@/copy";
 import { errorMessage } from "@/lib/api-client";
 import { apiRoutes } from "@/routes";
 
 import { useGroupRequest } from "../hooks/use-group-request";
 
-export function RestoreGroupButton({ groupId }: { groupId: string }) {
-  const [toast, setToast] = useState<string | null>(null);
+type Props = { groupId: string; variant?: ButtonVariant };
+
+export function RestoreGroupButton({ groupId, variant = "soft" }: Props) {
+  const showToast = useToast();
   const { run, busy, error } = useGroupRequest<{ skipped: number }>(
     apiRoutes.restoreGroup(groupId),
     "POST",
@@ -23,17 +23,16 @@ export function RestoreGroupButton({ groupId }: { groupId: string }) {
     <>
       {message && <Alert>{message}</Alert>}
       <Button
-        variant="soft"
+        variant={variant}
         disabled={busy}
         onClick={() =>
           run(({ skipped }) =>
-            setToast(skipped > 0 ? copy.groups.restoredSkipped(skipped) : copy.groups.restored),
+            showToast(skipped > 0 ? copy.groups.restoredSkipped(skipped) : copy.groups.restored),
           )
         }
       >
         {copy.groups.restore}
       </Button>
-      <Toast message={toast} onDone={() => setToast(null)} />
     </>
   );
 }

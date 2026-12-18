@@ -4,8 +4,9 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { DELETE as deleteRoute } from "@/app/api/groups/[id]/route";
 import { config } from "@/config";
 import { getDb } from "@/db/client";
-import { groupMembers, groups, users } from "@/db/schema";
-import { createInvite } from "@/features/invites/server/service";
+import { groupInvites, groupMembers, groups, users } from "@/db/schema";
+import { scope } from "@/db/scope";
+import { createInvite, joinGroup, previewInvite } from "@/features/invites/server/service";
 import { owner, truncate } from "@/test/owner-db";
 
 import {
@@ -283,5 +284,81 @@ describe("the archive", () => {
     await expect(
       createInvite({ db, clock }, pim, crew, { expiresInDays: 7 }),
     ).rejects.toMatchObject({ code: "GROUP_ARCHIVED" });
+  });
+});
+
+describe("when everyone leaves in the same instant", () => {
+  // The rule used to be left_at = archived_at, which cannot tell these two apart.
+  it("keeps the earlier leavers out of the archive and out of a restore", async () => {
+    await leaveGroup(db, nook, crew, MARCH_1);
+    await leaveGroup(db, mew, crew, MARCH_1);
+    await leaveGroup(db, pim, crew, MARCH_1);
+    for (const userId of [nook, mew]) {
+      await expect(getGroup(db, userId, crew, MARCH_1)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+      expect(await listArchivedGroups(db, userId, MARCH_1)).toEqual([]);
+    }
+    const { group } = await restoreGroup(db, pim, crew, days(MARCH_1, 1));
+    expect(group.members.map((m) => m.userId)).toEqual([pim]);
+  });
+
+  it("starts clean when a restored group is archived again", async () => {
+    await deleteGroup(db, pim, crew, MARCH_1);
+    await restoreGroup(db, pim, crew, days(MARCH_1, 1));
+    await leaveGroup(db, nook, crew, days(MARCH_1, 2));
+    await deleteGroup(db, pim, crew, days(MARCH_1, 2));
+    const flagged = (await memberRows(crew)).filter((m) => m.leftWithGroup).map((m) => m.userId);
+    expect(flagged.sort()).toEqual([pim, mew].sort());
+  });
+});
+
+describe("invite links of a deleted group", () => {
+  const clock = { now: () => days(MARCH_1, -1) };
+  const deps = { db, clock };
+  const revokedAt = async () =>
+    (await owner.db.select().from(groupInvites).where(eq(groupInvites.groupId, crew)))[0]!
+      .revokedAt;
+  const tokenOf = (url: string) => url.split("/").at(-1)!;
+
+  it("stops working when the owner deletes the group", async () => {
+    const { url } = await createInvite(deps, pim, crew, { expiresInDays: 30 });
+    const stranger = await makeUser("stranger");
+    await deleteGroup(db, pim, crew, MARCH_1);
+    expect(await revokedAt()).toEqual(MARCH_1);
+    await expect(joinGroup(deps, stranger, tokenOf(url), "10.0.0.1")).rejects.toMatchObject({
+      code: "INVITE_UNAVAILABLE",
+    });
+    await expect(previewInvite(deps, tokenOf(url), "10.0.0.2")).rejects.toMatchObject({
+      code: "INVITE_UNAVAILABLE",
+    });
+  });
+
+  it("stops working when the last member leaves", async () => {
+    await createInvite(deps, pim, crew, { expiresInDays: 30 });
+    await leaveGroup(db, nook, crew, MARCH_1);
+    await leaveGroup(db, mew, crew, MARCH_1);
+    expect(await revokedAt()).toBeNull();
+    await leaveGroup(db, pim, crew, MARCH_1);
+    expect(await revokedAt()).toEqual(MARCH_1);
+  });
+
+  it("stays revoked after a restore: the owner makes a new link", async () => {
+    await createInvite(deps, pim, crew, { expiresInDays: 30 });
+    await deleteGroup(db, pim, crew, MARCH_1);
+    await restoreGroup(db, pim, crew, days(MARCH_1, 1));
+    expect(await revokedAt()).toEqual(MARCH_1);
+  });
+});
+
+describe("the 30 day cut-off", () => {
+  it("applies to any query written with `visible`, not only the group readers", async () => {
+    await deleteGroup(db, pim, crew, MARCH_1);
+    const idsFor = async (userId: string, now: Date) =>
+      (await owner.db.select({ id: groups.id }).from(groups).where(scope(userId, now).groups)).map(
+        (g) => g.id,
+      );
+    expect(await idsFor(nook, days(MARCH_1, 29))).toEqual([crew]);
+    expect(await idsFor(nook, days(MARCH_1, 31))).toEqual([]);
   });
 });

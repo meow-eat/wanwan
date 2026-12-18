@@ -1,5 +1,7 @@
-import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+
+import { systemClock } from "@/domain/clock";
 
 import type { Db } from "./client";
 import { groupInvites, groupMembers, groups } from "./schema";
@@ -15,7 +17,7 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
  * Every condition is built by a function because a query builder must not be reused between
  * statements.
  */
-export function scope(userId: string) {
+export function scope(userId: string, now: Date) {
   const mine = alias(groupMembers, "mine");
   const qb = new QueryBuilder();
   const myGroupIds = () =>
@@ -23,8 +25,9 @@ export function scope(userId: string) {
       .select({ id: mine.groupId })
       .from(mine)
       .where(and(eq(mine.userId, userId), isNull(mine.leftAt)));
-  // Groups archived while the user was in them: `left_at` equals `archived_at` for those who were
-  // there at deletion, and differs for anyone who left earlier (`app_can_read_archive`).
+  // Groups archived while the user was in them (`left_with_group`, as in `app_can_read_archive`),
+  // until `purge_after`. The cut-off is here so every query on `visible` obeys it, not only the
+  // ones that remember; the database cannot know an injected clock, so the purge job covers it.
   const archivedGroupIds = () =>
     qb
       .select({ id: groups.id })
@@ -34,7 +37,8 @@ export function scope(userId: string) {
         and(
           eq(mine.userId, userId),
           eq(groups.status, "archived"),
-          eq(mine.leftAt, groups.archivedAt),
+          eq(mine.leftWithGroup, true),
+          gt(groups.purgeAfter, now),
         ),
       );
   // `groups.owner_id` decides who owns a group, the same as `app_is_owner` in the database.
@@ -60,9 +64,14 @@ export type Scope = ReturnType<typeof scope>;
  * The way to query shared data. The user is set for this transaction only (`true`), so it cannot
  * stay on a pooled connection.
  */
-export function scoped<T>(db: Db, userId: string, run: (tx: Tx, visible: Scope) => Promise<T>) {
+export function scoped<T>(
+  db: Db,
+  userId: string,
+  run: (tx: Tx, visible: Scope) => Promise<T>,
+  now: Date = systemClock.now(),
+) {
   return db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
-    return run(tx, scope(userId));
+    return run(tx, scope(userId, now));
   });
 }

@@ -21,16 +21,18 @@ export const lifecycle = {
   settingsTitle: "Group settings",
   deleteHint: "Owner only. Everyone loses access.",
   keep: "Keep it",
-  archivedBanner: (date: string) =>
-    `This group was deleted. You can read it until ${date}. Nothing can be changed.`,
-  archivedBannerOwner: (date: string) =>
-    `This group was deleted. You can read it and restore it until ${date}.`,
+  archivedTitle: "This group was deleted",
+  // The date is set in bold between the two parts.
+  archivedReadBefore: "You can read it until ",
+  archivedReadAfter: (daysLeft: number) =>
+    ` (${daysLeft} ${daysLeft === 1 ? "day" : "days"} left). Nothing can be added or changed.`,
+  archivedOwnerOnly: "Only the owner can restore it.",
+  archivedReadOnly: "Read-only: no replies, comments or new events",
   restore: "Restore group",
   restored: "Group restored",
   restoredSkipped: (n: number) =>
     `${n} ${n === 1 ? "member was" : "members were"} left out because they are in ${config.group.maxPerUser} groups already.`,
   deletedTitle: "Deleted groups",
-  deletedRow: "Deleted groups",
   deletedHint: (days: number) =>
     `A deleted group stays here for ${days} days. The owner can restore it.`,
   deletedEmptyTitle: "Nothing deleted",

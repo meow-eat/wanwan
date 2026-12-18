@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
+import { systemClock } from "@/domain/clock";
+import { daysLeft } from "@/domain/days";
 import { formatDay } from "@/domain/timezone";
 import { ArchivedBanner } from "@/features/groups/components/ArchivedBanner";
+import { ArchivedFootnote } from "@/features/groups/components/ArchivedFootnote";
 import { EditGroupButton } from "@/features/groups/components/EditGroupButton";
 import { GroupTabs } from "@/features/groups/components/GroupTabs";
 import { requireGroup } from "@/features/groups/server/current";
@@ -36,10 +39,12 @@ export default async function GroupLayout({ params, children }: Props) {
           groupId={group.id}
           isOwner={group.role === "owner"}
           until={formatDay(group.purgeAfter, user.timezone)}
+          daysLeft={daysLeft(group.purgeAfter, systemClock.now())}
         />
       )}
       <GroupTabs groupId={group.id} />
       {children}
+      {group.status === "archived" && <ArchivedFootnote />}
     </>
   );
 }

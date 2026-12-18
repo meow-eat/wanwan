@@ -44,37 +44,28 @@ export function selectGroups(
     .limit(page.limit);
 }
 
-/** An archive is readable until `purge_after`, even before the purge job has removed it. */
-const isReadable = (now: Date) => or(eq(groups.status, "active"), gt(groups.purgeAfter, now));
-
-export async function selectGroup(
-  tx: Tx,
-  visible: Scope,
-  userId: string,
-  groupId: string,
-  now: Date,
-) {
+export async function selectGroup(tx: Tx, visible: Scope, userId: string, groupId: string) {
   const [group] = await tx
     .select(summary)
     .from(groups)
     .innerJoin(groupMembers, myMembership(userId))
-    .where(and(eq(groups.id, groupId), visible.groups, isReadable(now)));
+    .where(and(eq(groups.id, groupId), visible.groups));
   return group;
 }
 
 /** Groups deleted (or emptied) while the user was in them, still inside their 30 days. */
-export function selectArchivedGroups(tx: Tx, visible: Scope, userId: string, now: Date) {
+export function selectArchivedGroups(tx: Tx, visible: Scope, userId: string) {
   return tx
     .select(summary)
     .from(groups)
     .innerJoin(groupMembers, myMembership(userId))
-    .where(and(visible.groups, eq(groups.status, "archived"), gt(groups.purgeAfter, now)))
+    .where(and(visible.groups, eq(groups.status, "archived")))
     .orderBy(desc(groups.archivedAt), asc(groups.id));
 }
 
 /**
  * Members of several groups at once, oldest first: those still in an active group, and those who
- * were in an archived one at deletion (their `left_at` is the group's `archived_at`).
+ * were in an archived one at deletion (`left_with_group`).
  */
 export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
   return tx
@@ -89,7 +80,7 @@ export function selectMembers(tx: Tx, visible: Scope, groupIds: string[]) {
     .where(
       and(
         inArray(groupMembers.groupId, groupIds),
-        or(isNull(groupMembers.leftAt), eq(groupMembers.leftAt, groups.archivedAt)),
+        or(isNull(groupMembers.leftAt), eq(groupMembers.leftWithGroup, true)),
         visible.groupMembers,
       ),
     )

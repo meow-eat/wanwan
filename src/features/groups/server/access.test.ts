@@ -216,7 +216,7 @@ describe("writes that forget their WHERE", () => {
 describe("scope", () => {
   // Read as the table owner, so only the condition itself is filtering.
   const invitesFor = (userId: string) =>
-    owner.db.select().from(groupInvites).where(scope(userId).groupInvites);
+    owner.db.select().from(groupInvites).where(scope(userId, NOW).groupInvites);
 
   it("takes ownership from groups.owner_id, not from the member role", async () => {
     await invite(crew, mew);
