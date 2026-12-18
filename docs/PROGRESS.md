@@ -26,6 +26,8 @@
   Memories tabs (all but Members are empty states), rename (owner) and own colour
 - Choices for #3: name up to 40 characters, 20 groups counted across kinds, no "Hide my new events
   here" switch (not in spec or schema), edit sheet on group detail (no screen exists for it)
+- Done (#7): `PATCH /api/groups/:id` needs `updatedAt`, refuses a stale rename with 409 `CONFLICT`
+  (helper `db/optimistic.ts`, millisecond compare); edit sheet offers "Load the latest"
 
 - Done (#4): invite link + QR (1/7/30 days), revoke, join preview / expired / full pages, join
   with `?next=` return after sign up or log in, 10 bad tokens per hour per IP then 429
@@ -34,7 +36,6 @@
 ## Next in Milestone 2
 
 - Replace the Coming soon page at `/my-person/add` (#6)
-- Add `updated_at` conflict checks (409) with the first data two people can edit
 
 ## Not done yet
 

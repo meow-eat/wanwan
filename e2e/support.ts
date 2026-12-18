@@ -20,6 +20,14 @@ export async function finishSignup(page: Page, nickname: string, username: strin
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
+/** Signs up, then opens the form that creates a group with friends or family. */
+export async function signUpAndOpenNewGroup(page: Page, nickname: string, username: string) {
+  await page.goto("/signup");
+  await finishSignup(page, nickname, username);
+  await page.getByRole("link", { name: /With friends or family/ }).click();
+  await expect(page).toHaveURL("/groups/new");
+}
+
 /** Signs up as the group owner, makes a friends group and opens its Invite screen. */
 export async function openInviteScreen(
   page: Page,

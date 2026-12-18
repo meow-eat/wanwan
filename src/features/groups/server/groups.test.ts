@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { PATCH as patchRoute } from "@/app/api/groups/[id]/route";
@@ -24,6 +24,16 @@ const patch = async (id: string, cookie: string, body: unknown) => {
     params: Promise.resolve({ id }),
   });
   return { status: response.status, body: await response.json() };
+};
+
+/** Sends the `updatedAt` the group has now, like an editor that has just loaded it. */
+const patchCurrent = async (id: string, cookie: string, body: Record<string, unknown>) => {
+  const { updatedAt } = await currentGroup(id);
+  return patch(id, cookie, { ...body, updatedAt: updatedAt.toISOString() });
+};
+const currentGroup = async (id: string) => {
+  const [group] = await owner.db.select().from(groups).where(eq(groups.id, id));
+  return group!;
 };
 
 const make = (userId: string, name = "Crew") =>
@@ -129,14 +139,14 @@ describe("changing a group", () => {
 
   it("lets the owner rename it and moves updatedAt", async () => {
     const before = await getGroup(getDb(), pim.id, groupId);
-    const { status, body } = await patch(groupId, pim.cookie, { name: "Renamed" });
+    const { status, body } = await patchCurrent(groupId, pim.cookie, { name: "Renamed" });
     expect(status).toBe(200);
     expect(body.group.name).toBe("Renamed");
     expect(new Date(body.group.updatedAt).getTime()).toBeGreaterThan(before.updatedAt.getTime());
   });
 
   it("does not let a member rename it", async () => {
-    expect(await patch(groupId, nook.cookie, { name: "Mine now" })).toMatchObject({
+    expect(await patchCurrent(groupId, nook.cookie, { name: "Mine now" })).toMatchObject({
       status: 403,
       body: { error: { code: "NOT_OWNER" } },
     });
@@ -160,25 +170,98 @@ describe("changing a group", () => {
       .update(groupMembers)
       .set({ role: "owner" })
       .where(eq(groupMembers.userId, nook.id));
-    expect((await patch(groupId, nook.cookie, { name: "x" })).status).toBe(403);
+    expect((await patchCurrent(groupId, nook.cookie, { name: "x" })).status).toBe(403);
     const group = await getGroup(getDb(), pim.id, groupId);
     expect(group.role).toBe("owner");
     expect(group.members.map((m) => m.role)).toEqual(["owner", "member"]);
   });
 
   it("keeps each member's colour separate", async () => {
-    await patch(groupId, nook.cookie, { color: "group-green" });
+    await patchCurrent(groupId, nook.cookie, { color: "group-green" });
     expect((await getGroup(getDb(), nook.id, groupId)).color).toBe("group-green");
     expect((await getGroup(getDb(), pim.id, groupId)).color).toBe("group-blue");
   });
 
   it("answers 404 to an outsider", async () => {
     const outsider = await signUp("mew");
-    expect((await patch(groupId, outsider.cookie, { name: "x" })).status).toBe(404);
+    expect((await patchCurrent(groupId, outsider.cookie, { name: "x" })).status).toBe(404);
   });
 
   it("rejects an unknown colour and an empty change", async () => {
-    expect((await patch(groupId, pim.cookie, { color: "red" })).status).toBe(400);
-    expect((await patch(groupId, pim.cookie, {})).status).toBe(400);
+    expect((await patchCurrent(groupId, pim.cookie, { color: "red" })).status).toBe(400);
+    expect((await patchCurrent(groupId, pim.cookie, {})).status).toBe(400);
+  });
+
+  it("answers 404, not 409, to an outsider with a stale time", async () => {
+    const outsider = await signUp("mew");
+    const stale = new Date(0).toISOString();
+    expect((await patch(groupId, outsider.cookie, { name: "x", updatedAt: stale })).status).toBe(
+      404,
+    );
+  });
+});
+
+describe("saving over someone else's change", () => {
+  let groupId: string;
+  let opened: string;
+
+  beforeEach(async () => {
+    groupId = (await make(pim.id)).id;
+    opened = (await currentGroup(groupId)).updatedAt.toISOString();
+  });
+
+  it("refuses a stale save, keeps the first name and accepts the current time", async () => {
+    expect(await patch(groupId, pim.cookie, { name: "From A", updatedAt: opened })).toMatchObject({
+      status: 200,
+    });
+    expect(await patch(groupId, pim.cookie, { name: "From B", updatedAt: opened })).toMatchObject({
+      status: 409,
+      body: { error: { code: "CONFLICT" } },
+    });
+    expect((await currentGroup(groupId)).name).toBe("From A");
+
+    const saved = await patchCurrent(groupId, pim.cookie, { name: "From B" });
+    expect(saved).toMatchObject({ status: 200, body: { group: { name: "From B" } } });
+    expect(saved.body.group.updatedAt).not.toBe(opened);
+  });
+
+  it("compares at millisecond precision even when Postgres holds microseconds", async () => {
+    await owner.db.execute(
+      sql`update groups set updated_at = '2026-12-18T01:02:03.456789Z' where id = ${groupId}`,
+    );
+    const body = { name: "Renamed", updatedAt: "2026-12-18T01:02:03.456Z" };
+    expect((await patch(groupId, pim.cookie, body)).status).toBe(200);
+  });
+
+  it("lets only one of two parallel saves from the same view win", async () => {
+    const results = await Promise.all(
+      ["One", "Two"].map((name) => patch(groupId, pim.cookie, { name, updatedAt: opened })),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+  });
+
+  it("lets a colour-only save through without updatedAt, even after a rename", async () => {
+    await patch(groupId, pim.cookie, { name: "From A", updatedAt: opened });
+    const saved = await patch(groupId, pim.cookie, { color: "group-blue" });
+    expect(saved).toMatchObject({ status: 200, body: { group: { name: "From A" } } });
+  });
+
+  it("ignores an unchanged name, so a stale colour save is not a conflict", async () => {
+    const saved = await patchCurrent(groupId, pim.cookie, { name: "From A" });
+    expect(saved.status).toBe(200);
+    const before = (await currentGroup(groupId)).updatedAt;
+    const stale = { name: "From A", color: "group-blue", updatedAt: opened };
+    expect((await patch(groupId, pim.cookie, stale)).status).toBe(200);
+    expect((await currentGroup(groupId)).updatedAt).toEqual(before);
+  });
+
+  it("needs updatedAt", async () => {
+    expect(await patch(groupId, pim.cookie, { name: "x" })).toMatchObject({
+      status: 400,
+      body: { error: { code: "VALIDATION", fields: { updatedAt: "required" } } },
+    });
+    expect(
+      (await patch(groupId, pim.cookie, { name: "x", updatedAt: "yesterday" })).body.error.fields,
+    ).toEqual({ updatedAt: "invalid" });
   });
 });

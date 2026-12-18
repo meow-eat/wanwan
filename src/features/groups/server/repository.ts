@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 
+import { isCurrent } from "@/db/optimistic";
 import { groupMembers, groups, users } from "@/db/schema";
 import type { Scope, Tx } from "@/db/scope";
 
@@ -97,8 +98,13 @@ export async function insertMember(tx: Tx, values: typeof groupMembers.$inferIns
   await tx.insert(groupMembers).values(values);
 }
 
-export async function updateGroupName(tx: Tx, groupId: string, name: string, now: Date) {
-  await tx.update(groups).set({ name, updatedAt: now }).where(eq(groups.id, groupId));
+/** Only changes the group if nobody saved since `expected`; see `db/optimistic.ts`. */
+export function updateGroupName(tx: Tx, groupId: string, name: string, expected: Date, now: Date) {
+  return tx
+    .update(groups)
+    .set({ name, updatedAt: now })
+    .where(and(eq(groups.id, groupId), isCurrent(groups.updatedAt, expected)))
+    .returning({ id: groups.id });
 }
 
 export async function updateMemberColor(tx: Tx, groupId: string, userId: string, color: string) {

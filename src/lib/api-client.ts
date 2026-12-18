@@ -35,6 +35,7 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   BAD_RECOVERY: () => copy.errors.badRecovery,
   RATE_LIMITED: (error) => copy.errors.rateLimited(error.retryAfterMinutes ?? 1),
   GROUP_LIMIT: () => copy.errors.groupLimit,
+  CONFLICT: () => copy.errors.conflict,
   GROUP_FULL: () => copy.errors.groupFull,
   INVITE_UNAVAILABLE: () => copy.errors.inviteUnavailable,
   NOT_OWNER: () => copy.errors.notOwner,
