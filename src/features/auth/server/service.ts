@@ -29,12 +29,12 @@ async function assertHuman(deps: AuthDeps, token: string, ip: string) {
 type Limit = { key: string; rule: Rule };
 
 /** A blocked username must not also use up the allowance of everyone behind the same address. */
-async function takeBoth(deps: AuthDeps, ip: Limit, user: Limit) {
-  const ipAttempt = await takeAttempt(deps, ip.key, ip.rule);
+async function takeBoth(deps: AuthDeps, ipLimit: Limit, userLimit: Limit) {
+  const ipAttempt = await takeAttempt(deps, ipLimit.key, ipLimit.rule);
   try {
-    return { ipAttempt, userAttempt: await takeAttempt(deps, user.key, user.rule) };
+    return { ipAttempt, userAttempt: await takeAttempt(deps, userLimit.key, userLimit.rule) };
   } catch (error) {
-    await repo.refundAttempt(deps.db, ip.key);
+    await repo.refundAttempt(deps.db, ipLimit.key);
     throw error;
   }
 }
@@ -45,13 +45,13 @@ async function takeBoth(deps: AuthDeps, ip: Limit, user: Limit) {
  */
 async function recordBothFailures(
   deps: AuthDeps,
-  ip: Limit,
-  user: Limit,
+  ipLimit: Limit,
+  userLimit: Limit,
   taken: Awaited<ReturnType<typeof takeBoth>>,
 ) {
-  await recordFailure(deps, ip.key, taken.ipAttempt, ip.rule);
-  const pausedAt = await recordFailure(deps, user.key, taken.userAttempt, user.rule);
-  return { pausedAt, attemptsLeft: attemptsLeft(taken.userAttempt.count, user.rule.limit) };
+  await recordFailure(deps, ipLimit.key, taken.ipAttempt, ipLimit.rule);
+  const pausedAt = await recordFailure(deps, userLimit.key, taken.userAttempt, userLimit.rule);
+  return { pausedAt, attemptsLeft: attemptsLeft(taken.userAttempt.count, userLimit.rule.limit) };
 }
 
 async function usernameTakenError(deps: AuthDeps, username: string) {
@@ -91,14 +91,14 @@ export async function signup(deps: AuthDeps, input: SignupInput, meta: RequestMe
 export async function login(deps: AuthDeps, input: LoginInput, meta: RequestMeta) {
   await assertHuman(deps, input.turnstileToken, meta.ip);
   const { loginPerIp, loginPerUsername } = config.rateLimit;
-  const ip = { key: keys.loginIp(meta.ip), rule: loginPerIp };
-  const user = { key: keys.loginUser(input.username), rule: loginPerUsername };
-  const taken = await takeBoth(deps, ip, user);
+  const ipLimit = { key: keys.loginIp(meta.ip), rule: loginPerIp };
+  const userLimit = { key: keys.loginUser(input.username), rule: loginPerUsername };
+  const taken = await takeBoth(deps, ipLimit, userLimit);
 
-  const found = await repo.findUserByUsername(deps.db, input.username);
-  const matches = await verifySecret(found?.passwordHash ?? (await dummyHash()), input.password);
-  if (!found || !matches) {
-    const failed = await recordBothFailures(deps, ip, user, taken);
+  const user = await repo.findUserByUsername(deps.db, input.username);
+  const matches = await verifySecret(user?.passwordHash ?? (await dummyHash()), input.password);
+  if (!user || !matches) {
+    const failed = await recordBothFailures(deps, ipLimit, userLimit, taken);
     if (failed.attemptsLeft === 0) {
       throw rateLimited(failed.pausedAt, loginPerUsername, deps.clock.now());
     }
@@ -106,25 +106,25 @@ export async function login(deps: AuthDeps, input: LoginInput, meta: RequestMeta
   }
 
   // Only failures count against the limits.
-  await repo.clearAttempts(deps.db, user.key);
-  await repo.refundAttempt(deps.db, ip.key);
-  return { cookie: await createSession(deps, found.id, meta.userAgent) };
+  await repo.clearAttempts(deps.db, userLimit.key);
+  await repo.refundAttempt(deps.db, ipLimit.key);
+  return { cookie: await createSession(deps, user.id, meta.userAgent) };
 }
 
 export async function recover(deps: AuthDeps, input: RecoverInput, meta: RequestMeta) {
   await assertHuman(deps, input.turnstileToken, meta.ip);
   const { recoverPerIp, recoverPerUsername } = config.rateLimit;
-  const ip = { key: keys.recoverIp(meta.ip), rule: recoverPerIp };
-  const user = { key: keys.recoverUser(input.username), rule: recoverPerUsername };
-  const taken = await takeBoth(deps, ip, user);
+  const ipLimit = { key: keys.recoverIp(meta.ip), rule: recoverPerIp };
+  const userLimit = { key: keys.recoverUser(input.username), rule: recoverPerUsername };
+  const taken = await takeBoth(deps, ipLimit, userLimit);
 
-  const found = await repo.findUserByUsername(deps.db, input.username);
+  const user = await repo.findUserByUsername(deps.db, input.username);
   const matches = await verifySecret(
-    found?.recoveryCodeHash ?? (await dummyHash()),
+    user?.recoveryCodeHash ?? (await dummyHash()),
     normalizeRecoveryCode(input.recoveryCode),
   );
-  if (!found || !matches) {
-    await recordBothFailures(deps, ip, user, taken);
+  if (!user || !matches) {
+    await recordBothFailures(deps, ipLimit, userLimit, taken);
     throw new AppError("BAD_RECOVERY");
   }
 
@@ -136,13 +136,13 @@ export async function recover(deps: AuthDeps, input: RecoverInput, meta: Request
   await deps.db.transaction(async (tx) => {
     const used = await repo.consumeRecoveryCode(
       tx,
-      found.id,
-      found.recoveryCodeHash,
+      user.id,
+      user.recoveryCodeHash,
       { passwordHash, recoveryCodeHash },
       deps.clock.now(),
     );
     if (!used) throw new AppError("BAD_RECOVERY");
-    await repo.deleteUserSessions(tx, found.id);
+    await repo.deleteUserSessions(tx, user.id);
     // A new password also lifts a login pause, so the person can sign in right away.
     await repo.clearAttempts(tx, keys.loginUser(input.username));
   });

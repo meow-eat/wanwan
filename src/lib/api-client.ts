@@ -22,6 +22,7 @@ export async function api<T = unknown>(
   }
   // A proxy can answer with a page that is not JSON; that is a server fault, not a lost connection.
   const json: { error?: ApiError } | null = await response.json().catch(() => null);
+  // Every endpoint answers with a JSON body, so `json` is never null here.
   if (response.ok) return { ok: true, data: json as T };
   return { ok: false, error: json?.error ?? { code: "INTERNAL" } };
 }

@@ -20,7 +20,8 @@ const roleOf = (userId: string, ownerId: string): MemberRole =>
 const asColor = (value: string | null): GroupColor =>
   groupColors.find((color) => color === value) ?? groupColors[0];
 
-type GroupRow = Awaited<ReturnType<typeof repo.selectGroup>> & {};
+/** `selectGroup` returns undefined when there is no row; callers check that first. */
+type GroupRow = NonNullable<Awaited<ReturnType<typeof repo.selectGroup>>>;
 type MemberRow = Awaited<ReturnType<typeof repo.selectMembers>>[number];
 
 /** The shape both the list and the detail return: the viewer's role and colour, no `ownerId`. */
@@ -38,7 +39,9 @@ export async function listGroups(db: Db, userId: string, cursor?: string) {
     const members = ids.length ? await repo.selectMembers(tx, visible, ids) : [];
     const membersByGroup = new Map<string, MemberRow[]>();
     for (const member of members) {
-      membersByGroup.set(member.groupId, [...(membersByGroup.get(member.groupId) ?? []), member]);
+      const inGroup = membersByGroup.get(member.groupId) ?? [];
+      inGroup.push(member);
+      membersByGroup.set(member.groupId, inGroup);
     }
     return {
       groups: page.map((row) => {

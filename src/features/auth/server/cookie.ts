@@ -2,12 +2,14 @@ import { config } from "@/config";
 
 export const SESSION_COOKIE = "wanwan_session";
 
+const sameSiteName = { lax: "Lax", strict: "Strict", none: "None" } as const;
+
 export function sessionCookieOptions(appUrl: string) {
   return {
     httpOnly: true,
     // Plain-HTTP LAN testing must still be able to sign in; real hosts use https.
     secure: appUrl.startsWith("https:"),
-    sameSite: "lax" as const,
+    sameSite: "lax" as keyof typeof sameSiteName,
     path: "/",
     maxAge: config.session.ttlDays * 24 * 60 * 60,
   };
@@ -23,7 +25,7 @@ export function sessionSetCookie(value: string | null, appUrl: string): string {
     `${SESSION_COOKIE}=${value ?? ""}`,
     `Path=${path}`,
     httpOnly && "HttpOnly",
-    `SameSite=${sameSite[0]!.toUpperCase()}${sameSite.slice(1)}`,
+    `SameSite=${sameSiteName[sameSite]}`,
     `Max-Age=${value ? maxAge : 0}`,
     secure && "Secure",
   ]

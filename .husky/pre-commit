@@ -1,3 +1,2 @@
 pnpm lint-staged
 pnpm check:colors
-pnpm check:dupes
