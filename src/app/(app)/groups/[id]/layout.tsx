@@ -21,6 +21,7 @@ export default async function GroupLayout({ params, children }: Props) {
               id: group.id,
               name: group.name,
               color: group.color,
+              updatedAt: group.updatedAt.toISOString(),
               canRename: group.role === "owner",
             }}
           />

@@ -15,7 +15,14 @@ import { apiRoutes, routes } from "@/routes";
 
 import { ColorPicker } from "./ColorPicker";
 
-export type EditableGroup = { id: string; name: string; color: GroupColor; canRename: boolean };
+export type EditableGroup = {
+  id: string;
+  name: string;
+  color: GroupColor;
+  /** ISO time the editor read; sent back so the server can refuse a stale save. */
+  updatedAt: string;
+  canRename: boolean;
+};
 
 function GroupNameField({
   error,
@@ -46,6 +53,7 @@ function useGroupSave(group: EditableGroup | undefined, onSaved?: () => void) {
   return useApiForm<{ group: { id: string } }>({
     path: group ? apiRoutes.group(group.id) : apiRoutes.groups,
     method: group ? "PATCH" : "POST",
+    extra: group && (() => ({ updatedAt: group.updatedAt })),
     onSuccess: (data) => {
       if (!group) router.replace(routes.group(data.group.id));
       router.refresh();
@@ -57,7 +65,15 @@ function useGroupSave(group: EditableGroup | undefined, onSaved?: () => void) {
 const blankGroup = { name: "", color: groupColors[0], canRename: true };
 
 /** Creates a group, or edits the given one. Members who are not the owner only pick a colour. */
-export function GroupForm({ group, onSaved }: { group?: EditableGroup; onSaved?: () => void }) {
+export function GroupForm({
+  group,
+  onSaved,
+  onReload,
+}: {
+  group?: EditableGroup;
+  onSaved?: () => void;
+  onReload?: () => void;
+}) {
   const initial = group ?? blankGroup;
   const [name, setName] = useState(initial.name);
   const { onSubmit, error, busy } = useGroupSave(group, onSaved);
@@ -66,6 +82,11 @@ export function GroupForm({ group, onSaved }: { group?: EditableGroup; onSaved?:
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-field">
       {message && <Alert>{message}</Alert>}
+      {error?.code === "CONFLICT" && (
+        <Button type="button" variant="secondary" onClick={onReload}>
+          {copy.common.loadLatest}
+        </Button>
+      )}
       {initial.canRename && (
         <GroupNameField
           error={fieldMessage(error, "name")}

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { config } from "@/config";
 import type { Db } from "@/db/client";
+import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
 import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
 import { AppError } from "@/lib/errors";
@@ -110,7 +111,8 @@ export async function updateGroup(
     const group = await loadGroup(tx, visible, userId, groupId);
     if (input.name !== undefined) {
       if (group.role !== "owner") throw new AppError("NOT_OWNER");
-      await repo.updateGroupName(tx, groupId, input.name, now);
+      // A colour is the member's own, so only the shared name can clash with someone else's save.
+      assertUpdated(await repo.updateGroupName(tx, groupId, input.name, input.updatedAt, now));
     }
     if (input.color) await repo.updateMemberColor(tx, groupId, userId, input.color);
     return loadGroup(tx, visible, userId, groupId);

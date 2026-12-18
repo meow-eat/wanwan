@@ -10,6 +10,7 @@ export const errorStatus = {
   BAD_ORIGIN: 403,
   NOT_OWNER: 403,
   NOT_FOUND: 404,
+  CONFLICT: 409,
   USERNAME_TAKEN: 409,
   GROUP_LIMIT: 409,
   RATE_LIMITED: 429,

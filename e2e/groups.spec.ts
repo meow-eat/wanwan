@@ -45,3 +45,36 @@ test("sign up, create a group, see it in Groups, open Members, rename it", async
   await expect(page.getByRole("link", { name: /Weekend crew/ })).toBeVisible();
   await expectAccessible(page, "groups");
 });
+
+test("a stale rename is refused with a way to load the latest name", async ({ page, context }) => {
+  await page.goto("/signup");
+  await page.getByLabel("Nickname").fill("มิว");
+  await page.getByLabel("Username").fill("mew_conflict");
+  await page.getByLabel(/^Password/).fill("password123");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("I saved my recovery code").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("link", { name: /With friends or family/ }).click();
+  await page.getByLabel(/^Group name/).fill("Weekend crew");
+  await page.getByRole("button", { name: "Create group" }).click();
+  await expect(page.getByRole("heading", { name: "Weekend crew" })).toBeVisible();
+
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByRole("button", { name: "Edit group" }).click();
+  await page.getByRole("button", { name: "Edit group" }).click();
+
+  await page.getByLabel(/^Group name/).fill("Renamed in A");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Renamed in A" })).toBeVisible();
+
+  await other.getByLabel(/^Group name/).fill("Renamed in B");
+  await other.getByRole("button", { name: "Save" }).click();
+  await expect(other.getByRole("dialog").getByRole("alert")).toHaveText(
+    "This changed since you opened it.",
+  );
+  await other.getByRole("button", { name: "Load the latest" }).click();
+  await expect(other.getByLabel(/^Group name/)).toHaveValue("Renamed in A");
+  await expect(other.getByRole("dialog").getByRole("alert")).toHaveCount(0);
+  await expectAccessible(other, "group conflict");
+});

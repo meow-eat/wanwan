@@ -20,6 +20,7 @@ export const copy = {
     goToToday: "Go to Today",
     openGroups: "Open Groups",
     tryAgain: "Try again",
+    loadLatest: "Load the latest",
     showPassword: "Show password",
     hidePassword: "Hide password",
   },
@@ -73,6 +74,7 @@ export const copy = {
         ? `This username is taken. Try ${suggestions.join(" or ")}.`
         : "This username is taken.",
     groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
+    conflict: "This changed since you opened it.",
     notOwner: "Only the owner can rename this group.",
     botCheck: "The security check did not pass. Please try again.",
     network: "Could not reach Wanwan. Check your connection.",
