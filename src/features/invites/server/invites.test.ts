@@ -28,7 +28,7 @@ let mew: Account;
 let crew: string;
 
 const makeGroup = async (account: Account, name = "Weekend crew") =>
-  (await createGroup(getDb(), account.id, { name, color: "group-blue" })).id;
+  (await createGroup(getDb(), account.id, { name, color: "group-blue" }, START)).id;
 
 const tokenOf = (url: string) => url.split("/").at(-1)!;
 const ip = (n: number) => `10.0.0.${n}`;

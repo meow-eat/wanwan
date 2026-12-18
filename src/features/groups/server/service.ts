@@ -36,34 +36,39 @@ export function assertWritable(group: { status: string }) {
   if (group.status === "archived") throw new AppError("GROUP_ARCHIVED");
 }
 
-export async function listGroups(db: Db, userId: string, cursor?: string) {
+export async function listGroups(db: Db, userId: string, now: Date, cursor?: string) {
   const after = cursor && isUuid(cursor) ? cursor : undefined;
   const { pageSize, avatarPreview } = config.group;
-  return scoped(db, userId, async (tx, visible) => {
-    const rows = await repo.selectGroups(tx, visible, userId, { after, limit: pageSize + 1 });
-    const page = rows.slice(0, pageSize);
-    const ids = page.map((group) => group.id);
-    const members = ids.length ? await repo.selectMembers(tx, visible, ids) : [];
-    const membersByGroup = new Map<string, MemberRow[]>();
-    for (const member of members) {
-      const inGroup = membersByGroup.get(member.groupId) ?? [];
-      inGroup.push(member);
-      membersByGroup.set(member.groupId, inGroup);
-    }
-    return {
-      groups: page.map((row) => {
-        const inGroup = membersByGroup.get(row.id) ?? [];
-        return {
-          ...toGroupView(row, userId),
-          memberCount: inGroup.length,
-          preview: inGroup
-            .slice(0, avatarPreview)
-            .map(({ userId, nickname }) => ({ userId, nickname })),
-        };
-      }),
-      nextCursor: rows.length > pageSize ? (ids.at(-1) ?? null) : null,
-    };
-  });
+  return scoped(
+    db,
+    userId,
+    async (tx, visible) => {
+      const rows = await repo.selectGroups(tx, visible, userId, { after, limit: pageSize + 1 });
+      const page = rows.slice(0, pageSize);
+      const ids = page.map((group) => group.id);
+      const members = ids.length ? await repo.selectMembers(tx, visible, ids) : [];
+      const membersByGroup = new Map<string, MemberRow[]>();
+      for (const member of members) {
+        const inGroup = membersByGroup.get(member.groupId) ?? [];
+        inGroup.push(member);
+        membersByGroup.set(member.groupId, inGroup);
+      }
+      return {
+        groups: page.map((row) => {
+          const inGroup = membersByGroup.get(row.id) ?? [];
+          return {
+            ...toGroupView(row, userId),
+            memberCount: inGroup.length,
+            preview: inGroup
+              .slice(0, avatarPreview)
+              .map(({ userId, nickname }) => ({ userId, nickname })),
+          };
+        }),
+        nextCursor: rows.length > pageSize ? (ids.at(-1) ?? null) : null,
+      };
+    },
+    now,
+  );
 }
 
 /** Not yours and not there look the same, so ids cannot be probed. */
@@ -83,25 +88,30 @@ export async function getGroup(db: Db, userId: string, groupId: string, now: Dat
   return scoped(db, userId, (tx, visible) => loadGroup(tx, visible, userId, groupId), now);
 }
 
-export async function createGroup(db: Db, userId: string, input: CreateGroupInput) {
-  return scoped(db, userId, async (tx) => {
-    await repo.lockUser(tx, userId);
-    if ((await repo.countActiveGroups(tx, userId)) >= config.group.maxPerUser) {
-      throw new AppError("GROUP_LIMIT");
-    }
-    const group = await repo.insertGroup(tx, {
-      kind: "friends",
-      name: input.name,
-      ownerId: userId,
-    });
-    await repo.insertMember(tx, {
-      groupId: group.id,
-      userId,
-      role: "owner",
-      color: input.color,
-    });
-    return group;
-  });
+export async function createGroup(db: Db, userId: string, input: CreateGroupInput, now: Date) {
+  return scoped(
+    db,
+    userId,
+    async (tx) => {
+      await repo.lockUser(tx, userId);
+      if ((await repo.countActiveGroups(tx, userId)) >= config.group.maxPerUser) {
+        throw new AppError("GROUP_LIMIT");
+      }
+      const group = await repo.insertGroup(tx, {
+        kind: "friends",
+        name: input.name,
+        ownerId: userId,
+      });
+      await repo.insertMember(tx, {
+        groupId: group.id,
+        userId,
+        role: "owner",
+        color: input.color,
+      });
+      return group;
+    },
+    now,
+  );
 }
 
 /** The name belongs to the group and only its owner changes it; the colour is each member's own.
@@ -154,7 +164,7 @@ export async function leaveGroup(db: Db, userId: string, groupId: string, now: D
   );
 }
 
-/** Owner only. Everyone gets the same `left_at`, which is how a restore finds them again. */
+/** Owner only. Everyone in it is flagged `left_with_group`, which is how a restore finds them. */
 export async function deleteGroup(db: Db, userId: string, groupId: string, now: Date) {
   if (!isUuid(groupId)) throw new AppError("NOT_FOUND");
   return scoped(

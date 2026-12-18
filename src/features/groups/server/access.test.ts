@@ -84,11 +84,16 @@ describe("app database role", () => {
 describe("row level security", () => {
   it("returns only the user's rows when a query forgets its WHERE", async () => {
     await invite(crew, mew);
-    await scoped(getDb(), pim, async (tx) => {
-      expect((await tx.select().from(groups)).map((g) => g.id)).toEqual([family]);
-      expect((await tx.select().from(groupMembers)).map((m) => m.groupId)).toEqual([family]);
-      expect(await tx.select().from(groupInvites)).toEqual([]);
-    });
+    await scoped(
+      getDb(),
+      pim,
+      async (tx) => {
+        expect((await tx.select().from(groups)).map((g) => g.id)).toEqual([family]);
+        expect((await tx.select().from(groupMembers)).map((m) => m.groupId)).toEqual([family]);
+        expect(await tx.select().from(groupInvites)).toEqual([]);
+      },
+      NOW,
+    );
   });
 
   it("returns nothing when no user is set", async () => {
@@ -102,9 +107,9 @@ describe("row level security", () => {
     const { db, pool } = createDb(testAppDatabaseUrl);
     pool.options.max = 1;
     try {
-      expect(await scoped(db, pim, (tx) => tx.select().from(groups))).toHaveLength(1);
+      expect(await scoped(db, pim, (tx) => tx.select().from(groups), NOW)).toHaveLength(1);
       expect(await db.select().from(groups)).toEqual([]);
-      const second = await scoped(db, nook, (tx) => tx.select().from(groups));
+      const second = await scoped(db, nook, (tx) => tx.select().from(groups), NOW);
       expect(second.map((g) => g.id)).toEqual([crew]);
     } finally {
       await pool.end();
@@ -112,14 +117,19 @@ describe("row level security", () => {
   });
 
   it("lets a user create a group and become its owner", async () => {
-    await scoped(getDb(), pim, async (tx) => {
-      const [group] = await tx
-        .insert(groups)
-        .values({ kind: "friends", name: "New", ownerId: pim })
-        .returning({ id: groups.id });
-      await tx.insert(groupMembers).values({ groupId: group!.id, userId: pim, role: "owner" });
-      expect(await tx.select().from(groups)).toHaveLength(2);
-    });
+    await scoped(
+      getDb(),
+      pim,
+      async (tx) => {
+        const [group] = await tx
+          .insert(groups)
+          .values({ kind: "friends", name: "New", ownerId: pim })
+          .returning({ id: groups.id });
+        await tx.insert(groupMembers).values({ groupId: group!.id, userId: pim, role: "owner" });
+        expect(await tx.select().from(groups)).toHaveLength(2);
+      },
+      NOW,
+    );
   });
 
   it.each([
@@ -127,35 +137,43 @@ describe("row level security", () => {
     ["add someone else", () => ({ groupId: family, userId: nook })],
   ])("does not let a user %s", async (_, values) => {
     await expect(
-      scoped(getDb(), pim, (tx) => tx.insert(groupMembers).values(values())),
+      scoped(getDb(), pim, (tx) => tx.insert(groupMembers).values(values()), NOW),
     ).rejects.toMatchObject(refusedByRls);
   });
 
   it("does not let an outsider change or delete a group", async () => {
-    await scoped(getDb(), pim, async (tx) => {
-      await tx.update(groups).set({ name: "Taken" }).where(eq(groups.id, crew));
-      await tx.delete(groups).where(eq(groups.id, crew));
-    });
+    await scoped(
+      getDb(),
+      pim,
+      async (tx) => {
+        await tx.update(groups).set({ name: "Taken" }).where(eq(groups.id, crew));
+        await tx.delete(groups).where(eq(groups.id, crew));
+      },
+      NOW,
+    );
     const [group] = await owner.db.select().from(groups).where(eq(groups.id, crew));
     expect(group?.name).toBe("Weekend crew");
   });
 
   it("keeps invites to the owner", async () => {
     await expect(
-      scoped(getDb(), nook, (tx) =>
-        tx.insert(groupInvites).values({ tokenHash: "h", groupId: crew, createdBy: nook }),
+      scoped(
+        getDb(),
+        nook,
+        (tx) => tx.insert(groupInvites).values({ tokenHash: "h", groupId: crew, createdBy: nook }),
+        NOW,
       ),
     ).rejects.toMatchObject(refusedByRls);
     await invite(crew, mew);
-    expect(await scoped(getDb(), nook, (tx) => tx.select().from(groupInvites))).toEqual([]);
-    expect(await scoped(getDb(), mew, (tx) => tx.select().from(groupInvites))).toHaveLength(1);
+    expect(await scoped(getDb(), nook, (tx) => tx.select().from(groupInvites), NOW)).toEqual([]);
+    expect(await scoped(getDb(), mew, (tx) => tx.select().from(groupInvites), NOW)).toHaveLength(1);
   });
 });
 
 /** No `where` on purpose: Postgres then skips the SELECT policy for the new row (review of #9). */
 describe("writes that forget their WHERE", () => {
   const asUser = (userId: string, statement: ReturnType<typeof sql>) =>
-    scoped(getDb(), userId, (tx) => tx.execute(statement));
+    scoped(getDb(), userId, (tx) => tx.execute(statement), NOW);
   const memberships = async () =>
     (await owner.db.select().from(groupMembers))
       .map((m) => `${m.groupId} ${m.userId} ${m.role} ${m.leftAt ? "left" : "active"}`)
@@ -197,18 +215,23 @@ describe("writes that forget their WHERE", () => {
   it("still lets a member change their colour and leave", async () => {
     await asUser(nook, sql`update group_members set color = 'group-blue' where user_id = ${nook}`);
     await asUser(nook, sql`update group_members set left_at = now() where user_id = ${nook}`);
-    expect(await scoped(getDb(), nook, (tx) => tx.select().from(groups))).toEqual([]);
+    expect(await scoped(getDb(), nook, (tx) => tx.select().from(groups), NOW)).toEqual([]);
   });
 
   it("only lets the first member be the owner", async () => {
     await expect(
-      scoped(getDb(), pim, async (tx) => {
-        const [group] = await tx
-          .insert(groups)
-          .values({ kind: "friends", name: "New", ownerId: pim })
-          .returning({ id: groups.id });
-        await tx.insert(groupMembers).values({ groupId: group!.id, userId: pim });
-      }),
+      scoped(
+        getDb(),
+        pim,
+        async (tx) => {
+          const [group] = await tx
+            .insert(groups)
+            .values({ kind: "friends", name: "New", ownerId: pim })
+            .returning({ id: groups.id });
+          await tx.insert(groupMembers).values({ groupId: group!.id, userId: pim });
+        },
+        NOW,
+      ),
     ).rejects.toMatchObject(refusedByRls);
   });
 });

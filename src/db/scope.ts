@@ -1,8 +1,6 @@
 import { and, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 
-import { systemClock } from "@/domain/clock";
-
 import type { Db } from "./client";
 import { groupInvites, groupMembers, groups } from "./schema";
 
@@ -26,8 +24,8 @@ export function scope(userId: string, now: Date) {
       .from(mine)
       .where(and(eq(mine.userId, userId), isNull(mine.leftAt)));
   // Groups archived while the user was in them (`left_with_group`, as in `app_can_read_archive`),
-  // until `purge_after`. The cut-off is here so every query on `visible` obeys it, not only the
-  // ones that remember; the database cannot know an injected clock, so the purge job covers it.
+  // until `purge_after`. The same cut-off is in `app_can_read_archive`, which reads `app.now`
+  // (docs/decisions/008-leave-delete-restore.md).
   const archivedGroupIds = () =>
     qb
       .select({ id: groups.id })
@@ -68,10 +66,12 @@ export function scoped<T>(
   db: Db,
   userId: string,
   run: (tx: Tx, visible: Scope) => Promise<T>,
-  now: Date = systemClock.now(),
+  now: Date,
 ) {
   return db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
+    // The policies use the same clock as `scope()`, so the 30 day cut-off agrees in both places.
+    await tx.execute(sql`select set_config('app.now', ${now.toISOString()}, true)`);
     return run(tx, scope(userId, now));
   });
 }

@@ -6,7 +6,12 @@ import { useState } from "react";
 import { api, type ApiError } from "@/lib/api-client";
 
 /** One request on a group (leave, delete, restore), then the page data is fetched again. */
-export function useGroupRequest<T>(path: string, method: "POST" | "DELETE") {
+export function useGroupRequest<T>(
+  path: string,
+  method: "POST" | "DELETE",
+  /** True when `onDone` navigates away: refreshing the page being left would show its 404. */
+  { leavesPage = false }: { leavesPage?: boolean } = {},
+) {
   const router = useRouter();
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -21,7 +26,7 @@ export function useGroupRequest<T>(path: string, method: "POST" | "DELETE") {
     }
     setError(null);
     onDone(result.data);
-    router.refresh();
+    if (!leavesPage) router.refresh();
   }
 
   return { run, error, busy, clearError: () => setError(null) };

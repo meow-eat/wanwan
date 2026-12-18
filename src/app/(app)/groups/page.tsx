@@ -9,6 +9,7 @@ import { IconLink } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { copy } from "@/copy";
 import { getDb } from "@/db/client";
+import { systemClock } from "@/domain/clock";
 import { requireUser } from "@/features/auth/server/current-user";
 import { GroupCard } from "@/features/groups/components/GroupCard";
 import { listGroups } from "@/features/groups/server/service";
@@ -19,7 +20,7 @@ export const metadata = { title: copy.tabs.groups.title };
 export default async function GroupsPage() {
   const user = await requireUser();
   // One page is enough: only active groups are listed, and their limit equals the page size.
-  const { groups } = await listGroups(getDb(), user.id);
+  const { groups } = await listGroups(getDb(), user.id, systemClock.now());
   const friends = groups.filter((group) => group.kind === "friends");
 
   return (

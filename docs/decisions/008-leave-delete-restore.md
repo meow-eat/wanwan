@@ -16,9 +16,10 @@ one group take turns, and checks who is asking with `app_current_user_id()`.
   Users are locked in id order, like `createGroup`, so the count cannot go stale.
 - **Reading an archive** is the exception to "left members see nothing": `app_can_read_archive`
   (RLS) and `archivedGroupIds` (`scope`) allow the members with `left_with_group`, and nobody
-  who left before. The 30 days are checked in `scope(userId, now)` with the injected clock, so
-  every query on `visible` obeys it, not RLS (the database cannot know a test clock). The purge
-  job removes what is left after that.
+  who left before. The 30 days are checked in `scope(userId, now)` and in
+  `app_can_read_archive`, with the same injected clock: `scoped()` requires `now` and sets
+  `app.now` for the policies (`0008`, `app_current_now()`), so a query that forgets its own
+  conditions still cannot read an expired archive. The purge job (a later issue) removes the rest.
 - **Writes to an archive** are refused with `GROUP_ARCHIVED` (409) in the service; RLS already
   stops them because no one in an archive is a current member.
 - Deleted on 1 March 10:00 means restorable until 31 March 10:00 (the same instant as `purge_after`).
@@ -39,3 +40,6 @@ one group take turns, and checks who is asking with `app_current_user_id()`.
 - **CSS in the same PR**: `--spacing-row-min` 52px to 58px and the new `--spacing-section` were
   asked for by the owner while the screens were being matched. They apply to every list row and
   section title, not only to this feature.
+- **Lock order** (`0008`): every path that locks both takes the member's user row first, then the
+  group row, as `createGroup` and `app_join_invite` do. `app_restore_group` used to take the group
+  first, so a restore and a join to the same group could wait for each other.

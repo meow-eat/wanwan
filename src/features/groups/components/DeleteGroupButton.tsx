@@ -26,7 +26,9 @@ export function DeleteGroupButton({ groupId, name, memberCount }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
-  const { run, busy, error, clearError } = useGroupRequest(apiRoutes.group(groupId), "DELETE");
+  const { run, busy, error, clearError } = useGroupRequest(apiRoutes.group(groupId), "DELETE", {
+    leavesPage: true,
+  });
   const message = error ? errorMessage(error) : undefined;
   const close = () => {
     clearError();

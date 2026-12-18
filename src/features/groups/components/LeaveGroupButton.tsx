@@ -19,7 +19,9 @@ type Props = { groupId: string; name: string; isOwner: boolean };
 export function LeaveGroupButton({ groupId, name, isOwner }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { run, busy, error, clearError } = useGroupRequest(apiRoutes.leaveGroup(groupId), "POST");
+  const { run, busy, error, clearError } = useGroupRequest(apiRoutes.leaveGroup(groupId), "POST", {
+    leavesPage: true,
+  });
   const message = error ? errorMessage(error) : undefined;
   const close = () => {
     clearError();

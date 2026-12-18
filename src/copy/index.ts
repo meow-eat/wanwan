@@ -209,6 +209,7 @@ export const copy = {
     revokeBody: "Nobody can join with it any more. People already in the group stay.",
     revoked: "Link revoked",
     ownerOnly: "Only the owner can invite people.",
+    archived: "This group was deleted. Restore it to invite people.",
   },
   join: {
     invitedBy: (inviter: string) => `${inviter} invited you to`,

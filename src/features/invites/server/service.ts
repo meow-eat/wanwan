@@ -39,13 +39,17 @@ export async function createInvite(
   const now = clock.now();
   await requireOwnedFriendsGroup(db, userId, groupId, now);
   const token = randomBytes(config.invite.tokenBytes).toString("base64url");
-  const invite = await scoped(db, userId, (tx) =>
-    repo.insertInvite(tx, {
-      tokenHash: sha256Hex(token),
-      groupId,
-      createdBy: userId,
-      expiresAt: addDays(now, input.expiresInDays),
-    }),
+  const invite = await scoped(
+    db,
+    userId,
+    (tx) =>
+      repo.insertInvite(tx, {
+        tokenHash: sha256Hex(token),
+        groupId,
+        createdBy: userId,
+        expiresAt: addDays(now, input.expiresInDays),
+      }),
+    now,
   );
   const url = new URL(routes.join(token), env().APP_URL).toString();
   return { id: invite.id, url, expiresAt: invite.expiresAt };
@@ -53,15 +57,23 @@ export async function createInvite(
 
 export async function listInvites({ db, clock }: Deps, userId: string, groupId: string) {
   await requireOwnedFriendsGroup(db, userId, groupId, clock.now());
-  return scoped(db, userId, (tx, visible) =>
-    repo.selectActiveInvites(tx, visible, groupId, clock.now()),
+  const now = clock.now();
+  return scoped(
+    db,
+    userId,
+    (tx, visible) => repo.selectActiveInvites(tx, visible, groupId, now),
+    now,
   );
 }
 
 /** Row level security hides other groups' links, so a stranger's id is simply not found. */
 export async function revokeInvite({ db, clock }: Deps, userId: string, inviteId: string) {
-  const revoked = await scoped(db, userId, (tx, visible) =>
-    repo.revokeInvite(tx, visible, inviteId, clock.now()),
+  const now = clock.now();
+  const revoked = await scoped(
+    db,
+    userId,
+    (tx, visible) => repo.revokeInvite(tx, visible, inviteId, now),
+    now,
   );
   if (!revoked) throw new AppError("NOT_FOUND");
 }
@@ -79,7 +91,7 @@ export async function previewInvite(deps: Deps, token: string, ip: string, userI
   const tokenHash = sha256Hex(token);
   const now = deps.clock.now();
   const preview = userId
-    ? await scoped(deps.db, userId, (tx) => repo.findInvitePreview(tx, tokenHash, now))
+    ? await scoped(deps.db, userId, (tx) => repo.findInvitePreview(tx, tokenHash, now), now)
     : await repo.findInvitePreview(deps.db, tokenHash, now);
   if (!preview) return unavailable(deps, ip);
   return { ...preview, isFull: preview.memberCount >= config.group.maxMembers };
@@ -89,9 +101,8 @@ export async function joinGroup(deps: Deps, userId: string, token: string, ip: s
   await assertNotBlocked(deps, ip);
   if (!inviteTokenSchema.safeParse(token).success) return unavailable(deps, ip);
   const tokenHash = sha256Hex(token);
-  const result = await scoped(deps.db, userId, (tx) =>
-    repo.joinByInvite(tx, tokenHash, deps.clock.now()),
-  );
+  const now = deps.clock.now();
+  const result = await scoped(deps.db, userId, (tx) => repo.joinByInvite(tx, tokenHash, now), now);
   switch (result.outcome) {
     case "unavailable":
       return unavailable(deps, ip);

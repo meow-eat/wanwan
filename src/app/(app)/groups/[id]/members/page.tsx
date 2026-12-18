@@ -43,7 +43,7 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
           })}
         </ul>
       </Card>
-      {group.role === "owner" && group.kind === "friends" && (
+      {group.status === "active" && group.role === "owner" && group.kind === "friends" && (
         <Link href={routes.groupInvite(group.id)} className={buttonClass("tint", "mt-3")}>
           <UserPlus size={iconSize.sm} aria-hidden />
           {copy.groups.invitePeople}
