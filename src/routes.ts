@@ -11,6 +11,8 @@ export const routes = {
   offline: "/offline",
   newGroup: "/groups/new",
   addPerson: "/my-person/add",
+  myPerson: "/my-person",
+  myPersonName: "/my-person/nickname",
   settings: "/settings",
   editProfile: "/settings/profile",
   timezone: "/settings/timezone",

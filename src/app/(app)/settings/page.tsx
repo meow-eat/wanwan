@@ -6,16 +6,20 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { ListRow } from "@/components/ui/ListRow";
 import { copy } from "@/copy";
+import { getDb } from "@/db/client";
+import { systemClock } from "@/domain/clock";
 import { timezoneCity } from "@/domain/timezone";
 import { HideByDefaultRow } from "@/features/account/components/HideByDefaultRow";
 import { LogoutRow } from "@/features/account/components/LogoutRow";
 import { requireUser } from "@/features/auth/server/current-user";
+import { getMyPerson } from "@/features/duo/server/service";
 import { routes } from "@/routes";
 
 export const metadata = { title: copy.settings.title };
 
 export default async function SettingsPage() {
   const user = await requireUser();
+  const myPerson = await getMyPerson(getDb(), user.id, systemClock.now());
   const city = timezoneCity(user.timezone);
   const t = copy.settings;
 
@@ -50,7 +54,12 @@ export default async function SettingsPage() {
           />
           <ListRow icon={Bell} title={t.notifications} soon />
           <ListRow icon={Cake} title={t.specialDays} soon />
-          <ListRow icon={Heart} title={t.myPerson} soon />
+          <ListRow
+            icon={Heart}
+            title={t.myPerson}
+            value={myPerson.state === "active" ? myPerson.person.displayName : undefined}
+            href={myPerson.state === "active" ? routes.myPerson : routes.addPerson}
+          />
           <ListRow icon={Wallet} title={t.getPaid} soon />
         </Card>
 

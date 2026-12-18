@@ -9,7 +9,7 @@ export function useGroupRequest<T>(
   path: string,
   method: "POST" | "DELETE",
 
-  { leavesPage = false }: { leavesPage?: boolean } = {},
+  { leavesPage = false, body }: { leavesPage?: boolean; body?: unknown } = {},
 ) {
   const router = useRouter();
   const [error, setError] = useState<ApiError | null>(null);
@@ -17,7 +17,7 @@ export function useGroupRequest<T>(
 
   async function run(onDone: (data: T) => void) {
     setBusy(true);
-    const result = await api<T>(path, method);
+    const result = await api<T>(path, method, body);
     setBusy(false);
     if (!result.ok) {
       setError(result.error);

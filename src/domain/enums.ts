@@ -1,5 +1,6 @@
 /** Declared once; shared by the database, Zod and the UI. */
 export const groupKinds = ["duo", "friends"] as const;
+export type GroupKind = (typeof groupKinds)[number];
 export const groupStatuses = ["active", "archived"] as const;
 /** Colour token names from design/tokens.json; the first is the default. */
 export const groupColors = [

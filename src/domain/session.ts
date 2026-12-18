@@ -1,6 +1,4 @@
-import { addDays } from "./days";
-
-const HOUR_MS = 60 * 60 * 1000;
+import { addDays, HOUR_MS } from "./days";
 
 export function sessionExpiry(now: Date, ttlDays: number): Date {
   return addDays(now, ttlDays);

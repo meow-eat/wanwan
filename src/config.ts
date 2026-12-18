@@ -10,6 +10,8 @@ export const config = {
     pageSize: 20,
     avatarPreview: 2,
   },
+  // My person: the link lasts hours, not days; shared items are kept for a while after removing.
+  duo: { inviteHours: 24, keepDays: 30 },
   invite: { expiryDays: [1, 7, 30], defaultExpiryDays: 7, tokenBytes: 16 },
   timezone: { fallback: "Asia/Bangkok", maxLength: 64 },
   session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24, userAgentMaxLength: 255 },

@@ -22,6 +22,11 @@ const summary = {
 const myMembership = (userId: string) =>
   and(eq(groupMembers.groupId, groups.id), eq(groupMembers.userId, userId));
 
+/** A duo whose link nobody has used yet stays hidden from lists (decisions/009). */
+const isListed = sql`(${groups.kind} <> 'duo' or (
+  select count(*) from ${groupMembers} gm
+  where gm.group_id = ${groups.id} and gm.left_at is null) >= 2)`;
+
 export function selectGroups(
   tx: Tx,
   visible: Scope,
@@ -36,6 +41,7 @@ export function selectGroups(
       and(
         visible.groups,
         eq(groups.status, "active"),
+        isListed,
         page.after ? gt(groups.id, page.after) : undefined,
       ),
     )
@@ -91,7 +97,7 @@ export function countActiveGroups(tx: Tx, userId: string) {
       eq(groupMembers.userId, userId),
       isNull(groupMembers.leftAt),
       sql`exists (select 1 from ${groups} where ${groups.id} = ${groupMembers.groupId}
-        and ${groups.status} = 'active')`,
+        and ${groups.status} = 'active' and ${isListed})`,
     ),
   );
 }
@@ -143,4 +149,26 @@ export async function restoreGroup(tx: Tx, groupId: string, now: Date, maxGroups
     from app_restore_group(${groupId}::uuid, ${now.toISOString()}::timestamptz, ${maxGroups}::int)
   `);
   return rows[0] ?? { outcome: null, skipped: 0 };
+}
+
+/** Only ever the caller's own row: the private name is never read for the other person. */
+export async function updateMemberPartnerNickname(
+  tx: Tx,
+  groupId: string,
+  userId: string,
+  partnerNickname: string | null,
+) {
+  await tx
+    .update(groupMembers)
+    .set({ partnerNickname })
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+}
+
+/** The archive columns are not writable by the app role, so the database function does it. */
+export async function archiveDuo(tx: Tx, groupId: string, now: Date, purgeAfter: Date) {
+  const { rows } = await tx.execute<{ ok: boolean }>(sql`
+    select app_unpair_duo(${groupId}::uuid, ${now.toISOString()}::timestamptz,
+      ${purgeAfter.toISOString()}::timestamptz) as ok
+  `);
+  return rows[0]?.ok === true;
 }

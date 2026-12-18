@@ -33,10 +33,14 @@
   (decisions/006). Migration 0005. Join entry in Groups list ("Join with a link or QR") still soon.
 - Done (#5): leave (owner passes on, last one out archives), delete with typed name, restore in 30
   days, read-only archive, Settings > Deleted groups (decisions/008, migration 0006)
+- Done (#6): My person. Personal link + QR (single use, 24 hours), join preview, accept, My person
+  page, private name, remove with `UNPAIR` and 30-day keep, re-adding the same person restores.
+  Entry points: Groups, Settings, Welcome. Migration 0009, decisions/009. Wishlist, special days,
+  History and Memories rows are "Coming soon" (M8). Notice to the other person is M5.
 
 ## Next in Milestone 2
 
-- Replace the Coming soon page at `/my-person/add` (#6)
+- Profile photos (#8)
 
 ## Not done yet
 

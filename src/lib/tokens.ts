@@ -25,6 +25,8 @@ export const colors = {
   "warning": "#D4A017",
   "warning-text": "#5C4600",
   "warning-soft": "#FFF1C2",
+  "info-soft": "#F3EEFF",
+  "info-text": "#4A3A8C",
   "cat-eat-bg": "#FFE3D3",
   "cat-eat-fg": "#7A3E1D",
   "cat-travel-bg": "#D9F2E6",

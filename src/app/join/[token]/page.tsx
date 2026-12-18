@@ -6,6 +6,7 @@ import { config } from "@/config";
 import { copy } from "@/copy";
 import { getCurrentUser } from "@/features/auth/server/current-user";
 import { authDeps } from "@/features/auth/server/deps";
+import { DuoJoinPreview } from "@/features/invites/components/DuoJoinPreview";
 import { JoinMessage } from "@/features/invites/components/JoinMessage";
 import { JoinPreview } from "@/features/invites/components/JoinPreview";
 import { previewInvite } from "@/features/invites/server/service";
@@ -36,24 +37,60 @@ function Unavailable({ error }: { error: AppError }) {
   return <JoinMessage mascot="search" title={copy.join.expiredTitle} body={body} />;
 }
 
+type Preview = NonNullable<Awaited<ReturnType<typeof loadPreview>>["preview"]>;
+
+/** A link to your own unused duo is not a way in: say so instead of opening the group. */
+const isOwnPersonLink = (preview: Preview) =>
+  preview.kind === "duo" && Boolean(preview.memberGroupId) && preview.memberCount < 2;
+
+function Invite({
+  preview,
+  token,
+  signedIn,
+}: {
+  preview: Preview;
+  token: string;
+  signedIn: boolean;
+}) {
+  if (isOwnPersonLink(preview)) {
+    return (
+      <JoinMessage
+        mascot="oops"
+        title={copy.myPerson.ownLinkTitle}
+        body={copy.myPerson.ownLinkBody}
+      />
+    );
+  }
+  if (preview.kind === "duo") {
+    return (
+      <DuoJoinPreview token={token} inviterNickname={preview.inviterNickname} signedIn={signedIn} />
+    );
+  }
+  if (preview.isFull) {
+    return (
+      <JoinMessage
+        mascot="squeezed"
+        title={copy.join.fullTitle}
+        body={copy.join.fullBody(preview.groupName, config.group.maxMembers)}
+      />
+    );
+  }
+  return <JoinPreview token={token} signedIn={signedIn} {...preview} />;
+}
+
 export default async function JoinPage({ params }: Props) {
   const { token } = await params;
   const user = await getCurrentUser();
   const { preview, error } = await loadPreview(token, user?.id);
-  if (preview?.memberGroupId) redirect(routes.group(preview.memberGroupId));
-
+  if (preview?.memberGroupId && !isOwnPersonLink(preview)) {
+    redirect(routes.group(preview.memberGroupId));
+  }
   return (
     <Screen>
-      {!preview ? (
-        <Unavailable error={error} />
-      ) : preview.isFull ? (
-        <JoinMessage
-          mascot="squeezed"
-          title={copy.join.fullTitle}
-          body={copy.join.fullBody(preview.groupName, config.group.maxMembers)}
-        />
+      {preview ? (
+        <Invite preview={preview} token={token} signedIn={Boolean(user)} />
       ) : (
-        <JoinPreview token={token} signedIn={Boolean(user)} {...preview} />
+        <Unavailable error={error} />
       )}
     </Screen>
   );

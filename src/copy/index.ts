@@ -1,6 +1,7 @@
 import { config } from "@/config";
 
 import { lifecycle } from "./group-lifecycle";
+import { myPerson } from "./my-person";
 
 export const copy = {
   appName: "Wanwan",
@@ -79,6 +80,8 @@ export const copy = {
     conflict: "This changed since you opened it.",
     notOwner: "Only the owner can do this.",
     groupFull: `This group is full (${config.group.maxMembers} people).`,
+    hasPerson: "You already have a person. Remove them first to add someone else.",
+    ownLink: "This is your own link. Send it to the person you want to add.",
     inviteUnavailable: "This invite is no longer valid.",
     groupArchived: "This group was deleted, so it is read-only.",
     botCheck: "The security check did not pass. Please try again.",
@@ -211,6 +214,7 @@ export const copy = {
     ownerOnly: "Only the owner can invite people.",
     archived: "This group was deleted. Restore it to invite people.",
   },
+  myPerson,
   join: {
     invitedBy: (inviter: string) => `${inviter} invited you to`,
     members: (n: number) => `${n} ${n === 1 ? "member" : "members"} · Friends group`,

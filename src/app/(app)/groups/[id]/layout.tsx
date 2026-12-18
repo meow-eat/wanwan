@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -15,6 +16,8 @@ type Props = { params: Promise<{ id: string }>; children: ReactNode };
 
 export default async function GroupLayout({ params, children }: Props) {
   const { user, group } = await requireGroup((await params).id);
+  // A duo has its own pages; the friends tabs do not fit it.
+  if (group.kind === "duo") redirect(routes.myPerson);
   return (
     <>
       <PageHeader

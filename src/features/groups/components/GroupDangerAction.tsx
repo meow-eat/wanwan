@@ -7,6 +7,7 @@ import { type ReactNode, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ListRow } from "@/components/ui/ListRow";
+import type { MascotName } from "@/components/ui/Mascot";
 import { Sheet } from "@/components/ui/Sheet";
 import { errorMessage } from "@/lib/api-client";
 import { routes } from "@/routes";
@@ -24,6 +25,9 @@ type Props = {
   cancelLabel: string;
   path: string;
   method: "POST" | "DELETE";
+  /** Sent as the JSON body, e.g. the word the user had to type. */
+  body?: unknown;
+  mascot?: MascotName;
 
   canConfirm?: boolean;
 
@@ -36,6 +40,7 @@ export function GroupDangerAction(props: Props) {
   const [open, setOpen] = useState(false);
   const { run, busy, error, clearError } = useGroupRequest(props.path, props.method, {
     leavesPage: true,
+    body: props.body,
   });
   const message = error ? errorMessage(error) : undefined;
   const close = () => {
@@ -54,7 +59,7 @@ export function GroupDangerAction(props: Props) {
         description={description}
         onClick={() => setOpen(true)}
       />
-      <Sheet open={open} onClose={close} title={sheetTitle}>
+      <Sheet open={open} onClose={close} title={sheetTitle} mascot={props.mascot}>
         <div className="flex flex-col gap-2.5">
           {children}
           {message && <Alert>{message}</Alert>}

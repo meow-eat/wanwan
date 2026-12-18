@@ -16,6 +16,8 @@ export const errorStatus = {
   GROUP_LIMIT: 409,
   GROUP_FULL: 409,
   GROUP_ARCHIVED: 409,
+  HAS_PERSON: 409,
+  OWN_LINK: 409,
   RATE_LIMITED: 429,
   INTERNAL: 500,
 } as const;
