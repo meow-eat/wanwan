@@ -17,9 +17,9 @@ export function ArchivedBanner({ groupId, isOwner, until, daysLeft }: Props) {
         </span>
         <p className="flex-1">
           <b className="text-card block leading-tight">{t.archivedTitle}</b>
-          <span className="text-text-muted text-body mt-0.5 block">
+          <span className="text-text text-body mt-0.5 block">
             {t.archivedReadBefore}
-            <b className="text-text">{until}</b>
+            <b>{until}</b>
             {t.archivedReadAfter(daysLeft)}
           </span>
         </p>
@@ -27,7 +27,7 @@ export function ArchivedBanner({ groupId, isOwner, until, daysLeft }: Props) {
       {isOwner ? (
         <RestoreGroupButton groupId={groupId} variant="primary" />
       ) : (
-        <p className="text-text-muted text-small text-center">{t.archivedOwnerOnly}</p>
+        <p className="text-text text-small text-center">{t.archivedOwnerOnly}</p>
       )}
     </section>
   );
