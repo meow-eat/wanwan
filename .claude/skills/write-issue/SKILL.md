@@ -69,14 +69,14 @@ Something measurable (lint passes, file under the size limit, `pnpm check:dupes`
 ```
 
 ## Security / privacy finding
-Use the Bug template and add:
+First run `gh repo view --json isPrivate`. If the repo is public, do not post exploit detail in an issue: tell the owner and suggest a GitHub private security advisory, or an issue with only the impact and no steps. If the repo is private, use the Bug template and add:
 ```
 ## Who can see or do what
 The exact leak: which user, which row, which request.
 ## Proof
-A failing test or a reproducible request. No real personal data.
+A failing test name or a short description. No working exploit, no real personal data.
 ```
-Always `security` plus `priority: high`. Do not put exploit detail in a public title.
+Always `security` plus `priority: high`. Keep the title free of exploit detail.
 
 ## Quality bar
 - Every acceptance criterion can be checked by someone who did not write it.
