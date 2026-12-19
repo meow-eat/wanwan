@@ -19,7 +19,7 @@ export default async function Page() {
         <PhotoPicker
           userId={user.id}
           nickname={user.nickname}
-          src={avatarSrc(user.id, user.avatarPath)}
+          src={avatarSrc(user.id, user.avatarVersion)}
         />
         <ProfileForm nickname={user.nickname} username={user.username} />
       </div>

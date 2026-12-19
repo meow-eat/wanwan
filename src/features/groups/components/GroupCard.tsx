@@ -17,7 +17,7 @@ type Props = {
   name: string;
   color: GroupColor;
   memberCount: number;
-  preview: { userId: string; nickname: string; avatarPath: string | null }[];
+  preview: { userId: string; nickname: string; avatarVersion: string | null }[];
 };
 
 export function GroupCard({ id, name, color, memberCount, preview }: Props) {
@@ -48,7 +48,7 @@ export function GroupCard({ id, name, color, memberCount, preview }: Props) {
             key={member.userId}
             name={member.nickname}
             seed={member.userId}
-            src={avatarSrc(member.userId, member.avatarPath)}
+            src={avatarSrc(member.userId, member.avatarVersion)}
           />
         ))}
         {more > 0 && (

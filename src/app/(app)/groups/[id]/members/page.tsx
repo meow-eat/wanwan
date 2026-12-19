@@ -34,7 +34,7 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
                 <Avatar
                   name={member.nickname}
                   seed={member.userId}
-                  src={avatarSrc(member.userId, member.avatarPath)}
+                  src={avatarSrc(member.userId, member.avatarVersion)}
                 />
                 <span className="min-w-0 flex-1">
                   <b className="text-row block font-bold break-words">{member.nickname}</b>

@@ -6,6 +6,7 @@ import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
 import { addDays } from "@/domain/days";
 import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
+import { avatarVersionOf } from "@/features/avatar/server/keys";
 import { AppError } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
 
@@ -52,9 +53,11 @@ export async function listGroups(db: Db, userId: string, now: Date, cursor?: str
           return {
             ...toGroupView(row, userId),
             memberCount: inGroup.length,
-            preview: inGroup
-              .slice(0, avatarPreview)
-              .map(({ userId, nickname, avatarPath }) => ({ userId, nickname, avatarPath })),
+            preview: inGroup.slice(0, avatarPreview).map(({ userId, nickname, avatarPath }) => ({
+              userId,
+              nickname,
+              avatarVersion: avatarVersionOf(avatarPath),
+            })),
           };
         }),
         nextCursor: rows.length > pageSize ? (ids.at(-1) ?? null) : null,
@@ -70,7 +73,7 @@ async function loadGroup(tx: Tx, visible: Scope, userId: string, groupId: string
   const members = (await repo.selectMembers(tx, visible, [groupId])).map((member) => ({
     userId: member.userId,
     nickname: member.nickname,
-    avatarPath: member.avatarPath,
+    avatarVersion: avatarVersionOf(member.avatarPath),
     role: roleOf(member.userId, row.ownerId),
   }));
   return { ...toGroupView(row, userId), members, memberCount: members.length };

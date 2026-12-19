@@ -13,6 +13,7 @@ import { type CropArea, cropPhoto, shrinkPhoto } from "../image-tools";
 
 /** The same list as the file input's `accept`; HEIC is left out so Safari converts it itself. */
 export const acceptedTypes = ["image/jpeg", "image/png", "image/webp"];
+const heicTypes = ["image/heic", "image/heif"];
 
 export type UploadStep = "idle" | "shrinking" | "cropping" | "uploading" | "removing";
 
@@ -21,7 +22,9 @@ const stepLabel: Partial<Record<UploadStep, string>> = {
   uploading: copy.photo.uploading,
 };
 
-function refusal(file: File): string | undefined {
+export function refusal(file: File): string | undefined {
+  // Android and desktop pickers can still hand over HEIC, so it gets its own advice.
+  if (heicTypes.includes(file.type)) return copy.photo.heic;
   // Some phones give no type at all; the server checks the bytes either way.
   if (file.type && !acceptedTypes.includes(file.type)) return copy.photo.notAPhotoNamed(file.name);
   if (file.size > config.photo.maxUploadBytes) return copy.photo.tooLarge;
