@@ -16,6 +16,7 @@ import { type Account, jsonRequest, signUp } from "@/test/accounts";
 import { owner, truncate } from "@/test/owner-db";
 
 import { inviteTokenSchema } from "../schema";
+import { recordBadToken } from "./limits";
 import { createInvite, joinGroup, listInvites, previewInvite, revokeInvite } from "./service";
 
 const START = new Date("2026-12-18T00:00:00Z");
@@ -274,12 +275,17 @@ describe("bad tokens from one address", () => {
     expect(await joined(nook, url, ip(9))).toMatchObject({ joined: true });
   });
 
-  it("are not counted when the address is unknown, so valid links keep working", async () => {
+  it("share a looser limit when the address is unknown, so a few do not block everyone", async () => {
     const url = await invite();
+    const shared = config.rateLimit.badInviteTokenShared;
     for (let i = 0; i < limit + 2; i++) {
       await previewInvite(deps, "B".repeat(22), UNKNOWN_IP).catch(() => undefined);
     }
     expect(await joined(nook, url, UNKNOWN_IP)).toMatchObject({ joined: true });
+    for (let i = 0; i < shared.limit; i++) await recordBadToken(deps, UNKNOWN_IP);
+    await expect(previewInvite(deps, tokenOf(url), UNKNOWN_IP)).rejects.toMatchObject({
+      code: "RATE_LIMITED",
+    });
   });
 
   it("are not used up by good previews", async () => {
