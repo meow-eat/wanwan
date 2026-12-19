@@ -1,15 +1,10 @@
+// Expands one repeat rule into occurrences when read (docs/decisions/012-recurrence.md).
 import { RRuleTemporal } from "rrule-temporal";
 
 import { DAY_MS } from "./days";
 import type { RepeatFrequency } from "./enums";
 import { addPlainDays, daysBetween, type PlainDate } from "./plain-date";
 import { plainDateIn, startOfDayIn, wallClockStamp } from "./zoned-time";
-
-/**
- * Expands one repeat rule into the occurrences that touch a window of days. The rule is stored
- * once on the event and expanded when read (docs/decisions/012-recurrence.md).
- * Server code only: the library is about 60 KB gzip, so a client component must not import this.
- */
 
 export type RepeatEnd =
   { kind: "never" } | { kind: "until"; date: PlainDate } | { kind: "count"; count: number };
@@ -36,6 +31,11 @@ export interface DayWindow {
 
 /** A rule with no end could otherwise return a daily event for every day of a very long window. */
 const MAX_OCCURRENCES = 1000;
+/**
+ * The library expands every hit before we can count, so the cap above does not save work. This
+ * limits the window instead (a calendar view is at most 42 days), and the rest is cut off.
+ */
+const MAX_WINDOW_DAYS = 400;
 /**
  * The library walks from the first occurrence to the window, and stops with an error after its
  * default of 10,000 steps (a daily rule reaches that in 27 years). This allows a daily rule about
@@ -154,12 +154,21 @@ function expandAllDay(
     .filter((hit) => overlapsDays(hit.startDate, hit.endDate, window));
 }
 
-/** Occurrences that touch any day of the window, oldest first. */
+function boundedWindow(window: DayWindow): DayWindow {
+  const last = addPlainDays(window.from, MAX_WINDOW_DAYS - 1);
+  return window.to <= last ? window : { ...window, to: last };
+}
+
+/**
+ * Occurrences that touch any day of the window, oldest first.
+ * Server code only: the library is about 60 KB gzip, so a client component must not import this.
+ */
 export function occurrencesInWindow(
   time: EventTime,
   repeat: Repeat | null,
-  window: DayWindow,
+  requested: DayWindow,
 ): Occurrence[] {
+  const window = boundedWindow(requested);
   const hits = time.allDay ? expandAllDay(time, repeat, window) : expandTimed(time, repeat, window);
   return hits.slice(0, MAX_OCCURRENCES);
 }

@@ -70,6 +70,9 @@ describe("eachPlainDate", () => {
       "2027-01-01",
     ]);
   });
+  it("refuses a span of decades instead of building it", () => {
+    expect(() => eachPlainDate("2026-01-01", "9999-12-31")).toThrow(RangeError);
+  });
   it("is empty when the end is before the start", () => {
     expect(eachPlainDate("2027-01-02", "2027-01-01")).toEqual([]);
   });

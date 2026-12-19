@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { config } from "../config";
 import {
   planChanges,
   type PlanTask,
@@ -47,6 +48,14 @@ describe("taskDates", () => {
       dates: ["2026-12-20", "2026-12-24", "2027-01-17", "2027-01-18"],
     };
     expect(taskDates(task, range)).toEqual(["2026-12-24", "2027-01-17"]);
+  });
+
+  it("stops at the plan limit even if the end date is far away", () => {
+    const days = taskDates(
+      { ...read, mode: "daily" },
+      { startDate: "2026-12-21", endDate: "9999-12-31" },
+    );
+    expect(days).toHaveLength(config.plan.maxDays);
   });
 
   it("is empty when a task has no weekdays or dates", () => {

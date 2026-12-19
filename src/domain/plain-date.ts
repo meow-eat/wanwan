@@ -52,9 +52,16 @@ export function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-/** Every day from `from` to `to`, both included; empty when `to` is before `from`. */
+/** About ten years: far beyond any plan or event, small enough that one call cannot exhaust memory. */
+const MAX_EACH_DAYS = 3660;
+
+/**
+ * Every day from `from` to `to`, both included; empty when `to` is before `from`.
+ * Throws past `MAX_EACH_DAYS`: a service must validate user dates first, so this only fires on a bug.
+ */
 export function eachPlainDate(from: PlainDate, to: PlainDate): PlainDate[] {
   const count = daysBetween(from, to) + 1;
+  if (count > MAX_EACH_DAYS) throw new RangeError(`Date span of ${count} days is too long`);
   return Array.from({ length: Math.max(0, count) }, (_, i) => addPlainDays(from, i));
 }
 

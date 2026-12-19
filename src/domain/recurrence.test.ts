@@ -175,9 +175,10 @@ describe("an all-day event", () => {
 describe("the limits", () => {
   const daily: Repeat = { frequency: "daily", end: { kind: "never" } };
 
-  it("never returns more than the cap, even for a daily rule over years", () => {
+  it("cuts a window of years short instead of expanding all of it", () => {
     const hits = occurrencesInWindow(day("2026-01-01"), daily, window("2026-01-01", "2030-12-31"));
-    expect(hits).toHaveLength(1000);
+    expect(hits).toHaveLength(400);
+    expect(starts(hits).at(-1)).toBe("2027-02-04");
   });
 
   it("still answers a window decades after a daily event started", () => {

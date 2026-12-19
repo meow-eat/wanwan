@@ -1,5 +1,6 @@
+import { config } from "../config";
 import type { PlanTaskMode } from "./enums";
-import { eachPlainDate, isoWeekday, type PlainDate } from "./plain-date";
+import { addPlainDays, eachPlainDate, isoWeekday, type PlainDate } from "./plain-date";
 
 export interface PlanRange {
   startDate: PlainDate;
@@ -46,7 +47,12 @@ export interface PlanSummary {
 
 /** The days a task is due, inside the plan's range. A day outside the range is ignored. */
 export function taskDates(task: PlanTask, range: PlanRange): PlainDate[] {
-  const days = eachPlainDate(range.startDate, range.endDate);
+  // Clamped, not trusted: a plan longer than the limit must not make the server build a huge list.
+  const lastAllowed = addPlainDays(range.startDate, config.plan.maxDays - 1);
+  const days = eachPlainDate(
+    range.startDate,
+    range.endDate < lastAllowed ? range.endDate : lastAllowed,
+  );
   if (task.mode === "daily") return days;
   if (task.mode === "weekdays") {
     const wanted = new Set(task.weekdays ?? []);
