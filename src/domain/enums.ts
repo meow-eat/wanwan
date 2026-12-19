@@ -25,6 +25,7 @@ export const wishVisibilities = ["private", "shared"] as const;
 export const wishStatuses = ["open", "done"] as const;
 export const specialDayKinds = ["anniversary", "birthday", "other"] as const;
 export const specialDayRepeats = ["yearly", "monthly", "once"] as const;
+export type SpecialDayRepeat = (typeof specialDayRepeats)[number];
 export const activityEntities = ["item", "event", "memory"] as const;
 export const activityActions = [
   "create",
@@ -37,5 +38,8 @@ export const activityActions = [
   "photo_add",
   "photo_remove",
 ] as const;
+export const repeatFrequencies = ["daily", "weekly", "monthly", "yearly"] as const;
+export type RepeatFrequency = (typeof repeatFrequencies)[number];
 export const planStatuses = ["active", "archived"] as const;
 export const planTaskModes = ["daily", "weekdays", "dates"] as const;
+export type PlanTaskMode = (typeof planTaskModes)[number];

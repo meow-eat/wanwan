@@ -36,6 +36,8 @@ export const config = {
     thumbSide: 480,
     uploadLimit: { limit: 60, windowSeconds: 60 * 60 },
   },
+  // SPEC Limits: a plan covers at most one year.
+  plan: { maxDays: 366 },
   health: { diskWarnPercent: 80 },
   toastMs: 3000,
 } as const;
