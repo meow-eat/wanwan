@@ -6,6 +6,3 @@ export const avatarBase = (userId: string, versionId: string) => `avatars/${user
 
 export const fullKey = (base: string) => `${base}.webp`;
 export const thumbKey = (base: string) => `${base}.thumb.webp`;
-
-/** The version in a base, used in the image URL so a new photo gets a new URL. */
-export const avatarVersion = (base: string) => base.slice(base.lastIndexOf("/") + 1);

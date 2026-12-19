@@ -36,5 +36,5 @@ export const POST = route(async (request) => {
 export const DELETE = route(async (request) => {
   const { user } = await requireSession(request);
   await removeAvatar(avatarDeps(), user.id);
-  return Response.json({ avatarPath: null });
+  return Response.json({ avatarVersion: null });
 });

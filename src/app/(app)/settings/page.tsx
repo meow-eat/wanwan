@@ -32,7 +32,11 @@ export default async function SettingsPage() {
           href={routes.editProfile}
           className="rounded-card border-border bg-surface mt-1.5 flex items-center gap-3 border p-3.5"
         >
-          <Avatar name={user.nickname} seed={user.id} src={avatarSrc(user.id, user.avatarPath)} />
+          <Avatar
+            name={user.nickname}
+            seed={user.id}
+            src={avatarSrc(user.id, user.avatarVersion)}
+          />
           <span className="min-w-0 flex-1">
             <b className="text-card block truncate font-extrabold">{user.nickname}</b>
             <span className="text-text-muted text-small">{t.timeSuffix(city)}</span>

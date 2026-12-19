@@ -21,7 +21,11 @@ export default async function HomePage() {
           <h1 className="text-title">{today}</h1>
         </div>
         <Link href={routes.settings} aria-label={copy.home.settings} className="rounded-full">
-          <Avatar name={user.nickname} seed={user.id} src={avatarSrc(user.id, user.avatarPath)} />
+          <Avatar
+            name={user.nickname}
+            seed={user.id}
+            src={avatarSrc(user.id, user.avatarVersion)}
+          />
         </Link>
       </header>
       <EmptyState

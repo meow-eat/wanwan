@@ -10,6 +10,7 @@ import { DELETE as deleteMine, POST as postMine } from "@/app/api/me/avatar/rout
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { config } from "@/config";
 import { groupMembers, groups, rateLimits, users } from "@/db/schema";
+import { avatarVersion } from "@/domain/avatar-version";
 import { getGroup, listGroups } from "@/features/groups/server/service";
 import { env } from "@/lib/env";
 import { owner, truncate } from "@/test/owner-db";
@@ -76,6 +77,8 @@ describe("uploading", () => {
     const response = await postPhoto(pim.cookie, await jpeg());
     expect(response.status).toBe(200);
     const base = (await avatarPathOf(pim.id))!;
+    // The answer carries the version only; the storage path stays on the server.
+    expect(await response.json()).toEqual({ avatarVersion: avatarVersion(base) });
     expect(base).toContain(`avatars/${pim.id}/`);
     expect(onDisk(fullKey(base))).toBe(true);
     expect(onDisk(thumbKey(base))).toBe(true);
@@ -254,14 +257,17 @@ describe("who can fetch an avatar", () => {
     expect((await fetchAvatar(nook.cookie, pim.id)).status).toBe(200);
   });
 
-  it("shows the photo path in the member list and the group list, to members only", async () => {
+  it("shows only the photo version, never the storage path, to members only", async () => {
     const { db } = avatarDeps();
     const now = new Date("2027-01-01T00:00:00Z");
     const detail = await getGroup(db, nook.id, groupId, now);
-    const pimPath = (await avatarPathOf(pim.id))!;
-    expect(detail.members.find((member) => member.userId === pim.id)?.avatarPath).toBe(pimPath);
+    const version = avatarVersion((await avatarPathOf(pim.id))!);
+    const member = detail.members.find((m) => m.userId === pim.id);
+    expect(member?.avatarVersion).toBe(version);
     const { groups: listed } = await listGroups(db, nook.id, now);
-    expect(listed[0]?.preview.find((member) => member.userId === pim.id)?.avatarPath).toBe(pimPath);
+    const preview = listed[0]?.preview.find((m) => m.userId === pim.id);
+    expect(preview?.avatarVersion).toBe(version);
+    expect(JSON.stringify([detail, listed])).not.toContain("avatars/");
     await expect(getGroup(db, stranger.id, groupId, now)).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
@@ -292,7 +298,7 @@ describe("who can fetch an avatar", () => {
 describe("avatarSrc", () => {
   it("is empty without a photo and changes with each new photo", () => {
     expect(avatarSrc("u1", null)).toBeUndefined();
-    expect(avatarSrc("u1", "avatars/u1/v1")).toBe("/api/users/u1/avatar?v=v1");
-    expect(avatarSrc("u1", "avatars/u1/v2")).not.toBe(avatarSrc("u1", "avatars/u1/v1"));
+    expect(avatarSrc("u1", "v1")).toBe("/api/users/u1/avatar?v=v1");
+    expect(avatarSrc("u1", "v2")).not.toBe(avatarSrc("u1", "v1"));
   });
 });
