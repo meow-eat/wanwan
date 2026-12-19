@@ -9,7 +9,7 @@ import {
 import { GET as listRoute } from "@/app/api/groups/route";
 import { config } from "@/config";
 import { getDb } from "@/db/client";
-import { groupInvites, groupMembers, groups } from "@/db/schema";
+import { groupInvites, groupMembers, groups, users } from "@/db/schema";
 import type { Clock } from "@/domain/clock";
 import { addDays, addHours } from "@/domain/days";
 import { unpairWord } from "@/domain/duo";
@@ -26,6 +26,8 @@ import { owner, truncate } from "@/test/owner-db";
 
 import { getMyPerson, startDuo } from "./service";
 
+/** Long enough for a join that is not blocked to finish; the test only fails if it is too short. */
+const LOCK_WAIT_MS = 500;
 const START = new Date("2026-12-18T00:00:00Z");
 let now = START;
 const clock: Clock = { now: () => now };
@@ -153,17 +155,30 @@ describe("the personal link", () => {
     expect(await getMyPerson(deps.db, mew.id, START)).toEqual({ state: "none" });
   });
 
-  it("keeps the inviter within the limit when they create a group while the link is accepted", async () => {
-    for (let i = 0; i < config.group.maxPerUser - 1; i++) {
-      await createGroup(deps.db, pim.id, { name: `Crew ${i}`, color: "group-blue" }, START);
-    }
+  it("waits for the inviter's user lock, which is what keeps their group limit exact", async () => {
     const link = await personalLink(pim);
-    const results = await Promise.allSettled([
-      accept(mew, link.url),
-      createGroup(deps.db, pim.id, { name: "Last", color: "group-blue" }, START),
-    ]);
-    // Only one fits in the last place; the other is turned away.
-    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let locked!: () => void;
+    const isLocked = new Promise<void>((resolve) => (locked = resolve));
+    // Stands in for the inviter creating a group: createGroup holds this same row lock.
+    const inviterBusy = owner.db.transaction(async (tx) => {
+      await tx.select().from(users).where(eq(users.id, pim.id)).for("update");
+      locked();
+      await held;
+    });
+    await isLocked;
+
+    let settled = false;
+    const accepting = accept(mew, link.url).finally(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, LOCK_WAIT_MS));
+    // Without the lock the join would have finished by now.
+    expect(settled).toBe(false);
+
+    release();
+    await inviterBusy;
+    await accepting;
+    expect(await getMyPerson(deps.db, mew.id, START)).toMatchObject({ state: "active" });
   });
 
   it("lets only one of two simultaneous accepts through", async () => {
