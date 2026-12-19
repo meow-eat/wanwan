@@ -6,6 +6,7 @@ import { copy } from "@/copy";
 import { systemClock } from "@/domain/clock";
 import { formatToday } from "@/domain/timezone";
 import { requireUser } from "@/features/auth/server/current-user";
+import { avatarSrc } from "@/features/avatar/avatar-src";
 import { routes } from "@/routes";
 
 export default async function HomePage() {
@@ -20,7 +21,7 @@ export default async function HomePage() {
           <h1 className="text-title">{today}</h1>
         </div>
         <Link href={routes.settings} aria-label={copy.home.settings} className="rounded-full">
-          <Avatar name={user.nickname} seed={user.id} />
+          <Avatar name={user.nickname} seed={user.id} src={avatarSrc(user.id, user.avatarPath)} />
         </Link>
       </header>
       <EmptyState

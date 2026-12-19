@@ -38,6 +38,11 @@
   Entry points: Groups, Settings, Welcome. Migration 0009, decisions/009. Wishlist, special days,
   History and Memories rows are "Coming soon" (M8). Notice to the other person is M5.
 
+- Done (#8): profile photo. Choose or take, shrink and crop on the device, `sharp` WebP + 480 px
+  thumbnail without EXIF, `GET /api/users/:id/avatar` (self and group members only), replace and
+  remove delete old files, 60 uploads per hour (decisions/011). Photos show on Home, Settings, Groups
+  and Members.
+
 ## Next in Milestone 2
 
 - Profile photos (#8)
@@ -45,7 +50,7 @@
 ## Not done yet
 
 - Service worker: `/offline` is only a page for now. It needs HTTPS to be tested on a phone.
-- Profile photos, Today content, calendar icon on Home
+- Today content, calendar icon on Home
 - Security headers / CSP, PWA manifest (Go live)
 - First-load JS on the production build (2026-12-18): Today 165 KB gzip, Login 176 KB (budget 200).
   Measure again when Today has real content. `pnpm dev` numbers are not comparable.

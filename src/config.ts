@@ -25,6 +25,15 @@ export const config = {
     badInviteTokenPerIp: { limit: 10, windowSeconds: 60 * 60 },
   },
   argon2: { memoryCost: 19_456, timeCost: 2, parallelism: 1 },
+  photo: {
+    maxUploadBytes: 25 * 1024 * 1024,
+    /** The browser shrinks to this before upload. */
+    clientMaxSide: 2000,
+    clientJpegQuality: 0.85,
+    maxSide: 2048,
+    thumbSide: 480,
+    uploadLimit: { limit: 60, windowSeconds: 60 * 60 },
+  },
   health: { diskWarnPercent: 80 },
   toastMs: 3000,
 } as const;

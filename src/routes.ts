@@ -36,6 +36,8 @@ export const apiRoutes = {
   me: "/api/me",
   myPassword: "/api/me/password",
   myRecoveryCode: "/api/me/recovery-code",
+  myAvatar: "/api/me/avatar",
+  userAvatar: (id: string) => `/api/users/${id}/avatar`,
   health: "/api/health",
   groups: "/api/groups",
   group: (id: string) => `/api/groups/${id}`,

@@ -2,6 +2,8 @@ import { config } from "@/config";
 
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
+import { photo } from "./photo";
+import { profile } from "./profile";
 
 export const copy = {
   appName: "Wanwan",
@@ -255,7 +257,8 @@ export const copy = {
     deletedGroups: "Deleted groups",
     logoutBody: "You will need your username and password to come back.",
   },
-  profile: { title: "Edit profile", photoSoon: "Profile photos are coming soon." },
+  profile,
+  photo,
   timezone: {
     title: "Time zone",
     device: "Device",
