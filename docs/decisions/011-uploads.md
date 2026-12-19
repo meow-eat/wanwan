@@ -20,6 +20,6 @@ First upload in the app (profile photo, #8). Receipts (M7) and event photos (M8)
   An unchanged photo costs a permission check and a 304, not a file read.
 - **Big or hostile uploads.** The body is counted while it is read and dropped at the limit, because
   `Content-Length` can be missing. sharp refuses inputs over a pixel limit before it unpacks them, and
-  decodes once for both the full copy and the thumbnail.
+  opens the upload once: the thumbnail is made from the stored copy, not from the upload again.
 - **A failed write** (full disk) removes the files already written, so nothing is left without a row.
 - **Upload limit** is 60 per user per hour, counted in `rate_limits` before the file is read.

@@ -38,12 +38,10 @@ export async function processPhoto(input: Buffer): Promise<ProcessedImage> {
   if (kind === "unknown") throw new AppError("NOT_A_PHOTO");
 
   try {
-    // One decode, two outputs: `clone()` shares the decoded pixels between both pipelines.
-    const decoded = base(input);
-    const [full, thumb] = await Promise.all([
-      asWebp(decoded.clone(), maxSide),
-      asWebp(decoded.clone(), thumbSide),
-    ]);
+    const full = await asWebp(base(input), maxSide);
+    // From the stored copy, not the upload: it is already upright and at most `maxSide` px, so the
+    // big original is opened once, and never twice at the same time.
+    const thumb = await asWebp(sharp(full.data), thumbSide);
     return {
       full: full.data,
       thumb: thumb.data,
