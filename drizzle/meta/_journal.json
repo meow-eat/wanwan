@@ -71,6 +71,13 @@
       "when": 1797626189160,
       "tag": "0009_duo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797698773410,
+      "tag": "0010_duo_join_lock_inviter",
+      "breakpoints": true
     }
   ]
 }

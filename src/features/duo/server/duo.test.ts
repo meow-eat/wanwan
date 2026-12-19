@@ -153,6 +153,19 @@ describe("the personal link", () => {
     expect(await getMyPerson(deps.db, mew.id, START)).toEqual({ state: "none" });
   });
 
+  it("keeps the inviter within the limit when they create a group while the link is accepted", async () => {
+    for (let i = 0; i < config.group.maxPerUser - 1; i++) {
+      await createGroup(deps.db, pim.id, { name: `Crew ${i}`, color: "group-blue" }, START);
+    }
+    const link = await personalLink(pim);
+    const results = await Promise.allSettled([
+      accept(mew, link.url),
+      createGroup(deps.db, pim.id, { name: "Last", color: "group-blue" }, START),
+    ]);
+    // Only one fits in the last place; the other is turned away.
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  });
+
   it("lets only one of two simultaneous accepts through", async () => {
     const { url } = await personalLink(pim);
     const results = await Promise.allSettled([accept(mew, url), accept(nook, url)]);
