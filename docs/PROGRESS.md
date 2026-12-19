@@ -9,21 +9,48 @@
 - Screens: Login, Sign up (and error states), Recovery code, Forgot, Welcome, Settings (nickname,
   hide by default, time zone, password, new recovery code, log out), bottom nav, error / not found / offline
 - Vitest (unit + real Postgres), Playwright + axe at a phone viewport, `pnpm verify`, pre-commit hook
-- GitHub Actions: verify, end-to-end and a clean Docker start on every pull request into `main`
+- GitHub Actions: verify, end-to-end and a clean Docker start on every pull request into `main`;
+  other pull requests get lint, types, colours and Vitest only
 
 - Owner tested on a phone over the LAN (2026-12-18): sign up, log in, log out, recovery code,
   forgot password, pause after 5 wrong passwords
 
-## Next: Milestone 2 (Groups and My person)
+## Done: Milestone 2 (Groups and My person), 2026-12-19
 
-- Replace the Coming soon pages at `/groups/new` and `/my-person/add`
-- Add Postgres RLS together with the first shared data (see decisions/002)
-- Add `updated_at` conflict checks (409) with the first data two people can edit
+- Done (#2): `scope(user)`, RLS on groups / members / invites, app database role `wanwan_app`
+  (decisions/005), `GET /api/groups` and `GET /api/groups/:id`
+- Existing `.env` files need `APP_DB_PASSWORD`, `MIGRATION_DATABASE_URL` and the new `DATABASE_URL`
+  from `.env.example`
+
+- Done (#3): create a friends group, Groups tab, group detail with Events / Members / Money /
+  Memories tabs (all but Members are empty states), rename (owner) and own colour
+- Choices for #3: name up to 40 characters, 20 groups counted across kinds, no "Hide my new events
+  here" switch (not in spec or schema), edit sheet on group detail (no screen exists for it)
+- Done (#7): `PATCH /api/groups/:id` needs `updatedAt`, refuses a stale rename with 409 `CONFLICT`
+  (helper `db/optimistic.ts`, millisecond compare); edit sheet offers "Load the latest"
+- Done (#4): invite link + QR (1/7/30 days), revoke, join preview / expired / full pages, join
+  with `?next=` return after sign up or log in, 10 bad tokens per hour per IP then 429
+  (decisions/006). Migration 0005. Join entry in Groups list ("Join with a link or QR") still soon.
+- Done (#5): leave (owner passes on, last one out archives), delete with typed name, restore in 30
+  days, read-only archive, Settings > Deleted groups (decisions/008, migration 0006)
+- Done (#6): My person. Personal link + QR (single use, 24 hours), join preview, accept, My person
+  page, private name, remove with `UNPAIR` and 30-day keep, re-adding the same person restores.
+  Entry points: Groups, Settings, Welcome. Migration 0009, decisions/009. Wishlist, special days,
+  History and Memories rows are "Coming soon" (M8). Notice to the other person is M5.
+
+- Done (#8): profile photo. Choose or take, shrink and crop on the device, `sharp` WebP + 480 px
+  thumbnail without EXIF, `GET /api/users/:id/avatar` (self and group members only), replace and
+  remove delete old files, 60 uploads per hour (decisions/011). Photos show on Home, Settings, Groups
+  and Members.
+
+## Next
+
+- Milestone 3 (Calendar and to-do). Ready-made avatars as a profile picture (#19, M10) wait for a design.
 
 ## Not done yet
 
 - Service worker: `/offline` is only a page for now. It needs HTTPS to be tested on a phone.
-- Profile photos, Today content, calendar icon on Home
+- Today content, calendar icon on Home
 - Security headers / CSP, PWA manifest (Go live)
 - First-load JS on the production build (2026-12-18): Today 165 KB gzip, Login 176 KB (budget 200).
   Measure again when Today has real content. `pnpm dev` numbers are not comparable.

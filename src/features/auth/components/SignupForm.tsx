@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -13,44 +13,47 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import { passwordChecks } from "@/domain/password";
-import { errorMessage, fieldMessage } from "@/lib/api-client";
+import { type ApiError, errorMessage, fieldMessage } from "@/lib/api-client";
+import { withNext } from "@/lib/return-path";
+import { useFields } from "@/lib/use-fields";
 import { apiRoutes, routes } from "@/routes";
-import { useAuthForm } from "../hooks/useAuthForm";
+
+import { useAuthForm } from "../hooks/use-auth-form";
 import { recoveryStorage } from "../recovery-storage";
 import { PasswordRules } from "./PasswordRules";
 import { Turnstile } from "./Turnstile";
+import { UsernameField } from "./UsernameField";
 
-export function SignupForm({ siteKey }: { siteKey: string }) {
+function usernameMessage(error: ApiError | null) {
+  return error?.code === "USERNAME_TAKEN"
+    ? copy.errors.usernameTaken(error.suggestions ?? [])
+    : fieldMessage(error, "username");
+}
+
+function passwordMessage(error: ApiError | null, typed: string) {
+  // A "too short" error is out of date as soon as the typed password is long enough.
+  const outOfDate =
+    error?.fields?.password === "passwordShort" && passwordChecks(typed, config.password).length;
+  return outOfDate ? undefined : fieldMessage(error, "password");
+}
+
+export function SignupForm({ siteKey, next }: { siteKey: string; next?: string }) {
   const router = useRouter();
-  // Controlled, so what was typed survives a failed submit.
-  const [values, setValues] = useState({ nickname: "", username: "", password: "" });
-  const bind = (key: keyof typeof values) => ({
-    value: values[key],
-    onChange: (e: { target: { value: string } }) =>
-      setValues((v) => ({ ...v, [key]: e.target.value })),
-  });
+  const { values, bind } = useFields({ nickname: "", username: "", password: "" });
   const { onSubmit, error, busy, resetKey } = useAuthForm<{ recoveryCode: string }>({
     path: apiRoutes.signup,
     extra: () => ({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     onSuccess: ({ recoveryCode }) => {
       recoveryStorage.set(recoveryCode);
-      router.replace(routes.recoveryCode);
+      router.replace(withNext(routes.recoveryCode, next));
     },
   });
   const message = error ? errorMessage(error) : undefined;
-  const usernameError =
-    error?.code === "USERNAME_TAKEN"
-      ? copy.errors.usernameTaken(error.suggestions ?? [])
-      : fieldMessage(error, "username");
-
-  const passwordKey = error?.fields?.password;
-  // A "too short" error is out of date as soon as the typed password is long enough.
-  const passwordFixed =
-    passwordKey === "passwordShort" && passwordChecks(values.password, config.password).length;
+  const usernameError = usernameMessage(error);
 
   return (
     <>
-      <PageHeader back={routes.login} />
+      <PageHeader back={withNext(routes.login, next)} />
       <div className="flex items-center gap-3 px-6 py-3">
         <Mascot name={error ? "oops" : "wave"} size="heading" />
         <div className="min-w-0">
@@ -82,38 +85,24 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
             />
           )}
         </FormField>
-        <FormField
-          name="username"
-          label={copy.fields.username}
-          required
+        <UsernameField
+          placeholder={copy.placeholders.newUsername}
           hint={copy.fields.usernameHint}
           error={usernameError}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              placeholder={copy.placeholders.newUsername}
-              {...bind("username")}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          )}
-        </FormField>
+          {...bind("username")}
+        />
         <FormField
           name="password"
           label={copy.fields.password}
           required
-          error={passwordFixed ? undefined : fieldMessage(error, "password")}
+          describedBy="password-rules"
+          error={passwordMessage(error, values.password)}
         >
           {(control) => (
             <>
               <PasswordInput
                 {...control}
                 {...bind("password")}
-                aria-describedby={[control["aria-describedby"], "password-rules"]
-                  .filter(Boolean)
-                  .join(" ")}
                 placeholder={copy.placeholders.createPassword}
                 autoComplete="new-password"
               />
@@ -128,7 +117,7 @@ export function SignupForm({ siteKey }: { siteKey: string }) {
         <p className="text-text-muted text-body text-center">
           {copy.signup.haveAccount}{" "}
           <Link
-            href={routes.login}
+            href={withNext(routes.login, next)}
             className="text-accent inline-block py-2 font-extrabold underline"
           >
             {copy.signup.login}

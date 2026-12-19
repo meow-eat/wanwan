@@ -1,11 +1,13 @@
 import "server-only";
+
 import { config } from "@/config";
+import { avatarVersionOf } from "@/domain/avatar-version";
 import { isExpired, needsTouch, sessionExpiry } from "@/domain/session";
+
 import type { AuthDeps } from "./deps";
 import { deleteSession, findSession, insertSession, touchSession } from "./repository";
 import { newSessionToken, sessionIdFor, signToken, unsignToken } from "./secrets";
 
-/** Returns the signed cookie value. */
 export async function createSession(deps: AuthDeps, userId: string, userAgent: string | null) {
   const token = newSessionToken();
   const now = deps.clock.now();
@@ -35,7 +37,8 @@ export async function resolveSession(deps: AuthDeps, cookieValue: string | undef
   if (needsTouch(session.lastUsedAt, now, config.session.touchAfterHours)) {
     await touchSession(deps.db, sessionId, now, sessionExpiry(now, config.session.ttlDays));
   }
-  return { sessionId, user: session.user };
+  const { avatarPath, ...user } = session.user;
+  return { sessionId, user: { ...user, avatarVersion: avatarVersionOf(avatarPath) } };
 }
 
 export type CurrentSession = NonNullable<Awaited<ReturnType<typeof resolveSession>>>;

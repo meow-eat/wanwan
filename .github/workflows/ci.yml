@@ -2,12 +2,16 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
 permissions:
   contents: read
+
+# Pull requests into other branches get the quick checks only. The production build, end-to-end and
+# Docker checks run for `main`.
+env:
+  FULL: ${{ github.event_name == 'push' || github.base_ref == 'main' }}
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -39,11 +43,18 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+      - name: Verify
+        if: env.FULL == 'true'
+        run: pnpm verify
+      - name: Quick checks (lint, types, colours, duplicates, unit and integration tests)
+        if: env.FULL != 'true'
+        run: pnpm gen:tokens && pnpm lint && pnpm typecheck && pnpm check:colors && pnpm check:dupes && pnpm test
       - name: Generated files are committed
         run: git diff --exit-code
-      - run: pnpm exec playwright install --with-deps chromium-headless-shell
-      - run: pnpm test:e2e
+      - if: env.FULL == 'true'
+        run: pnpm exec playwright install --with-deps chromium-headless-shell
+      - if: env.FULL == 'true'
+        run: pnpm test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -53,6 +64,7 @@ jobs:
 
   docker:
     name: Docker starts from a clean clone
+    if: github.event_name == 'push' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

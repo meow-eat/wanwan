@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { passwordChecks } from "./password";
 
 describe("password checks", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+
 import { config } from "@/config";
 
 export function Toast({ message, onDone }: { message: string | null; onDone: () => void }) {

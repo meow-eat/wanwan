@@ -1,6 +1,8 @@
 import "server-only";
+
 import { retryAfterMinutes } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
+
 import type { AuthDeps } from "./deps";
 import { countAttempt, restartWindow } from "./repository";
 
@@ -12,8 +14,11 @@ export function rateLimited(windowStart: Date, rule: Rule, now: Date): AppError 
   });
 }
 
-/** Counts an attempt and throws once the rule is exceeded. */
-export async function takeAttempt({ db, clock }: AuthDeps, key: string, rule: Rule) {
+export async function takeAttempt(
+  { db, clock }: Pick<AuthDeps, "db" | "clock">,
+  key: string,
+  rule: Rule,
+) {
   const now = clock.now();
   const row = await countAttempt(db, key, rule.windowSeconds, now);
   if (row.count > rule.limit) throw rateLimited(row.windowStart, rule, now);

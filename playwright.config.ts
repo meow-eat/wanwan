@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+
 import { testEnv } from "./src/test/env";
 
 const PORT = 3100;

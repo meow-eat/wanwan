@@ -1,6 +1,7 @@
-import { iconSize } from "@/components/ui/icon-size";
 import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { iconSize } from "@/components/ui/icon-size";
 
 export type FieldControlProps = {
   id: string;
@@ -16,12 +17,23 @@ type Props = {
   required?: boolean;
   hint?: string;
   error?: string;
+  /** Id of extra help text outside this field, added to `aria-describedby`. */
+  describedBy?: string;
   /** Shown on the label row, e.g. "Forgot password?". */
   aside?: ReactNode;
   children: (control: FieldControlProps) => ReactNode;
 };
 
-export function FormField({ name, label, required = false, hint, error, aside, children }: Props) {
+export function FormField({
+  name,
+  label,
+  required = false,
+  hint,
+  error,
+  describedBy,
+  aside,
+  children,
+}: Props) {
   const errorId = `${name}-error`;
   const hintId = `${name}-hint`;
   return (
@@ -45,7 +57,9 @@ export function FormField({ name, label, required = false, hint, error, aside, c
         name,
         required,
         "aria-invalid": Boolean(error),
-        "aria-describedby": error ? errorId : hint ? hintId : undefined,
+        "aria-describedby":
+          [error ? errorId : hint ? hintId : undefined, describedBy].filter(Boolean).join(" ") ||
+          undefined,
       })}
       {error ? (
         <p id={errorId} className="text-danger text-meta mt-1.5 flex items-start gap-1.5 font-bold">

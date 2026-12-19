@@ -1,8 +1,12 @@
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
+import { addDays, DAY_MS, HOUR_MS } from "./days";
+
+/** Seconds for the cookie's Max-Age. Days are fixed 24-hour days here, as in `addDays`. */
+export function sessionMaxAgeSeconds(ttlDays: number): number {
+  return (ttlDays * DAY_MS) / 1000;
+}
 
 export function sessionExpiry(now: Date, ttlDays: number): Date {
-  return new Date(now.getTime() + ttlDays * DAY_MS);
+  return addDays(now, ttlDays);
 }
 
 export function isExpired(expiresAt: Date, now: Date): boolean {

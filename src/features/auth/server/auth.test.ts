@@ -1,17 +1,20 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { PATCH as patchMe, GET as getMe } from "@/app/api/me/route";
-import { POST as changePasswordRoute } from "@/app/api/me/password/route";
-import { POST as newCodeRoute } from "@/app/api/me/recovery-code/route";
+
 import { POST as loginRoute } from "@/app/api/auth/login/route";
 import { POST as logoutRoute } from "@/app/api/auth/logout/route";
 import { POST as recoverRoute } from "@/app/api/auth/recover/route";
 import { POST as signupRoute } from "@/app/api/auth/signup/route";
 import { GET as healthRoute } from "@/app/api/health/route";
+import { POST as changePasswordRoute } from "@/app/api/me/password/route";
+import { POST as newCodeRoute } from "@/app/api/me/recovery-code/route";
+import { GET as getMe, PATCH as patchMe } from "@/app/api/me/route";
 import { getDb } from "@/db/client";
-import { authDeps, type AuthDeps } from "./deps";
-import { resolveSession } from "./sessions";
+import { owner, truncate } from "@/test/owner-db";
+
+import { type AuthDeps, authDeps } from "./deps";
 import { login, signup as signupService } from "./service";
+import { resolveSession } from "./sessions";
 
 const ORIGIN = "http://localhost:3000";
 const PASSWORD = "password123";
@@ -42,11 +45,11 @@ const logIn = (password = PASSWORD, username = "pim", ip?: string) =>
 const me = (cookie: string) => getMe(request({ method: "GET", cookie }));
 
 beforeEach(async () => {
-  await getDb().execute(sql`truncate users, rate_limits cascade`);
+  await truncate("users, rate_limits");
 });
 
 afterAll(async () => {
-  await getDb().execute(sql`truncate users, rate_limits cascade`);
+  await truncate("users, rate_limits");
 });
 
 describe("signup, login, logout", () => {
@@ -307,19 +310,19 @@ describe("review findings", () => {
 
   it("lets a group's primary special day be deleted", async () => {
     await signup();
-    await getDb().execute(sql`
+    await owner.db.execute(sql`
       with u as (select id from users limit 1),
       g as (insert into groups (kind, name, owner_id) select 'duo', 'us', id from u returning id),
       d as (insert into special_days (group_id, kind, name, date, repeat, created_by)
             select g.id, 'anniversary', 'day', '2026-01-01', 'yearly', u.id from g, u returning id)
       select 1 from d`);
-    await getDb().execute(
+    await owner.db.execute(
       sql`update groups set primary_special_day_id = (select id from special_days limit 1)`,
     );
-    await getDb().execute(sql`delete from special_days`);
-    const rows = await getDb().execute(sql`select primary_special_day_id as day from groups`);
+    await owner.db.execute(sql`delete from special_days`);
+    const rows = await owner.db.execute(sql`select primary_special_day_id as day from groups`);
     expect(rows.rows).toEqual([{ day: null }]);
-    await getDb().execute(sql`delete from groups`);
+    await owner.db.execute(sql`delete from groups`);
   });
 });
 

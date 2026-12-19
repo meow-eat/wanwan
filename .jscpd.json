@@ -1,0 +1,10 @@
+{
+  "path": ["src"],
+  "format": ["typescript", "tsx"],
+  "ignore": ["**/*.test.ts", "**/db/schema.ts", "**/copy/**"],
+  "minLines": 8,
+  "minTokens": 60,
+  "threshold": 2,
+  "reporters": ["console"],
+  "gitignore": true
+}

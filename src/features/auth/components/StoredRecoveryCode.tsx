@@ -2,20 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { copy } from "@/copy";
+import { useClientValue } from "@/lib/use-client-value";
 import { routes } from "@/routes";
+
 import { recoveryStorage } from "../recovery-storage";
 import { RecoveryCodePanel } from "./RecoveryCodePanel";
 
-const noChanges = () => () => {};
-
-export function StoredRecoveryCode() {
+/** `next` is where the person was going before they signed up, such as an invite link. */
+export function StoredRecoveryCode({ next }: { next?: string }) {
   const router = useRouter();
   // undefined while rendering on the server, where there is no session storage.
-  const code = useSyncExternalStore(noChanges, recoveryStorage.get, () => undefined);
+  const code = useClientValue(recoveryStorage.get, undefined);
 
   if (code === undefined) return null;
   if (!code) {
@@ -35,7 +36,7 @@ export function StoredRecoveryCode() {
     <RecoveryCodePanel
       code={code}
       onContinue={() => {
-        router.replace(routes.welcome);
+        router.replace(next ?? routes.welcome);
         recoveryStorage.clear();
       }}
     />

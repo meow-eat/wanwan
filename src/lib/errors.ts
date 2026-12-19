@@ -1,3 +1,5 @@
+import type { copy } from "@/copy";
+
 export const errorStatus = {
   VALIDATION: 400,
   BOT_CHECK_FAILED: 400,
@@ -6,17 +8,29 @@ export const errorStatus = {
   BAD_RECOVERY: 401,
   BAD_PASSWORD: 403,
   BAD_ORIGIN: 403,
+  NOT_OWNER: 403,
   NOT_FOUND: 404,
+  CONFLICT: 409,
+  INVITE_UNAVAILABLE: 404,
+  FILE_TOO_LARGE: 413,
+  NOT_A_PHOTO: 415,
+  HEIC_REJECTED: 415,
   USERNAME_TAKEN: 409,
+  GROUP_LIMIT: 409,
+  GROUP_FULL: 409,
+  GROUP_ARCHIVED: 409,
+  HAS_PERSON: 409,
+  OWN_LINK: 409,
   RATE_LIMITED: 429,
   INTERNAL: 500,
 } as const;
 
 export type ErrorCode = keyof typeof errorStatus;
 
+export type FieldErrorKey = keyof typeof copy.fieldErrors;
+
 export type ErrorDetails = {
-  /** Field name -> message key in `copy.fieldErrors`. */
-  fields?: Record<string, string>;
+  fields?: Record<string, FieldErrorKey>;
   attemptsLeft?: number;
   retryAfterMinutes?: number;
   suggestions?: string[];
