@@ -80,6 +80,7 @@ export const joinOutcomes = [
   "group_limit",
   "unavailable",
   "has_person",
+  "inviter_limit",
   "own_link",
 ] as const;
 export type JoinOutcome = (typeof joinOutcomes)[number];
