@@ -1,8 +1,8 @@
 import "server-only";
 
 import { config } from "@/config";
+import { avatarVersionOf } from "@/domain/avatar-version";
 import { isExpired, needsTouch, sessionExpiry } from "@/domain/session";
-import { avatarVersionOf } from "@/features/avatar/server/keys";
 
 import type { AuthDeps } from "./deps";
 import { deleteSession, findSession, insertSession, touchSession } from "./repository";

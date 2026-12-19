@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { config } from "@/config";
 import { type Db, getDb } from "@/db/client";
 import { scoped } from "@/db/scope";
+import { avatarVersion } from "@/domain/avatar-version";
 import { type Clock, systemClock } from "@/domain/clock";
 import { takeAttempt } from "@/features/auth/server/limits";
 import { sha256Hex } from "@/features/auth/server/secrets";
@@ -57,7 +58,7 @@ export async function replaceAvatar(deps: AvatarDeps, userId: string, input: Buf
     throw error;
   }
   await deleteFiles(deps, previous);
-  return { avatarPath: base };
+  return { avatarVersion: avatarVersion(base) };
 }
 
 export async function removeAvatar(deps: AvatarDeps, userId: string) {

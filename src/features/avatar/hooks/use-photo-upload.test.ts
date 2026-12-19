@@ -17,6 +17,7 @@ describe("refusal", () => {
   it("tells HEIC owners what to do instead of saying it is not a photo", () => {
     expect(refusal(file("a.heic", "image/heic"))).toBe(copy.photo.heic);
     expect(refusal(file("a.heif", "image/heif"))).toBe(copy.photo.heic);
+    expect(refusal(file("IMG_001.HEIC", ""))).toBe(copy.photo.heic);
   });
 
   it("names other files that are not photos, and refuses big ones", () => {

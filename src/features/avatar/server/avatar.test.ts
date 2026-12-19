@@ -10,13 +10,14 @@ import { DELETE as deleteMine, POST as postMine } from "@/app/api/me/avatar/rout
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { config } from "@/config";
 import { groupMembers, groups, rateLimits, users } from "@/db/schema";
+import { avatarVersion } from "@/domain/avatar-version";
 import { getGroup, listGroups } from "@/features/groups/server/service";
 import { env } from "@/lib/env";
 import { owner, truncate } from "@/test/owner-db";
 import { ORIGIN, signUp } from "@/test/sign-up";
 
 import { avatarSrc } from "../avatar-src";
-import { avatarVersion, fullKey, thumbKey } from "./keys";
+import { fullKey, thumbKey } from "./keys";
 import { avatarDeps, replaceAvatar } from "./service";
 
 const uploadsRoot = () => path.resolve(env().UPLOAD_DIR);
@@ -76,6 +77,8 @@ describe("uploading", () => {
     const response = await postPhoto(pim.cookie, await jpeg());
     expect(response.status).toBe(200);
     const base = (await avatarPathOf(pim.id))!;
+    // The answer carries the version only; the storage path stays on the server.
+    expect(await response.json()).toEqual({ avatarVersion: avatarVersion(base) });
     expect(base).toContain(`avatars/${pim.id}/`);
     expect(onDisk(fullKey(base))).toBe(true);
     expect(onDisk(thumbKey(base))).toBe(true);

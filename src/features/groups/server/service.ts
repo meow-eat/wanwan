@@ -4,9 +4,9 @@ import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
+import { avatarVersionOf } from "@/domain/avatar-version";
 import { addDays } from "@/domain/days";
 import { type GroupColor, groupColors, type MemberRole } from "@/domain/enums";
-import { avatarVersionOf } from "@/features/avatar/server/keys";
 import { AppError } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
 
