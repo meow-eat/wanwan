@@ -118,6 +118,9 @@ export async function joinGroup(deps: Deps, userId: string, token: string, ip: s
   switch (result.outcome) {
     case "unavailable":
       return unavailable(deps, ip);
+    case "inviter_limit":
+      // Looks like an unusable link, but it is not a wrong guess, so it is not counted as one.
+      throw new AppError("INVITE_UNAVAILABLE");
     case "has_person":
       throw new AppError("HAS_PERSON");
     case "own_link":

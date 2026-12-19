@@ -155,6 +155,20 @@ describe("the personal link", () => {
     expect(await getMyPerson(deps.db, mew.id, START)).toEqual({ state: "none" });
   });
 
+  it("does not count a link blocked by the inviter's limit as a wrong guess", async () => {
+    for (let i = 0; i < config.group.maxPerUser - 1; i++) {
+      await createGroup(deps.db, pim.id, { name: `Crew ${i}`, color: "group-blue" }, START);
+    }
+    const link = await personalLink(pim);
+    await createGroup(deps.db, pim.id, { name: "Last", color: "group-blue" }, START);
+    const sameAddress = "10.1.1.1";
+    for (let i = 0; i < config.rateLimit.badInviteTokenPerIp.limit + 2; i++) {
+      await expect(joinGroup(deps, mew.id, tokenOf(link.url), sameAddress)).rejects.toMatchObject({
+        code: "INVITE_UNAVAILABLE",
+      });
+    }
+  });
+
   it("waits for the inviter's user lock, which is what keeps their group limit exact", async () => {
     const link = await personalLink(pim);
     let release!: () => void;

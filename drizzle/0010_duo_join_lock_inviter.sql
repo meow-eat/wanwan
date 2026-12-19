@@ -3,11 +3,14 @@
 -- the two could both pass the limit. Both users are locked in id order, in one statement, so two
 -- people accepting each other's links cannot deadlock. The lock order is users, then groups.
 
+-- The one person in a duo that is waiting for its link to be used. NULL when the group is not an
+-- active duo or does not have exactly one person, so a full duo never gives an arbitrary member.
 CREATE FUNCTION app_duo_inviter(p_group_id uuid) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
-	SELECT m.user_id FROM group_members m JOIN groups g ON g.id = m.group_id
+	SELECT (array_agg(m.user_id))[1] FROM group_members m JOIN groups g ON g.id = m.group_id
 	WHERE m.group_id = p_group_id AND m.left_at IS NULL AND g.status = 'active' AND g.kind = 'duo'
+	HAVING count(*) = 1
 $$;--> statement-breakpoint
 
 CREATE OR REPLACE FUNCTION app_join_duo(p_invite_id uuid, p_now timestamptz, p_max_groups integer)
@@ -48,6 +51,7 @@ BEGIN
 		RETURN;
 	END IF;
 
+	-- The count below is still needed: a duo with two people is a pair, not a link to use.
 	IF v_inviter IS DISTINCT FROM app_duo_inviter(v_invite.group_id)
 		OR v_inviter IS NULL
 		OR v_invite.revoked_at IS NOT NULL
@@ -71,11 +75,11 @@ BEGIN
 		RETURN;
 	END IF;
 
-	-- The inviter gets this duo too (new or restored), so their limit holds as well. The link
-	-- simply stops working: the accepter did nothing wrong, and the answer does not reveal how
-	-- many groups the inviter has.
+	-- The inviter gets this duo too (new or restored), so their limit holds as well. The service
+	-- answers like an unusable link, so the answer does not reveal how many groups the inviter has;
+	-- it is a separate outcome only so that the accepter is not counted as guessing tokens.
 	IF app_active_group_count(v_inviter, v_invite.group_id) >= p_max_groups THEN
-		RETURN QUERY SELECT 'unavailable'::text, NULL::uuid;
+		RETURN QUERY SELECT 'inviter_limit'::text, NULL::uuid;
 		RETURN;
 	END IF;
 
@@ -91,6 +95,9 @@ BEGIN
 		AND EXISTS (SELECT 1 FROM group_members m WHERE m.group_id = g.id AND m.user_id = v_inviter)
 	ORDER BY g.archived_at DESC LIMIT 1;
 	IF v_restore IS NOT NULL THEN
+		-- Taken after the other group locks, which is safe: restoring needs both people, and both
+		-- are locked above, so no other restore or unpair of this pair can be holding it. A job that
+		-- purges archived groups must lock the users first too (or delete without waiting).
 		PERFORM 1 FROM groups g WHERE g.id = v_restore FOR UPDATE;
 		-- The new group is not needed; the inviter's open membership has to go before the old one opens.
 		DELETE FROM groups g WHERE g.id = v_invite.group_id;
