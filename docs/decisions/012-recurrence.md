@@ -39,9 +39,9 @@ Follows 011. Issue #25.
   did not say; this is now the rule, and the UI and Zod must use it.
 - **Plan apply** (`plan-apply.ts`) returns create / rename / remove lists. A slot is a task on a day;
   a slot that already has any to-do (ticked, earlier, today's or hand-edited) is never filled again.
-  Today's own slot is never created either, following the SPEC edit rule ("today's is not touched").
-  **Open:** the SPEC also says a first Apply puts every day of the range on Today, so a plan that
-  starts today shows nothing on day one. Needs an owner decision, to be settled in #31.
+  **Owner's rule (12-20): Apply always makes the plan match, today included.** Today and later days
+  are created, renamed or removed; earlier days, ticked to-dos and hand-edited ones are never
+  touched. This replaces the SPEC line "today's to-do is not touched" when editing a plan.
 - **Open: a hand-edited plan to-do moved to another day.** The old slot is empty, so the next Apply
   fills it again. The spec says an edited to-do is "cut off" from the plan but not whether its old
   slot stays empty. Decide in #31 (the fix needs the original day kept on the to-do, a migration).

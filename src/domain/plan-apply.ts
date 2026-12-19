@@ -64,9 +64,9 @@ export function taskDates(task: PlanTask, range: PlanRange): PlainDate[] {
 
 const slotKey = (taskId: string, date: PlainDate) => `${taskId}|${date}`;
 
-/** The plan may only rewrite to-dos after today that are not ticked and not edited by hand. */
+/** The plan rewrites to-dos from today on that are not ticked and not edited by hand. */
 function isRewritable(todo: PlanTodo, today: PlainDate): boolean {
-  return todo.date > today && !todo.done && !todo.detached;
+  return todo.date >= today && !todo.done && !todo.detached;
 }
 
 function wantedSlots(
@@ -76,7 +76,7 @@ function wantedSlots(
 ): NewPlanTodo[] {
   return tasks.flatMap((task) =>
     taskDates(task, range)
-      .filter((date) => date > today)
+      .filter((date) => date >= today)
       .map((date) => ({ planTaskId: task.id, date, title: task.title })),
   );
 }
@@ -86,7 +86,7 @@ function wantedSlots(
  * Apply saves exactly this list in one transaction.
  *
  * - A slot (task + day) that already has any to-do is never filled again, so a ticked, past,
- *   today's or hand-edited to-do is neither touched nor duplicated.
+ *   hand-edited to-do is neither touched nor duplicated. Days before today are never changed.
  * - A rewritable to-do whose slot is no longer wanted is removed; one whose task was renamed is renamed.
  */
 export function planChanges(input: {

@@ -71,9 +71,14 @@ describe("planChanges: first apply", () => {
     expect(changes.create[0]).toEqual({ planTaskId: "read", date: "2026-12-21", title: "Read" });
   });
 
-  it("starts after today: today's own slot is not created", () => {
+  it("creates today's own slot, and nothing for earlier days", () => {
     const changes = planChanges({ range, tasks: [read], existing: [], today: "2026-12-23" });
-    expect(changes.create.map((c) => c.date)[0]).toBe("2026-12-25");
+    expect(changes.create.map((c) => c.date)[0]).toBe("2026-12-23");
+  });
+
+  it("puts the first day on Today when the plan starts today", () => {
+    const changes = planChanges({ range, tasks: [read], existing: [], today: "2026-12-21" });
+    expect(changes.create[0]?.date).toBe("2026-12-21");
   });
 
   it("is a plain no-op when applied again", () => {
@@ -104,11 +109,18 @@ describe("planChanges: editing a plan", () => {
     expect(changes.rename).toEqual([{ id: "a", title: "Read ch. 3" }]);
   });
 
-  it("never touches ticked, earlier, today's or hand-edited to-dos", () => {
+  it("rewrites today's unticked to-do like any later day", () => {
+    const existing = [todo({ id: "today", date: "2026-12-30" })];
+    const renamed = planChanges({ ...base, tasks: [{ ...read, title: "New" }], existing });
+    expect(renamed.rename).toEqual([{ id: "today", title: "New" }]);
+    expect(planChanges({ ...base, tasks: [], existing }).remove).toEqual(["today"]);
+  });
+
+  it("never touches ticked, earlier or hand-edited to-dos", () => {
     const untouched = [
       todo({ id: "ticked", date: "2027-01-01", done: true }),
+      todo({ id: "tickedToday", date: "2026-12-30", done: true }),
       todo({ id: "past", date: "2026-12-28" }),
-      todo({ id: "today", date: "2026-12-30" }),
       todo({ id: "edited", date: "2027-01-04", detached: true, title: "My own words" }),
     ];
     const changes = planChanges({ ...base, tasks: [], existing: untouched });
