@@ -23,6 +23,8 @@ export const config = {
     recoverPerUsername: { limit: 3, windowSeconds: 60 * 60 },
     recoverPerIp: { limit: 3, windowSeconds: 60 * 60 },
     badInviteTokenPerIp: { limit: 10, windowSeconds: 60 * 60 },
+    /** For visitors whose address is unknown: one allowance for all of them, so it is much higher. */
+    badInviteTokenShared: { limit: 200, windowSeconds: 60 * 60 },
   },
   argon2: { memoryCost: 19_456, timeCost: 2, parallelism: 1 },
   photo: {

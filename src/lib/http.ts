@@ -81,11 +81,15 @@ export function readCookie(request: Request, name: string): string | undefined {
   return match?.slice(name.length + 1);
 }
 
+/** What `clientIp` returns when no trusted header is configured: it names no real address. */
+export const UNKNOWN_IP = "unknown";
+
 /**
  * A client can send any header, so none is trusted unless a proxy is configured to set it. A proxy
- * appends, hence the last value. Without one, everyone shares a single per-IP allowance.
+ * appends, hence the last value. Without one the result is `UNKNOWN_IP`, shared by every visitor,
+ * so a limit keyed on it would punish everyone for one person's tries.
  */
 export function clientIp(request: { headers: Headers }, header = env().CLIENT_IP_HEADER): string {
   const value = header ? request.headers.get(header) : null;
-  return value?.split(",").at(-1)?.trim() || "unknown";
+  return value?.split(",").at(-1)?.trim() || UNKNOWN_IP;
 }
