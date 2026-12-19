@@ -15,7 +15,7 @@
 - Owner tested on a phone over the LAN (2026-12-18): sign up, log in, log out, recovery code,
   forgot password, pause after 5 wrong passwords
 
-## Milestone 2 (Groups and My person), in progress
+## Done: Milestone 2 (Groups and My person), 2026-12-19
 
 - Done (#2): `scope(user)`, RLS on groups / members / invites, app database role `wanwan_app`
   (decisions/005), `GET /api/groups` and `GET /api/groups/:id`
@@ -43,9 +43,9 @@
   remove delete old files, 60 uploads per hour (decisions/011). Photos show on Home, Settings, Groups
   and Members.
 
-## Next in Milestone 2
+## Next
 
-- Profile photos (#8)
+- Milestone 3 (Calendar and to-do). Ready-made avatars as a profile picture (#19, M10) wait for a design.
 
 ## Not done yet
 
