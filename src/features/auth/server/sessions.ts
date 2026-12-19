@@ -1,11 +1,12 @@
 import "server-only";
+
 import { config } from "@/config";
 import { isExpired, needsTouch, sessionExpiry } from "@/domain/session";
+
 import type { AuthDeps } from "./deps";
 import { deleteSession, findSession, insertSession, touchSession } from "./repository";
 import { newSessionToken, sessionIdFor, signToken, unsignToken } from "./secrets";
 
-/** Returns the signed cookie value. */
 export async function createSession(deps: AuthDeps, userId: string, userAgent: string | null) {
   const token = newSessionToken();
   const now = deps.clock.now();

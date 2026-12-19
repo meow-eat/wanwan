@@ -3,27 +3,30 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
-import { Input } from "@/components/ui/Input";
 import { Mascot } from "@/components/ui/Mascot";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { copy } from "@/copy";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
+import { withNext } from "@/lib/return-path";
 import { apiRoutes, routes } from "@/routes";
-import { useAuthForm } from "../hooks/useAuthForm";
+
+import { useAuthForm } from "../hooks/use-auth-form";
 import { recoveryStorage } from "../recovery-storage";
 import { Turnstile } from "./Turnstile";
+import { UsernameField } from "./UsernameField";
 
-export function LoginForm({ siteKey }: { siteKey: string }) {
+export function LoginForm({ siteKey, next }: { siteKey: string; next?: string }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const { onSubmit, error, busy, resetKey } = useAuthForm({
     path: apiRoutes.login,
     onSuccess: () => {
       recoveryStorage.clear();
-      router.replace(routes.home);
+      router.replace(next ?? routes.home);
       router.refresh();
     },
   });
@@ -39,24 +42,12 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
       </div>
       <form onSubmit={onSubmit} noValidate className="mt-7 flex flex-col gap-field">
         {message && <Alert>{message}</Alert>}
-        <FormField
-          name="username"
-          label={copy.fields.username}
-          required
+        <UsernameField
+          placeholder={copy.placeholders.username}
           error={fieldMessage(error, "username")}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              placeholder={copy.placeholders.username}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          )}
-        </FormField>
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
         <FormField
           name="password"
           label={copy.fields.password}
@@ -84,7 +75,7 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
       <p className="text-text-muted text-body mt-5 text-center">
         {copy.login.newHere}{" "}
         <Link
-          href={routes.signup}
+          href={withNext(routes.signup, next)}
           className="text-accent inline-block py-2 font-extrabold underline"
         >
           {copy.login.create}

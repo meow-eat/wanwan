@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/cn";
 
 const backgrounds = [
@@ -9,14 +11,31 @@ const backgrounds = [
   "bg-avatar-6",
 ];
 
-/** Initial on a colour that stays the same for the same person. */
-export function Avatar({ name, seed }: { name: string; seed: string }) {
+const ring = "border-surface flex-none rounded-full border-2";
+
+type Props = { name: string; seed: string; src?: string; size?: "md" | "lg" };
+
+/** A photo when there is one, otherwise the initial on a colour that stays the same per person. */
+export function Avatar({ name, seed, src, size = "md" }: Props) {
+  const box = size === "lg" ? "size-avatar-lg" : "size-avatar";
+  if (src) {
+    // `unoptimized`: the image comes from a route that checks permission, so the optimiser's own
+    // fetch (which carries no cookie) could not read it.
+    return (
+      <span className={cn(ring, "relative block overflow-hidden", box)}>
+        <Image src={src} alt="" fill unoptimized className="object-cover" />
+      </span>
+    );
+  }
   const index = [...seed].reduce((sum, c) => sum + c.charCodeAt(0), 0) % backgrounds.length;
   return (
     <span
       aria-hidden
       className={cn(
-        "border-surface text-card flex size-avatar flex-none items-center justify-center rounded-full border-2 font-extrabold uppercase",
+        ring,
+        size === "lg" ? "text-display" : "text-card",
+        "flex items-center justify-center font-extrabold uppercase",
+        box,
         backgrounds[index],
       )}
     >

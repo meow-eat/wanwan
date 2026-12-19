@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+
 import { cn } from "@/lib/cn";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
@@ -12,7 +13,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
 
 export function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="font-body! text-text-muted text-meta mt-3.5 mb-1.5 font-extrabold! tracking-wider uppercase">
+    <h2 className="font-body! text-text-muted text-meta mt-section mb-1.5 font-extrabold! tracking-wider uppercase">
       {children}
     </h2>
   );

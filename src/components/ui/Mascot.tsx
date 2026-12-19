@@ -4,6 +4,8 @@ const mascots = {
   wave: "M01-shiba-wave",
   calendar: "M02-fox-calendar",
   sleeping: "M05-seal-sleeping",
+  party: "M06-seal-party",
+  squeezed: "M09-bear-squeezed-door",
   search: "M08-fox-magnifier",
   camera: "M11-puppy-camera",
   oops: "M14-cat-oops",
@@ -20,6 +22,7 @@ export type MascotName = keyof typeof mascots;
 /** Every size a mascot is drawn at, in px. */
 const sizes = {
   hero: { width: 230, height: 170 },
+  pitch: { width: 170, height: 140 },
   empty: { width: 220, height: 150 },
   alert: { width: 190, height: 140 },
   welcome: { width: 150, height: 110 },

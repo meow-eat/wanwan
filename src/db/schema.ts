@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   check,
   date,
@@ -11,7 +12,6 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
-  bigint,
   smallint,
   text,
   time,
@@ -20,6 +20,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+
 import * as e from "../domain/enums";
 
 export const groupKind = pgEnum("group_kind", e.groupKinds);
@@ -154,6 +155,8 @@ export const groupMembers = pgTable(
     partnerNickname: text("partner_nickname"),
     joinedAt: at("joined_at").notNull().defaultNow(),
     leftAt: at("left_at"),
+
+    leftWithGroup: boolean("left_with_group").notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.groupId, t.userId] }),
@@ -414,7 +417,6 @@ export const wishes = pgTable(
     deletedBy: ref("deleted_by", () => users.id),
   },
   (t) => [
-    // Solo wishes have no list; a Together wish has no visibility; a Duo personal wish needs one.
     check(
       "wishes_list_shape",
       sql`case

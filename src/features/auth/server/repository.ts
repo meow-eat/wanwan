@@ -1,5 +1,7 @@
 import "server-only";
+
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
+
 import type { Db } from "@/db/client";
 import { rateLimits, sessions, users } from "@/db/schema";
 
@@ -67,6 +69,7 @@ export async function findSession(db: Db, id: string) {
         id: users.id,
         username: users.username,
         nickname: users.nickname,
+        avatarPath: users.avatarPath,
         timezone: users.timezone,
         timezoneAuto: users.timezoneAuto,
         hideByDefault: users.hideByDefault,
@@ -109,6 +112,12 @@ export async function countAttempt(db: Db, key: string, windowSeconds: number, n
     })
     .returning();
   if (!row) throw new Error("Rate limit upsert returned nothing");
+  return row;
+}
+
+/** Reads without counting: the join limit counts only failures, so a look must not use it up. */
+export async function findAttempt(db: Db, key: string) {
+  const [row] = await db.select().from(rateLimits).where(eq(rateLimits.key, key));
   return row;
 }
 

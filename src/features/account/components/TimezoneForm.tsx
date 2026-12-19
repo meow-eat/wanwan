@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
@@ -9,37 +9,34 @@ import { Select } from "@/components/ui/Input";
 import { Segmented } from "@/components/ui/Segmented";
 import { copy } from "@/copy";
 import { timezoneCity } from "@/domain/timezone";
-import { api, errorMessage } from "@/lib/api-client";
+import { errorMessage } from "@/lib/api-client";
+import { useApiForm } from "@/lib/use-api-form";
+import { useClientValue } from "@/lib/use-client-value";
+import { useLeaveTo } from "@/lib/use-leave-to";
 import { apiRoutes, routes } from "@/routes";
 
-const noChanges = () => () => {};
 const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function TimezoneForm({ saved, auto }: { saved: string; auto: boolean }) {
-  const router = useRouter();
-  const device = useSyncExternalStore(noChanges, deviceZone, () => saved);
+  const leaveToSettings = useLeaveTo(routes.settings);
+  const device = useClientValue(deviceZone, saved);
   const [mode, setMode] = useState<"device" | "choose">(auto ? "device" : "choose");
   const [zone, setZone] = useState(saved);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const zones = [...new Set([saved, ...Intl.supportedValuesOf("timeZone")])].sort();
-
-  async function save() {
-    setBusy(true);
-    const isAuto = mode === "device";
-    const result = await api(apiRoutes.me, "PATCH", {
-      timezone: isAuto ? device : zone,
-      timezoneAuto: isAuto,
-    });
-    setBusy(false);
-    if (!result.ok) return setError(errorMessage(result.error) ?? copy.errors.generic);
-    router.replace(routes.settings);
-    router.refresh();
-  }
+  const zones = useMemo(
+    () => [...new Set([saved, ...Intl.supportedValuesOf("timeZone")])].sort(),
+    [saved],
+  );
+  const { onSubmit, error, busy } = useApiForm({
+    path: apiRoutes.me,
+    method: "PATCH",
+    extra: () => ({ timezone: mode === "device" ? device : zone, timezoneAuto: mode === "device" }),
+    onSuccess: leaveToSettings,
+  });
+  const message = error ? errorMessage(error) : undefined;
 
   return (
-    <div className="flex flex-col gap-field">
-      {error && <Alert>{error}</Alert>}
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-field">
+      {message && <Alert>{message}</Alert>}
       <Segmented
         label={copy.timezone.title}
         value={mode}
@@ -66,9 +63,9 @@ export function TimezoneForm({ saved, auto }: { saved: string; auto: boolean }) 
           )}
         </FormField>
       )}
-      <Button onClick={save} disabled={busy}>
+      <Button type="submit" disabled={busy}>
         {copy.common.save}
       </Button>
-    </div>
+    </form>
   );
 }

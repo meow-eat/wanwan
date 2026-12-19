@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { Mascot, type MascotName } from "./Mascot";
 
 type Props = {

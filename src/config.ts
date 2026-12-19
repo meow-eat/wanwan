@@ -1,8 +1,18 @@
-/** Numbers and limits (spec: "Limits and defaults"). Later-milestone limits are added with their feature. */
 export const config = {
   username: { min: 3, max: 20, pattern: /^[a-z0-9_]+$/, suggestions: 2 },
   password: { min: 8, max: 128 },
   nickname: { max: 40 },
+  group: {
+    nameMax: 40,
+    maxPerUser: 20,
+    maxMembers: 20,
+    archiveDays: 30,
+    pageSize: 20,
+    avatarPreview: 2,
+  },
+  // My person: the link lasts hours, not days; shared items are kept for a while after removing.
+  duo: { inviteHours: 24, keepDays: 30 },
+  invite: { expiryDays: [1, 7, 30], defaultExpiryDays: 7, tokenBytes: 16 },
   timezone: { fallback: "Asia/Bangkok", maxLength: 64 },
   session: { tokenBytes: 32, ttlDays: 30, touchAfterHours: 24, userAgentMaxLength: 255 },
   turnstile: { tokenMaxLength: 2048, timeoutMs: 5000 },
@@ -12,19 +22,18 @@ export const config = {
     loginPerIp: { limit: 20, windowSeconds: 60 * 60 },
     recoverPerUsername: { limit: 3, windowSeconds: 60 * 60 },
     recoverPerIp: { limit: 3, windowSeconds: 60 * 60 },
+    badInviteTokenPerIp: { limit: 10, windowSeconds: 60 * 60 },
   },
   argon2: { memoryCost: 19_456, timeCost: 2, parallelism: 1 },
+  photo: {
+    maxUploadBytes: 25 * 1024 * 1024,
+    /** The browser shrinks to this before upload. */
+    clientMaxSide: 2000,
+    clientJpegQuality: 0.85,
+    maxSide: 2048,
+    thumbSide: 480,
+    uploadLimit: { limit: 60, windowSeconds: 60 * 60 },
+  },
   health: { diskWarnPercent: 80 },
   toastMs: 3000,
-  /** The PNG made by "Save image" on the recovery code, in px. */
-  recoveryImage: {
-    width: 720,
-    marginX: 60,
-    titleY: 100,
-    firstRowY: 180,
-    rowHeight: 64,
-    bottomSpace: 200,
-    titleSize: 40,
-    wordSize: 32,
-  },
 } as const;

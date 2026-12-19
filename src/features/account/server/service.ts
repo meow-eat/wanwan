@@ -1,9 +1,11 @@
 import "server-only";
+
 import type { AuthDeps } from "@/features/auth/server/deps";
 import * as authRepo from "@/features/auth/server/repository";
 import { hashSecret, newRecoveryCode } from "@/features/auth/server/secrets";
 import { confirmPassword } from "@/features/auth/server/service";
 import type { CurrentSession } from "@/features/auth/server/sessions";
+
 import type { UpdateMeInput } from "../schema";
 import { updateProfile } from "./repository";
 

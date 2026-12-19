@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vitest/config";
+
 import { testEnv } from "./src/test/env.ts";
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -10,6 +12,8 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Integration tests share one database and truncate it, so files take turns.
+    fileParallelism: false,
     globalSetup: "./src/test/reset-db.ts",
     env: testEnv("http://localhost:3000"),
     coverage: {

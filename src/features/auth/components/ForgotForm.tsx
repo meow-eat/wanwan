@@ -2,29 +2,28 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
-import { Input, Textarea } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Input";
 import { Mascot } from "@/components/ui/Mascot";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { copy } from "@/copy";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
+import { useFields } from "@/lib/use-fields";
 import { apiRoutes, routes } from "@/routes";
-import { useAuthForm } from "../hooks/useAuthForm";
+
+import { useAuthForm } from "../hooks/use-auth-form";
 import { RecoveryCodePanel } from "./RecoveryCodePanel";
 import { Turnstile } from "./Turnstile";
+import { UsernameField } from "./UsernameField";
 
 export function ForgotForm({ siteKey }: { siteKey: string }) {
   const router = useRouter();
-  const [values, setValues] = useState({ username: "", recoveryCode: "" });
+  const { bind } = useFields({ username: "", recoveryCode: "" });
   const [newCode, setNewCode] = useState<string | null>(null);
-  const bind = (key: keyof typeof values) => ({
-    value: values[key],
-    onChange: (e: { target: { value: string } }) =>
-      setValues((v) => ({ ...v, [key]: e.target.value })),
-  });
   const { onSubmit, error, busy, resetKey } = useAuthForm<{ recoveryCode: string }>({
     path: apiRoutes.recover,
     onSuccess: (data) => setNewCode(data.recoveryCode),
@@ -50,23 +49,11 @@ export function ForgotForm({ siteKey }: { siteKey: string }) {
         className="px-page flex flex-1 flex-col gap-field pt-5 pb-7"
       >
         {message && <Alert>{message}</Alert>}
-        <FormField
-          name="username"
-          label={copy.fields.username}
-          required
+        <UsernameField
+          placeholder={copy.placeholders.username}
           error={fieldMessage(error, "username")}
-        >
-          {(control) => (
-            <Input
-              {...control}
-              placeholder={copy.placeholders.username}
-              {...bind("username")}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          )}
-        </FormField>
+          {...bind("username")}
+        />
         <FormField
           name="recoveryCode"
           label={copy.fields.recoveryCode}

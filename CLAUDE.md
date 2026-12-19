@@ -57,6 +57,16 @@ If the spec is silent or contradicts a screen, ask the user (AskUserQuestion) in
 - TypeScript strict, no `any`, no `@ts-ignore` without a comment. Zod schemas are the single source of types (`z.infer`).
 - Small single-purpose functions. One error type mapped to HTTP codes in one place. Structured logging with pino; no `console.log`; never log personal data.
 - Comments explain why, not what. Record non-obvious decisions in `docs/decisions/NNN-title.md`.
+- **Extract on the second copy**, for logic as well as UI: a repeated service flow, hook, mapping or helper becomes one function the second time it appears (`pnpm check:dupes` flags copy-paste).
+- **One source per fact.** A value that must match in two places is defined once and derived. Config comes from `env()` (`src/lib/env.ts`), never `process.env` directly. Do not repeat a cookie attribute, key format or limit by hand.
+- **Names say what is returned.** `isX` / `hasX` return a boolean; a function that returns an error is `xError`; a function that throws is a verb (`assertX`, `requireX`).
+- **Comments never repeat `config`.** Write the reason, not the number ("11 bits per word", not "88 bits"), so the comment cannot go stale.
+- **`src/config.ts` holds business limits from the spec only.** Drawing coordinates, font sizes and other layout numbers stay as named constants next to the code that uses them.
+- **Clever code needs one "why" line.** Type tricks, shared builders and security workarounds (e.g. `db/scope.ts`, `stackFrames`) say why they exist and link to `docs/decisions/NNN` when there is one.
+- **Shared test helpers live in `src/test/`.** Do not copy `request()`, `cookieOf()` or similar into each test file.
+- **No second copy of the app** in the repo tree (no `wanwan-ci/`-style folders). Use git branches.
+- **File names:** `kebab-case.ts`, or `PascalCase.tsx` for a component. Imports are sorted automatically (`eslint --fix`).
+- **Size limits are enforced by `pnpm lint`:** file <= 300 lines, function <= 80 lines (components <= 150), complexity <= 10. These are lint errors: fix them or split the code. Never raise a limit or add `eslint-disable` to silence it without a comment saying why.
 - Migrations are forward-only; never edit a merged migration. Provide a seed script.
 - Add a dependency only when really needed; check size, licence and maintenance first.
 

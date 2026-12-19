@@ -1,7 +1,10 @@
 import "server-only";
+
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import argon2 from "argon2";
+
 import { config } from "@/config";
 import { generateRecoveryWords } from "@/domain/recovery-code";
 
@@ -22,7 +25,7 @@ export function dummyHash(): Promise<string> {
 }
 
 export function newRecoveryCode(): string {
-  // 2048 words, 8 picks = 88 bits.
+  // 11 bits per word from a 2048-word list; the word count in `config` sets the strength.
   return generateRecoveryWords(wordlist, config.recovery.words, (max) => randomInt(max)).join(" ");
 }
 
@@ -30,9 +33,14 @@ export function newSessionToken(): string {
   return randomBytes(config.session.tokenBytes).toString("base64url");
 }
 
+/** Secrets that must not be recoverable from the database (sessions, invite links) store this. */
+export function sha256Hex(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
 /** Only this hash is stored, so a leaked database cannot be used to sign in. */
 export function sessionIdFor(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+  return sha256Hex(token);
 }
 
 function sign(token: string, secret: string): string {

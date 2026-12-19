@@ -9,8 +9,10 @@ import "@fontsource/nunito/600.css";
 import "@fontsource/nunito/700.css";
 import "@fontsource/nunito/800.css";
 import "./globals.css";
+
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+
 import { copy } from "@/copy";
 import { color } from "@/lib/tokens";
 

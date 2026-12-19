@@ -9,7 +9,9 @@ services:
         condition: service_healthy
     environment:
       APP_URL: ${APP_URL:?set APP_URL in .env}
-      DATABASE_URL: postgres://wanwan:${POSTGRES_PASSWORD}@postgres:5432/wanwan
+      DATABASE_URL: postgres://wanwan_app:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@postgres:5432/wanwan
+      # Owner role, for migrations only; the server process does not get it (see Dockerfile).
+      MIGRATION_DATABASE_URL: postgres://wanwan:${POSTGRES_PASSWORD}@postgres:5432/wanwan
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
       UPLOAD_DIR: /app/uploads
       TURNSTILE_ENABLED: ${TURNSTILE_ENABLED:-true}

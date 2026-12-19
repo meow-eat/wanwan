@@ -1,5 +1,6 @@
-import { iconSize } from "@/components/ui/icon-size";
 import { Check, Circle } from "lucide-react";
+
+import { iconSize } from "@/components/ui/icon-size";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import { passwordChecks } from "@/domain/password";

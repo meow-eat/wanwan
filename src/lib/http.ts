@@ -1,9 +1,11 @@
 import type { z } from "zod";
-import { env } from "./env";
-import { AppError } from "./errors";
-import { logger } from "./logger";
 
-type Handler = (request: Request) => Promise<Response>;
+import { env } from "./env";
+import { AppError, type FieldErrorKey } from "./errors";
+import { logger, stackFrames } from "./logger";
+
+/** `Args` carries the route context that Next passes to dynamic segments. */
+type Handler<Args extends unknown[]> = (request: Request, ...args: Args) => Promise<Response>;
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -18,24 +20,12 @@ function errorResponse(error: AppError): Response {
   return Response.json({ error: { code: error.code, ...error.details } }, { status: error.status });
 }
 
-/**
- * Only the call sites. Database error messages carry query parameters (names, password hashes), so
- * the message is cut out first and nothing but `at ...` lines survive.
- */
-function stackFrames(stack = "", message = ""): string[] {
-  const afterMessage = message ? stack.slice(stack.indexOf(message) + message.length) : stack;
-  return afterMessage
-    .split("\n")
-    .filter((line) => /^\s+at /.test(line))
-    .slice(0, 5);
-}
-
 /** The one place where errors become HTTP responses. Also applies the CSRF origin check. */
-export function route(handler: Handler): Handler {
-  return async (request) => {
+export function route<Args extends unknown[]>(handler: Handler<Args>): Handler<Args> {
+  return async (request, ...args) => {
     try {
       assertSameOrigin(request);
-      return await handler(request);
+      return await handler(request, ...args);
     } catch (error) {
       if (error instanceof AppError) return errorResponse(error);
       const { name, message, stack } = error instanceof Error ? error : new Error("Unknown");
@@ -49,19 +39,40 @@ export function route(handler: Handler): Handler {
   };
 }
 
+function parseBody<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
+  const result = schema.safeParse(body);
+  if (result.success) return result.data;
+
+  const fields: Record<string, FieldErrorKey> = {};
+  for (const issue of result.error.issues) {
+    // Schema messages are keys of `copy.fieldErrors` (see the schemas).
+    fields[String(issue.path[0] ?? "form")] ??= issue.message as FieldErrorKey;
+  }
+  throw new AppError("VALIDATION", { fields });
+}
+
 export async function readJson<T extends z.ZodType>(
   request: Request,
   schema: T,
 ): Promise<z.infer<T>> {
-  const body: unknown = await request.json().catch(() => null);
-  const result = schema.safeParse(body);
-  if (result.success) return result.data;
+  return parseBody(schema, await request.json().catch(() => null));
+}
 
-  const fields: Record<string, string> = {};
-  for (const issue of result.error.issues) {
-    fields[String(issue.path[0] ?? "form")] ??= issue.message;
+function parseJsonOrNull(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
   }
-  throw new AppError("VALIDATION", { fields });
+}
+
+/** For a DELETE that may carry a body: no body at all is the same as `{}`. */
+export async function readOptionalJson<T extends z.ZodType>(
+  request: Request,
+  schema: T,
+): Promise<z.infer<T>> {
+  const text = (await request.text()).trim();
+  return parseBody(schema, text === "" ? {} : parseJsonOrNull(text));
 }
 
 export function readCookie(request: Request, name: string): string | undefined {
@@ -74,7 +85,7 @@ export function readCookie(request: Request, name: string): string | undefined {
  * A client can send any header, so none is trusted unless a proxy is configured to set it. A proxy
  * appends, hence the last value. Without one, everyone shares a single per-IP allowance.
  */
-export function clientIp(request: Request, header = env().CLIENT_IP_HEADER): string {
+export function clientIp(request: { headers: Headers }, header = env().CLIENT_IP_HEADER): string {
   const value = header ? request.headers.get(header) : null;
   return value?.split(",").at(-1)?.trim() || "unknown";
 }
