@@ -11,6 +11,7 @@ import type { Clock } from "@/domain/clock";
 import { addDays } from "@/domain/days";
 import { sha256Hex } from "@/features/auth/server/secrets";
 import { createGroup } from "@/features/groups/server/service";
+import { UNKNOWN_IP } from "@/lib/http";
 import { type Account, jsonRequest, signUp } from "@/test/accounts";
 import { owner, truncate } from "@/test/owner-db";
 
@@ -271,6 +272,14 @@ describe("bad tokens from one address", () => {
     await expect(joined(nook, url, ip(9))).rejects.toMatchObject({ code: "RATE_LIMITED" });
     now = new Date(START.getTime() + config.rateLimit.badInviteTokenPerIp.windowSeconds * 1000);
     expect(await joined(nook, url, ip(9))).toMatchObject({ joined: true });
+  });
+
+  it("are not counted when the address is unknown, so valid links keep working", async () => {
+    const url = await invite();
+    for (let i = 0; i < limit + 2; i++) {
+      await previewInvite(deps, "B".repeat(22), UNKNOWN_IP).catch(() => undefined);
+    }
+    expect(await joined(nook, url, UNKNOWN_IP)).toMatchObject({ joined: true });
   });
 
   it("are not used up by good previews", async () => {

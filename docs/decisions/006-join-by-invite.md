@@ -15,6 +15,7 @@ Follows 005. Issue #4.
 - **The full URL is shown once.** Reopening the screen lists active links (expiry, joined count)
   with Revoke, and offers "Create new link".
 - **Bad-token limit** counts only failures per IP and answers 429 once the limit is reached.
-  Without `CLIENT_IP_HEADER` every visitor shares one allowance.
+  Without `CLIENT_IP_HEADER` the address is unknown, so this limit is off: a shared allowance would
+  let a few junk requests lock everyone out. Set the header behind a proxy to turn it on.
 - **Return after sign in** uses `?next=` checked by `safeReturnPath` (a path on this site only).
 - Only `friends` groups get links here; duo links come with My person.
