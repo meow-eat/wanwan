@@ -7,6 +7,7 @@ import { type Db, getDb } from "@/db/client";
 import { scoped } from "@/db/scope";
 import { type Clock, systemClock } from "@/domain/clock";
 import { takeAttempt } from "@/features/auth/server/limits";
+import { sha256Hex } from "@/features/auth/server/secrets";
 import { AppError } from "@/lib/errors";
 import { processPhoto } from "@/lib/images";
 import { logger } from "@/lib/logger";
@@ -43,14 +44,15 @@ async function deleteFiles(deps: AvatarDeps, base: string | null) {
 export async function replaceAvatar(deps: AvatarDeps, userId: string, input: Buffer) {
   const image = await processPhoto(input);
   const base = avatarBase(userId, randomUUID());
-  await deps.storage.put(fullKey(base), image.full);
-  await deps.storage.put(thumbKey(base), image.thumb);
   let previous: string | null;
   try {
+    await deps.storage.put(fullKey(base), image.full);
+    await deps.storage.put(thumbKey(base), image.thumb);
     previous = await deps.db.transaction((tx) =>
       repo.swapAvatarPath(tx, userId, base, deps.clock.now()),
     );
   } catch (error) {
+    // A full disk or a failed write must not leave half a photo that no row points to.
     await deleteFiles(deps, base);
     throw error;
   }
@@ -65,12 +67,16 @@ export async function removeAvatar(deps: AvatarDeps, userId: string) {
   await deleteFiles(deps, previous);
 }
 
-/** Not allowed and not there look the same, so ids cannot be probed. */
+/**
+ * Not allowed and not there look the same, so ids cannot be probed. The browser keeps a copy but
+ * asks again each time (`etag`), so someone who is removed from a group stops seeing the photo.
+ */
 export async function readAvatar(
   deps: AvatarDeps,
   viewerId: string,
   targetId: string,
   size: AvatarSize,
+  knownEtag?: string | null,
 ) {
   if (!isUuid(targetId)) throw new AppError("NOT_FOUND");
   const base = await scoped(
@@ -82,9 +88,11 @@ export async function readAvatar(
         : null,
     deps.clock.now(),
   );
-  const data = base
-    ? await deps.storage.get(size === "full" ? fullKey(base) : thumbKey(base))
-    : null;
+  if (!base) throw new AppError("NOT_FOUND");
+  // Hashed so the response does not show where the file lives.
+  const etag = `"${sha256Hex(`${base}:${size}`)}"`;
+  if (knownEtag === etag) return { etag, data: null };
+  const data = await deps.storage.get(size === "full" ? fullKey(base) : thumbKey(base));
   if (!data) throw new AppError("NOT_FOUND");
-  return data;
+  return { etag, data };
 }

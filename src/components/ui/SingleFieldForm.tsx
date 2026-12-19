@@ -17,7 +17,8 @@ type Props = {
   /** Also the key of the field in the request body and in its error messages. */
   name: string;
   label: string;
-  hint: string;
+  /** A function gets what is typed so far, for a hint that shows an example from it. */
+  hint: string | ((value: string) => string);
   placeholder: string;
   initial: string;
   submitLabel: string;
@@ -52,7 +53,7 @@ export function SingleFieldForm(props: Props) {
         name={name}
         label={label}
         required={required}
-        hint={hint}
+        hint={typeof hint === "function" ? hint(value.trim() || initial) : hint}
         error={fieldMessage(error, name)}
       >
         {(control) => (

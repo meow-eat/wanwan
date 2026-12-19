@@ -32,8 +32,6 @@ export const config = {
     clientJpegQuality: 0.85,
     maxSide: 2048,
     thumbSide: 480,
-    webpQuality: 80,
-    avatarCacheSeconds: 24 * 60 * 60,
     uploadLimit: { limit: 60, windowSeconds: 60 * 60 },
   },
   health: { diskWarnPercent: 80 },

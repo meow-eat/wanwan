@@ -63,6 +63,17 @@ describe("processPhoto", () => {
     await expect(processPhoto(await sharp(rgb).webp().toBuffer())).resolves.toBeDefined();
   });
 
+  it("rejects a tiny file that unpacks to far too many pixels", async () => {
+    // A flat grey PNG of 110 megapixels is a few hundred KB, but would need hundreds of MB to open.
+    const width = 11_000;
+    const height = 10_000;
+    const bomb = await sharp(Buffer.alloc(width * height), { raw: { width, height, channels: 1 } })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    expect(bomb.length).toBeLessThan(config.photo.maxUploadBytes);
+    await expect(processPhoto(bomb)).rejects.toMatchObject({ code: "NOT_A_PHOTO" });
+  });
+
   it("rejects a document, even one named like a photo", async () => {
     await expect(processPhoto(Buffer.from("%PDF-1.7 menu"))).rejects.toMatchObject({
       code: "NOT_A_PHOTO",

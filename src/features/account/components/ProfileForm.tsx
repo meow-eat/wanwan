@@ -15,7 +15,7 @@ export function ProfileForm({ nickname, username }: Props) {
       leaveTo={routes.settings}
       name="nickname"
       label={copy.fields.nickname}
-      hint={copy.profile.nicknameHint(nickname)}
+      hint={copy.profile.nicknameHint}
       placeholder={copy.placeholders.nickname}
       initial={nickname}
       submitLabel={copy.common.save}

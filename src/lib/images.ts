@@ -9,10 +9,19 @@ import { AppError } from "./errors";
 
 export type ProcessedImage = { full: Buffer; thumb: Buffer; width: number; height: number };
 
-const { maxSide, thumbSide, webpQuality, maxUploadBytes } = config.photo;
+const { maxSide, thumbSide, maxUploadBytes } = config.photo;
+
+const webpQuality = 80;
+
+/**
+ * A small PNG can unpack to hundreds of megapixels and use gigabytes of memory. The phone shrinks
+ * photos first, so only a hand-made upload gets near this; the default of sharp is far higher.
+ */
+const maxInputPixels = 100_000_000;
 
 /** `rotate()` applies the EXIF orientation first, because the metadata is dropped afterwards. */
-const base = (input: Buffer) => sharp(input, { failOn: "error" }).rotate();
+const base = (input: Buffer) =>
+  sharp(input, { failOn: "error", limitInputPixels: maxInputPixels }).rotate();
 
 /** sharp writes no EXIF or GPS data unless asked to, so the output carries none. */
 const asWebp = (pipeline: Sharp, side: number) =>
@@ -29,8 +38,12 @@ export async function processPhoto(input: Buffer): Promise<ProcessedImage> {
   if (kind === "unknown") throw new AppError("NOT_A_PHOTO");
 
   try {
-    const full = await asWebp(base(input), maxSide);
-    const thumb = await asWebp(base(input), thumbSide);
+    // One decode, two outputs: `clone()` shares the decoded pixels between both pipelines.
+    const decoded = base(input);
+    const [full, thumb] = await Promise.all([
+      asWebp(decoded.clone(), maxSide),
+      asWebp(decoded.clone(), thumbSide),
+    ]);
     return {
       full: full.data,
       thumb: thumb.data,

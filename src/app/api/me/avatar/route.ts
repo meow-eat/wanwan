@@ -6,6 +6,7 @@ import {
   replaceAvatar,
   takeUploadAttempt,
 } from "@/features/avatar/server/service";
+import { readBodyWithin } from "@/lib/body-limit";
 import { AppError } from "@/lib/errors";
 import { route } from "@/lib/http";
 
@@ -13,9 +14,12 @@ import { route } from "@/lib/http";
 const envelopeBytes = 64 * 1024;
 
 async function readUpload(request: Request): Promise<Buffer> {
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > config.photo.maxUploadBytes + envelopeBytes) throw new AppError("FILE_TOO_LARGE");
-  const form = await request.formData().catch(() => null);
+  const body = await readBodyWithin(request, config.photo.maxUploadBytes + envelopeBytes);
+  const form = await new Response(new Uint8Array(body), {
+    headers: { "content-type": request.headers.get("content-type") ?? "" },
+  })
+    .formData()
+    .catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) throw new AppError("NOT_A_PHOTO");
   if (file.size > config.photo.maxUploadBytes) throw new AppError("FILE_TOO_LARGE");

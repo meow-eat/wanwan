@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 
@@ -17,7 +17,7 @@ import { ORIGIN, signUp } from "@/test/sign-up";
 
 import { avatarSrc } from "../avatar-src";
 import { fullKey, thumbKey } from "./keys";
-import { avatarDeps } from "./service";
+import { avatarDeps, replaceAvatar } from "./service";
 
 const uploadsRoot = () => path.resolve(env().UPLOAD_DIR);
 const onDisk = (key: string) => existsSync(path.join(uploadsRoot(), key));
@@ -129,6 +129,50 @@ describe("uploading", () => {
     expect([response.status, (await response.json()).error.code]).toEqual([413, "FILE_TOO_LARGE"]);
   });
 
+  it("stops reading a body that is too big even with no Content-Length", async () => {
+    const chunk = new Uint8Array(1024 * 1024);
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 1;
+        controller.enqueue(chunk);
+        if (sent > 60) controller.close();
+      },
+    });
+    const response = await postMine(
+      new Request(`${ORIGIN}/api/me/avatar`, {
+        method: "POST",
+        headers: {
+          origin: ORIGIN,
+          cookie: pim.cookie,
+          "content-type": "multipart/form-data; boundary=x",
+        },
+        body,
+        duplex: "half",
+      } as RequestInit),
+    );
+    expect([response.status, (await response.json()).error.code]).toEqual([413, "FILE_TOO_LARGE"]);
+    expect(sent).toBeLessThan(60);
+  });
+
+  it("leaves no file behind when the thumbnail cannot be written", async () => {
+    const deps = avatarDeps();
+    const failing = {
+      ...deps,
+      storage: {
+        ...deps.storage,
+        put: async (key: string, data: Buffer) => {
+          if (key.endsWith(".thumb.webp")) throw new Error("disk full");
+          return deps.storage.put(key, data);
+        },
+      },
+    };
+    await expect(replaceAvatar(failing, pim.id, await jpeg())).rejects.toThrow("disk full");
+    expect(await avatarPathOf(pim.id)).toBeNull();
+    const dir = path.join(uploadsRoot(), "avatars", pim.id);
+    expect(existsSync(dir) ? readdirSync(dir) : []).toEqual([]);
+  });
+
   it("needs a session and a file", async () => {
     expect((await postPhoto("", await jpeg())).status).toBe(401);
     const empty = await postMine(
@@ -170,10 +214,33 @@ describe("who can fetch an avatar", () => {
   it("serves it to the owner of the photo", async () => {
     const response = await fetchAvatar(pim.cookie, pim.id);
     expect([response.status, response.headers.get("content-type")]).toEqual([200, "image/webp"]);
-    expect(response.headers.get("cache-control")).toMatch(/^private/);
+    expect(response.headers.get("cache-control")).toBe("private, no-cache");
     expect((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width).toBe(
       config.photo.thumbSide,
     );
+  });
+
+  it("answers 304 to a browser that already has this photo, but 404 once access is gone", async () => {
+    const first = await fetchAvatar(nook.cookie, pim.id);
+    const etag = first.headers.get("etag")!;
+    const again = await getAvatar(
+      new Request(`${ORIGIN}/api/users/${pim.id}/avatar`, {
+        headers: { cookie: nook.cookie, "if-none-match": etag },
+      }),
+      { params: Promise.resolve({ id: pim.id }) },
+    );
+    expect(again.status).toBe(304);
+    await owner.db
+      .update(groupMembers)
+      .set({ leftAt: new Date() })
+      .where(eq(groupMembers.userId, nook.id));
+    const removed = await getAvatar(
+      new Request(`${ORIGIN}/api/users/${pim.id}/avatar`, {
+        headers: { cookie: nook.cookie, "if-none-match": etag },
+      }),
+      { params: Promise.resolve({ id: pim.id }) },
+    );
+    expect(removed.status).toBe(404);
   });
 
   it("serves the full size when asked", async () => {

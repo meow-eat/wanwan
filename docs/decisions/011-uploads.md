@@ -15,4 +15,11 @@ First upload in the app (profile photo, #8). Receipts (M7) and event photos (M8)
   so a new photo is never hidden by a cached old one. The old files are deleted after the row changes.
 - **No public URLs.** `GET /api/users/:id/avatar` answers for yourself and for current members of a
   group you are in. Everyone else gets 404, the same as for a person with no photo.
+- **Cache.** A photo is kept in the browser but checked on every use (`private, no-cache` and an
+  `ETag` made from the version), so a person who leaves a group stops seeing the photo at once.
+  An unchanged photo costs a permission check and a 304, not a file read.
+- **Big or hostile uploads.** The body is counted while it is read and dropped at the limit, because
+  `Content-Length` can be missing. sharp refuses inputs over a pixel limit before it unpacks them, and
+  decodes once for both the full copy and the thumbnail.
+- **A failed write** (full disk) removes the files already written, so nothing is left without a row.
 - **Upload limit** is 60 per user per hour, counted in `rate_limits` before the file is read.
