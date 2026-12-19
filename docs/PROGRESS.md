@@ -43,9 +43,15 @@
   remove delete old files, 60 uploads per hour (decisions/011). Photos show on Home, Settings, Groups
   and Members.
 
+## In progress: Milestone 3 (Calendar and to-do), issues #25 to #32
+
+- Done (#25, on branch `m3-issue-25-domain`, not merged): date rules in `src/domain` with no I/O.
+  Repeat expansion with `rrule-temporal` (decisions/012), day of an event in the viewer's zone,
+  to-do carry-over, plan apply, special-day dates. Next: #26 categories, #29 special days.
+
 ## Next
 
-- Milestone 3 (Calendar and to-do). Ready-made avatars as a profile picture (#19, M10) wait for a design.
+- Rest of Milestone 3. Ready-made avatars as a profile picture (#19, M10) wait for a design.
 
 ## Not done yet
 
