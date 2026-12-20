@@ -1,12 +1,15 @@
 import { config } from "@/config";
 
+import { categories } from "./categories";
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
 import { photo } from "./photo";
 import { profile } from "./profile";
+import { settings } from "./settings";
 
 export const copy = {
   appName: "Wanwan",
+  categories,
   tagline: "Plan your days, alone or together.",
   nav: {
     home: "Home",
@@ -64,6 +67,7 @@ export const copy = {
     timezone: "Pick a valid time zone.",
     invalid: "Check this field.",
     wrongPassword: "That password is not right.",
+    categoryNameLong: `Use at most ${config.category.nameMax} characters.`,
     groupNameLong: `Use at most ${config.group.nameMax} characters.`,
   },
   errors: {
@@ -79,6 +83,7 @@ export const copy = {
         ? `This username is taken. Try ${suggestions.join(" or ")}.`
         : "This username is taken.",
     groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
+    categoryLimit: `You already have ${config.category.maxPerOwner} categories, which is the most you can have.`,
     conflict: "This changed since you opened it.",
     notOwner: "Only the owner can do this.",
     groupFull: `This group is full (${config.group.maxMembers} people).`,
@@ -234,29 +239,7 @@ export const copy = {
     fullBody: (group: string, max: number) => `${group} already has ${max} members.`,
     backToGroups: "Back to Groups",
   },
-  settings: {
-    title: "Settings",
-    editProfile: "Edit profile",
-    timeSuffix: (city: string) => `${city} time`,
-    privacy: "Privacy",
-    app: "App",
-    account: "Account",
-    hideTitle: "Hide new events from friends",
-    hideBody: "New events only. You can still change each one.",
-    timezone: "Time zone",
-    device: (city: string) => `Device · ${city}`,
-    notifications: "Notifications",
-    specialDays: "Birthdays & special days",
-    myPerson: "My person",
-    getPaid: "Get paid (PromptPay)",
-    security: "Sign-in & recovery",
-    securityValue: "Password",
-    install: "Add to Home screen",
-    logout: "Log out",
-    logoutTitle: "Log out?",
-    deletedGroups: "Deleted groups",
-    logoutBody: "You will need your username and password to come back.",
-  },
+  settings,
   profile,
   photo,
   timezone: {

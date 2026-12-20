@@ -45,9 +45,12 @@
 
 ## In progress: Milestone 3 (Calendar and to-do), issues #25 to #32
 
-- Done (#25, on branch `m3-issue-25-domain`, not merged): date rules in `src/domain` with no I/O.
+- Done (#25, PR #33, merged into `m3-calendar`): date rules in `src/domain` with no I/O.
   Repeat expansion with `rrule-temporal` (decisions/012), day of an event in the viewer's zone,
-  to-do carry-over, plan apply, special-day dates. Next: #26 categories, #29 special days.
+  to-do carry-over, plan apply, special-day dates.
+- Done (#26, branch `m3-issue-26-categories`, not merged): categories for a person and for a group
+  (`/api/categories`, Settings > Categories, Group > Members > Categories), row level security,
+  defaults made once (decisions/013). Next: #29 special days, then #27 events.
 
 ## Next
 

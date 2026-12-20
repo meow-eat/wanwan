@@ -206,6 +206,25 @@ export const categories = pgTable(
   ],
 );
 
+/**
+ * One row means "the default categories were created for this owner". It is what stops them coming
+ * back after the owner deletes them all (decisions/013-categories.md).
+ */
+export const categorySeeds = pgTable(
+  "category_seeds",
+  {
+    id: id(),
+    groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("category_seeds_one_owner", sql`num_nonnulls(${t.groupId}, ${t.userId}) = 1`),
+    unique("category_seeds_group_unique").on(t.groupId),
+    unique("category_seeds_user_unique").on(t.userId),
+  ],
+);
+
 export const events = pgTable(
   "events",
   {

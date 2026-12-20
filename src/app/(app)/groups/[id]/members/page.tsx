@@ -1,4 +1,4 @@
-import { UserPlus } from "lucide-react";
+import { Tag, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar } from "@/components/ui/Avatar";
@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { Card, SectionTitle } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { iconSize } from "@/components/ui/icon-size";
+import { ListRow } from "@/components/ui/ListRow";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import { avatarSrc } from "@/features/avatar/avatar-src";
@@ -47,6 +48,9 @@ export default async function MembersPage({ params }: { params: Promise<{ id: st
             );
           })}
         </ul>
+      </Card>
+      <Card className="mt-3">
+        <ListRow icon={Tag} title={copy.categories.title} href={routes.groupCategories(group.id)} />
       </Card>
       {group.status === "active" && group.role === "owner" && group.kind === "friends" && (
         <Link href={routes.groupInvite(group.id)} className={buttonClass("tint", "mt-3")}>

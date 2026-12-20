@@ -1,4 +1,14 @@
-import { Bell, Cake, Globe, Heart, Image as ImageIcon, Lock, Trash2, Wallet } from "lucide-react";
+import {
+  Bell,
+  Cake,
+  Globe,
+  Heart,
+  Image as ImageIcon,
+  Lock,
+  Tag,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -58,6 +68,7 @@ export default async function SettingsPage() {
             href={routes.timezone}
           />
           <ListRow icon={Bell} title={t.notifications} soon />
+          <ListRow icon={Tag} title={t.categories} href={routes.categories} />
           <ListRow icon={Cake} title={t.specialDays} soon />
           <ListRow
             icon={Heart}
