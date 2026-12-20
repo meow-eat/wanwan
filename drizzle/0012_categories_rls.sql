@@ -50,6 +50,16 @@ BEGIN
 	IF v_user IS NULL THEN
 		RETURN;
 	END IF;
+	-- The caller supplies the list, so it is checked here: same length, no more than the limit
+	-- (20, SPEC Limits), every name filled in and short. A bad colour fails the categories_color
+	-- CHECK (0013).
+	IF p_names IS NULL OR p_colors IS NULL
+		OR cardinality(p_names) <> cardinality(p_colors)
+		OR cardinality(p_names) > 20
+		OR EXISTS (SELECT 1 FROM unnest(p_names) AS n
+			WHERE n IS NULL OR btrim(n) = '' OR char_length(n) > 40) THEN
+		RAISE EXCEPTION 'invalid default categories' USING ERRCODE = 'invalid_parameter_value';
+	END IF;
 	IF p_group_id IS NULL THEN
 		INSERT INTO category_seeds (user_id) VALUES (v_user)
 			ON CONFLICT (user_id) DO NOTHING RETURNING id INTO v_seed;
@@ -68,4 +78,8 @@ BEGIN
 		END IF;
 	END IF;
 END
-$$;
+$$;--> statement-breakpoint
+
+-- Functions are callable by everyone by default. Only the app role needs this one.
+REVOKE EXECUTE ON FUNCTION app_seed_categories(uuid, text[], text[]) FROM PUBLIC;--> statement-breakpoint
+GRANT EXECUTE ON FUNCTION app_seed_categories(uuid, text[], text[]) TO wanwan_app;

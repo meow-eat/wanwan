@@ -35,6 +35,8 @@ export const colors = {
   "cat-movie-fg": "#4A3A8C",
   "cat-activity-bg": "#FFE4E2",
   "cat-activity-fg": "#8E3B3A",
+  "cat-sky-bg": "#DDEEFF",
+  "cat-sky-fg": "#1F4E79",
   "group-duo": "#E58B88",
   "group-purple": "#7C6CD0",
   "group-blue": "#4A90D9",

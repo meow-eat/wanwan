@@ -14,14 +14,19 @@ Status: accepted (M3, #26)
   person may change them: there is no owner between two equals. This is the one rule the issue did
   not spell out. A migration policy (`app_can_manage_categories`) and the service both say it.
 - **An archived group is read-only, and is not given defaults it never had.**
-- **Colours are names, not hex.** `eat`, `travel`, `movie`, `activity`, `surprise`. Each maps to a
-  `cat-*-bg` and `cat-*-fg` token (surprise uses the warning tokens, as in the design). The
-  database stores the name, so a re-skin changes no data.
+- **Colours are names, not hex.** `eat`, `travel`, `movie`, `activity`, `surprise`, `sky` (the design
+  calls them Peach, Mint, Lavender, Pink, Butter, Sky). Each maps to a `cat-*-bg` and `cat-*-fg`
+  token (surprise uses the warning tokens, as in the design; `cat-sky-*` were added to
+  `design/tokens.json` with the 2026-12-20 design update). A CHECK on the column keeps the database
+  to these six, so an unknown name cannot be stored.
 - **Reorder is one request with the full list.** The server refuses a list that is not exactly the
   owner's current categories (409), so a reorder cannot drop or invent one. It does not change
   `updated_at`, so a rename that was open before the reorder is still valid.
-- **Item count** counts events the viewer may see (not deleted, and not Hidden unless they own it).
-  Wishes join the count in M8 when they exist.
+- **Used by** counts wishes and events the viewer may see. Events: not deleted, and not Hidden
+  unless they own it. Wishes: not deleted, and not another person's private wish. Two grouped
+  queries by category id, not one per row.
+- **Reorder** is by dragging the grip (`@dnd-kit`); the same grip works with the keyboard. The edit
+  page has no move buttons, as in the design.
 
 ## Why not
 

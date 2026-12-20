@@ -15,7 +15,7 @@ export type GroupColor = (typeof groupColors)[number];
  * Colour names for a category. Each has a `cat-<name>-bg` and `cat-<name>-fg` token, so the screen
  * never holds a hex value. The first five match the default categories.
  */
-export const categoryColors = ["eat", "travel", "movie", "activity", "surprise"] as const;
+export const categoryColors = ["eat", "travel", "movie", "activity", "surprise", "sky"] as const;
 export type CategoryColor = (typeof categoryColors)[number];
 export const memberRoles = ["owner", "member"] as const;
 export type MemberRole = (typeof memberRoles)[number];

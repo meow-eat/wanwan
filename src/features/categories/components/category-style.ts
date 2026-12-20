@@ -1,4 +1,4 @@
-import { Clapperboard, Gift, type LucideIcon, Luggage, Smile, Soup } from "lucide-react";
+import { Clapperboard, Cloud, Gift, type LucideIcon, Luggage, Smile, Soup } from "lucide-react";
 
 import type { CategoryColor } from "@/domain/enums";
 
@@ -23,5 +23,6 @@ export const categoryStyle: Record<
     chip: "bg-cat-activity-bg text-cat-activity-fg",
     icon: Smile,
   },
+  sky: { swatch: "bg-cat-sky-bg", chip: "bg-cat-sky-bg text-cat-sky-fg", icon: Cloud },
   surprise: { swatch: "bg-warning-soft", chip: "bg-warning-soft text-warning-text", icon: Gift },
 };

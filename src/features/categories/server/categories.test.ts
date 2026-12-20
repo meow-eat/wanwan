@@ -1,9 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { config } from "@/config";
 import { getDb } from "@/db/client";
-import { categories, categorySeeds, events } from "@/db/schema";
+import { categories, categorySeeds, events, wishes } from "@/db/schema";
 import { scoped } from "@/db/scope";
 import { deleteGroup, leaveGroup } from "@/features/groups/server/service";
 import { clearCrew, days, makeUser, MARCH_1, seedCrew } from "@/test/groups";
@@ -13,6 +13,7 @@ import { defaultCategories } from "../defaults";
 import {
   createCategory,
   deleteCategory,
+  getCategory,
   listCategories,
   reorderCategories,
   updateCategory,
@@ -99,7 +100,7 @@ describe("limit and delete", () => {
         categoryId: eat.id,
       })
       .returning({ id: events.id });
-    expect((await mine(pim)).categories[0]!.itemCount).toBe(1);
+    expect((await mine(pim)).categories[0]!.eventCount).toBe(1);
 
     await deleteCategory(db, pim, eat.id, NOW);
 
@@ -116,8 +117,51 @@ describe("limit and delete", () => {
       { ...base, ownerId: pim, groupId: crew, categoryId: eat.id, hidden: true },
       { ...base, ownerId: nook, groupId: crew, categoryId: eat.id, deletedAt: NOW },
     ]);
-    expect((await ofGroup(pim, crew)).categories[0]!.itemCount).toBe(2);
-    expect((await ofGroup(mew, crew)).categories[0]!.itemCount).toBe(1);
+    expect((await ofGroup(pim, crew)).categories[0]!.eventCount).toBe(2);
+    expect((await ofGroup(mew, crew)).categories[0]!.eventCount).toBe(1);
+  });
+});
+
+describe("how many wishes use a category", () => {
+  it("counts a partner's shared and Together wishes but not their private one", async () => {
+    const duo = await makeDuo(pim, nook);
+    const eat = (await ofGroup(pim, duo)).categories[0]!;
+    const base = { groupId: duo, categoryId: eat.id, createdBy: nook, updatedBy: nook };
+    await owner.db.insert(wishes).values([
+      { ...base, ownerId: nook, title: "private", list: "personal", visibility: "private" },
+      { ...base, ownerId: nook, title: "shared", list: "personal", visibility: "shared" },
+      { ...base, ownerId: nook, title: "together", list: "together" },
+      { ...base, ownerId: nook, title: "gone", list: "together", deletedAt: NOW },
+    ]);
+    expect((await ofGroup(pim, duo)).categories[0]!.wishCount).toBe(2);
+    expect((await ofGroup(nook, duo)).categories[0]!.wishCount).toBe(3);
+  });
+
+  it("counts a solo wish only for its owner", async () => {
+    const eat = (await mine(pim)).categories[0]!;
+    await owner.db.insert(wishes).values({
+      ownerId: pim,
+      title: "Solo",
+      categoryId: eat.id,
+      createdBy: pim,
+      updatedBy: pim,
+    });
+    expect((await mine(pim)).categories[0]!.wishCount).toBe(1);
+  });
+});
+
+describe("one category by id", () => {
+  it("gives the owner their category with its group, and others a 404", async () => {
+    const eat = (await ofGroup(pim, crew)).categories[0]!;
+    const asOwner = await getCategory(db, pim, eat.id, NOW);
+    expect(asOwner).toMatchObject({ groupId: crew, canEdit: true });
+    const asMember = await getCategory(db, nook, eat.id, NOW);
+    expect(asMember.canEdit).toBe(false);
+    const stranger = await makeUser("stranger2");
+    await expect(getCategory(db, stranger, eat.id, NOW)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(getCategory(db, pim, "nope", NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
 
@@ -260,13 +304,32 @@ describe("a group's categories", () => {
 
 describe("one owner only", () => {
   it("rejects a category with both an owner person and a group, or with neither", async () => {
-    const both = { userId: pim, groupId: crew, name: "x", color: "eat" };
-    const neither = { name: "x", color: "eat" };
+    const both = { userId: pim, groupId: crew, name: "x", color: "eat" as const };
+    const neither = { name: "x", color: "eat" as const };
     for (const values of [both, neither]) {
       await expect(owner.db.insert(categories).values(values)).rejects.toMatchObject({
         cause: { message: expect.stringMatching(/categories_one_owner/) },
       });
     }
+  });
+});
+
+describe("the seeding function", () => {
+  const call = (names: string[], colors: string[]) =>
+    scoped(
+      db,
+      pim,
+      (tx) =>
+        tx.execute(sql`select app_seed_categories(null, ${names}::text[], ${colors}::text[])`),
+      NOW,
+    );
+
+  it("refuses lists of different length, too long, blank names and unknown colours", async () => {
+    await expect(call(["A", "B"], ["eat"])).rejects.toThrow();
+    await expect(call(Array(21).fill("A"), Array(21).fill("eat"))).rejects.toThrow();
+    await expect(call([" "], ["eat"])).rejects.toThrow();
+    await expect(call(["A"], ["pink"])).rejects.toThrow();
+    expect(await owner.db.select().from(categories)).toEqual([]);
   });
 });
 

@@ -3,8 +3,9 @@ import "server-only";
 import { and, asc, count, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm";
 
 import { isCurrent } from "@/db/optimistic";
-import { categories, events, groups, users } from "@/db/schema";
+import { categories, events, groups, users, wishes } from "@/db/schema";
 import type { Scope, Tx } from "@/db/scope";
+import type { CategoryColor } from "@/domain/enums";
 
 /** Whose categories: the person's own, or one group's. */
 export type Owner = { groupId: string } | { userId: string };
@@ -21,25 +22,52 @@ const columns = {
   updatedAt: categories.updatedAt,
 };
 
-/**
- * Events in the category that this person may see. A Hidden event of someone else is not counted,
- * or the number would tell the group that it exists.
- */
-const visibleEvent = (userId: string) =>
-  and(
-    eq(events.categoryId, categories.id),
-    isNull(events.deletedAt),
-    or(eq(events.ownerId, userId), eq(events.hidden, false)),
-  );
-
-export function selectCategories(tx: Tx, userId: string, owner: Owner) {
+export function selectCategories(tx: Tx, owner: Owner) {
   return tx
-    .select({ ...columns, itemCount: count(events.id) })
+    .select(columns)
     .from(categories)
-    .leftJoin(events, visibleEvent(userId))
     .where(ownedBy(owner))
-    .groupBy(categories.id)
     .orderBy(asc(categories.sort), asc(categories.id));
+}
+
+/**
+ * How many events use each category, for the ones this person may see. A Hidden event of someone
+ * else is not counted, or the number would tell the group that it exists.
+ */
+export async function countEvents(tx: Tx, userId: string, categoryIds: string[]) {
+  if (categoryIds.length === 0) return new Map<string, number>();
+  const rows = await tx
+    .select({ id: events.categoryId, total: count() })
+    .from(events)
+    .where(
+      and(
+        inArray(events.categoryId, categoryIds),
+        isNull(events.deletedAt),
+        or(eq(events.ownerId, userId), eq(events.hidden, false)),
+      ),
+    )
+    .groupBy(events.categoryId);
+  return new Map(rows.map((row) => [row.id!, row.total]));
+}
+
+/**
+ * The same for wishes. A private wish of the other person in a duo is not counted; a Together
+ * wish has no visibility and is seen by both.
+ */
+export async function countWishes(tx: Tx, userId: string, categoryIds: string[]) {
+  if (categoryIds.length === 0) return new Map<string, number>();
+  const rows = await tx
+    .select({ id: wishes.categoryId, total: count() })
+    .from(wishes)
+    .where(
+      and(
+        inArray(wishes.categoryId, categoryIds),
+        isNull(wishes.deletedAt),
+        or(eq(wishes.ownerId, userId), isNull(wishes.visibility), eq(wishes.visibility, "shared")),
+      ),
+    )
+    .groupBy(wishes.categoryId);
+  return new Map(rows.map((row) => [row.id!, row.total]));
 }
 
 /** A category the person may read: their own, or one of a group they can see. */
@@ -85,7 +113,7 @@ export async function nextSort(tx: Tx, owner: Owner) {
 export async function insertCategory(
   tx: Tx,
   owner: Owner,
-  values: { name: string; color: string; sort: number },
+  values: { name: string; color: CategoryColor; sort: number },
 ) {
   const [row] = await tx
     .insert(categories)
@@ -98,7 +126,7 @@ export async function insertCategory(
 export function updateCategory(
   tx: Tx,
   id: string,
-  changes: { name?: string; color?: string },
+  changes: { name?: string; color?: CategoryColor },
   expected: Date,
   now: Date,
 ) {

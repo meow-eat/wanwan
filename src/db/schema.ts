@@ -194,12 +194,17 @@ export const categories = pgTable(
     groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    color: text("color").notNull(),
+    color: text("color").$type<e.CategoryColor>().notNull(),
     sort: integer("sort").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
+    check(
+      "categories_color",
+      // Literals, not parameters: a CHECK in a migration cannot hold placeholders.
+      sql`${t.color} in (${sql.raw(e.categoryColors.map((name) => `'${name}'`).join(", "))})`,
+    ),
     check("categories_one_owner", sql`num_nonnulls(${t.groupId}, ${t.userId}) = 1`),
     index("categories_group_idx").on(t.groupId, t.sort),
     index("categories_user_idx").on(t.userId, t.sort),

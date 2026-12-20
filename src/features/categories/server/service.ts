@@ -4,7 +4,6 @@ import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
-import { type CategoryColor, categoryColors } from "@/domain/enums";
 import { selectGroup } from "@/features/groups/server/repository";
 import { AppError } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
@@ -14,13 +13,20 @@ import type { CreateCategoryInput, UpdateCategoryInput } from "../schema";
 import * as repo from "./repository";
 
 /** What the screen needs. `groupId` is not sent back: the caller already knows it. */
-function toView<T extends { color: string; groupId: string | null }>({
+function toView<T extends { groupId: string | null }>({
   groupId: _groupId, // eslint-disable-line @typescript-eslint/no-unused-vars -- dropped on purpose
-  color,
   ...row
 }: T) {
-  const known: CategoryColor = categoryColors.find((name) => name === color) ?? categoryColors[0];
-  return { ...row, color: known };
+  return row;
+}
+
+/** How many wishes and events use each category, as a lookup by id. */
+async function usageOf(tx: Tx, userId: string, ids: string[]) {
+  const [wishes, events] = await Promise.all([
+    repo.countWishes(tx, userId, ids),
+    repo.countEvents(tx, userId, ids),
+  ]);
+  return (id: string) => ({ wishCount: wishes.get(id) ?? 0, eventCount: events.get(id) ?? 0 });
 }
 
 type Target = { owner: repo.Owner; canEdit: boolean };
@@ -61,16 +67,23 @@ export async function listCategories(
     userId,
     async (tx, visible) => {
       const target = await resolveTarget(tx, visible, userId, groupId);
-      // An archived group is read-only, so it is not given defaults it never had.
-      if (!target.archived) {
-        await repo.seedDefaults(
-          tx,
-          "groupId" in target.owner ? target.owner.groupId : null,
-          defaultCategories,
-        );
+      let rows = await repo.selectCategories(tx, target.owner);
+      // Defaults are made the first time they are needed, not on every visit. An archived group is
+      // read-only, so it is not given defaults it never had.
+      if (rows.length === 0 && !target.archived) {
+        const groupId = "groupId" in target.owner ? target.owner.groupId : null;
+        await repo.seedDefaults(tx, groupId, defaultCategories);
+        rows = await repo.selectCategories(tx, target.owner);
       }
-      const rows = await repo.selectCategories(tx, userId, target.owner);
-      return { categories: rows.map(toView), canEdit: target.canEdit };
+      const used = await usageOf(
+        tx,
+        userId,
+        rows.map((row) => row.id),
+      );
+      return {
+        categories: rows.map((row) => ({ ...toView(row), ...used(row.id) })),
+        canEdit: target.canEdit,
+      };
     },
     now,
   );
@@ -167,6 +180,27 @@ export async function reorderCategories(
         current.every((id) => input.ids.includes(id));
       if (!sameSet) throw new AppError("CONFLICT");
       if (input.ids.length > 0) await repo.updateSorts(tx, input.ids);
+    },
+    now,
+  );
+}
+
+/** One category for its edit page. Someone who cannot see it gets a 404. */
+export async function getCategory(db: Db, userId: string, id: string, now: Date) {
+  return scoped(
+    db,
+    userId,
+    async (tx, visible) => {
+      if (!isUuid(id)) throw new AppError("NOT_FOUND");
+      const row = await repo.selectCategory(tx, visible, userId, id);
+      if (!row) throw new AppError("NOT_FOUND");
+      const target = await resolveTarget(tx, visible, userId, row.groupId ?? undefined);
+      const used = await usageOf(tx, userId, [id]);
+      return {
+        category: { ...toView(row), ...used(id) },
+        groupId: row.groupId,
+        canEdit: target.canEdit,
+      };
     },
     now,
   );

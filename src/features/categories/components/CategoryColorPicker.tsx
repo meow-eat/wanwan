@@ -1,3 +1,6 @@
+import { Check } from "lucide-react";
+
+import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
 import { type CategoryColor, categoryColors } from "@/domain/enums";
 import { cn } from "@/lib/cn";
@@ -16,12 +19,13 @@ export function CategoryColorPicker({
 }) {
   return (
     <fieldset>
-      <legend className="text-text-muted text-meta mb-1.5 font-extrabold tracking-wide uppercase">
+      <legend className="text-text-muted text-meta mb-1.5 flex w-full justify-between font-extrabold tracking-wide uppercase">
         {copy.categories.color}
+        <span className="font-bold normal-case">{copy.categories.colors[value]}</span>
       </legend>
-      <div className="flex gap-2.5">
+      <div className="flex flex-wrap gap-2.5">
         {categoryColors.map((color) => (
-          <label key={color} className="flex">
+          <label key={color} className="relative flex">
             <input
               type="radio"
               name={name}
@@ -30,6 +34,11 @@ export function CategoryColorPicker({
               onChange={() => onChange(color)}
               aria-label={copy.categories.colors[color]}
               className="peer sr-only"
+            />
+            <Check
+              size={iconSize.sm}
+              aria-hidden
+              className="text-text pointer-events-none absolute inset-0 m-auto opacity-0 peer-checked:opacity-100"
             />
             <span
               className={cn(

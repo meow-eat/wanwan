@@ -49,7 +49,7 @@
   Repeat expansion with `rrule-temporal` (decisions/012), day of an event in the viewer's zone,
   to-do carry-over, plan apply, special-day dates.
 - Done (#26, branch `m3-issue-26-categories`, not merged): categories for a person and for a group
-  (`/api/categories`, Settings > Categories, Group > Members > Categories), row level security,
+  (`/api/categories`, Settings > Categories with a Groups section; list, edit and new pages), row level security,
   defaults made once (decisions/013). Next: #29 special days, then #27 events.
 
 ## Next

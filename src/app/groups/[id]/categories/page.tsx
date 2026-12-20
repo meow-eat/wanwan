@@ -16,8 +16,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     group.status === "archived" ? copy.categories.groupArchived : copy.categories.groupOwnerOnly;
   return (
     <Screen>
-      <PageHeader title={copy.categories.title} back={routes.groupMembers(group.id)} />
+      <PageHeader title={copy.categories.title} back={routes.categories} />
       <div className="px-page flex flex-1 flex-col gap-3 pb-8">
+        <p className="text-text-muted text-body break-words">
+          {group.kind === "duo" ? copy.settings.myPerson : group.name}
+        </p>
         {!canEdit && <Callout>{note}</Callout>}
         <CategoryManager categories={categories} canEdit={canEdit} groupId={group.id} />
       </div>
