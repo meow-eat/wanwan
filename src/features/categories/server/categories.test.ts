@@ -258,6 +258,18 @@ describe("a group's categories", () => {
   });
 });
 
+describe("one owner only", () => {
+  it("rejects a category with both an owner person and a group, or with neither", async () => {
+    const both = { userId: pim, groupId: crew, name: "x", color: "eat" };
+    const neither = { name: "x", color: "eat" };
+    for (const values of [both, neither]) {
+      await expect(owner.db.insert(categories).values(values)).rejects.toMatchObject({
+        cause: { message: expect.stringMatching(/categories_one_owner/) },
+      });
+    }
+  });
+});
+
 describe("row level security", () => {
   const refused = { cause: { message: expect.stringMatching(/row-level security/) } };
 
