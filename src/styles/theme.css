@@ -38,6 +38,8 @@
   --color-cat-movie-fg: #4A3A8C; /* Category Movie text */
   --color-cat-activity-bg: #FFE4E2; /* Category Activity background */
   --color-cat-activity-fg: #8E3B3A; /* Category Activity text */
+  --color-cat-sky-bg: #DDEEFF; /* Category Sky background (CategoryEdit screen) */
+  --color-cat-sky-fg: #1F4E79; /* Category Sky text */
   --color-group-duo: #E58B88; /* Duo colour */
   --color-group-purple: #7C6CD0; /* Group colour option */
   --color-group-blue: #4A90D9; /* Group colour option */

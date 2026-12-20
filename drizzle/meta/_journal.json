@@ -78,6 +78,27 @@
       "when": 1797698773410,
       "tag": "0010_duo_join_lock_inviter",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797706479330,
+      "tag": "0011_category_seeds",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797706480553,
+      "tag": "0012_categories_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797772594525,
+      "tag": "0013_categories_color_check",
+      "breakpoints": true
     }
   ]
 }

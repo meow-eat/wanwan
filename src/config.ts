@@ -10,6 +10,8 @@ export const config = {
     pageSize: 20,
     avatarPreview: 2,
   },
+  // SPEC Limits: 20 categories per person and per group.
+  category: { maxPerOwner: 20, nameMax: 40 },
   // My person: the link lasts hours, not days; shared items are kept for a while after removing.
   duo: { inviteHours: 24, keepDays: 30 },
   invite: { expiryDays: [1, 7, 30], defaultExpiryDays: 7, tokenBytes: 16 },

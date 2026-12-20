@@ -21,7 +21,7 @@ async function send<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
 
 export function api<T = unknown>(
   path: string,
-  method: "POST" | "PATCH" | "DELETE",
+  method: "POST" | "PATCH" | "PUT" | "DELETE",
   body: unknown = {},
 ): Promise<ApiResult<T>> {
   return send<T>(path, {
@@ -44,6 +44,7 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   BAD_RECOVERY: () => copy.errors.badRecovery,
   RATE_LIMITED: (error) => copy.errors.rateLimited(error.retryAfterMinutes ?? 1),
   GROUP_LIMIT: () => copy.errors.groupLimit,
+  CATEGORY_LIMIT: () => copy.errors.categoryLimit,
   CONFLICT: () => copy.errors.conflict,
   GROUP_FULL: () => copy.errors.groupFull,
   HAS_PERSON: () => copy.errors.hasPerson,

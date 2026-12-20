@@ -194,15 +194,39 @@ export const categories = pgTable(
     groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
     userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    color: text("color").notNull(),
+    color: text("color").$type<e.CategoryColor>().notNull(),
     sort: integer("sort").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
+    check(
+      "categories_color",
+      // Literals, not parameters: a CHECK in a migration cannot hold placeholders.
+      sql`${t.color} in (${sql.raw(e.categoryColors.map((name) => `'${name}'`).join(", "))})`,
+    ),
     check("categories_one_owner", sql`num_nonnulls(${t.groupId}, ${t.userId}) = 1`),
     index("categories_group_idx").on(t.groupId, t.sort),
     index("categories_user_idx").on(t.userId, t.sort),
+  ],
+);
+
+/**
+ * One row means "the default categories were created for this owner". It is what stops them coming
+ * back after the owner deletes them all (decisions/013-categories.md).
+ */
+export const categorySeeds = pgTable(
+  "category_seeds",
+  {
+    id: id(),
+    groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("category_seeds_one_owner", sql`num_nonnulls(${t.groupId}, ${t.userId}) = 1`),
+    unique("category_seeds_group_unique").on(t.groupId),
+    unique("category_seeds_user_unique").on(t.userId),
   ],
 );
 

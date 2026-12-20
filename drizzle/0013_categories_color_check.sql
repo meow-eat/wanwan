@@ -1,0 +1,1 @@
+ALTER TABLE "categories" ADD CONSTRAINT "categories_color" CHECK ("categories"."color" in ('eat', 'travel', 'movie', 'activity', 'surprise', 'sky'));
