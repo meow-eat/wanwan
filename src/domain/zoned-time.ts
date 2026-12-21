@@ -52,13 +52,19 @@ export function zoneOffsetMs(instant: Date, timeZone: string): number {
 }
 
 /**
- * The first instant of a local day. The offset is read twice: the offset at midnight UTC can
- * differ from the one at local midnight when a DST step falls between them.
+ * The instant a wall-clock time happens in a zone. The offset is read twice: the offset at the
+ * same time in UTC can differ from the one at the local time when a DST step falls between them.
+ * A time that does not exist (the hour skipped in spring) lands one hour later.
  */
-export function startOfDayIn(date: PlainDate, timeZone: string): Date {
-  const guess = Date.parse(`${date}T00:00:00Z`);
+export function instantAt(date: PlainDate, time: string, timeZone: string): Date {
+  const guess = Date.parse(`${date}T${time}:00Z`);
   const firstTry = guess - zoneOffsetMs(new Date(guess), timeZone);
   return new Date(guess - zoneOffsetMs(new Date(firstTry), timeZone));
+}
+
+/** The first instant of a local day. */
+export function startOfDayIn(date: PlainDate, timeZone: string): Date {
+  return instantAt(date, "00:00", timeZone);
 }
 
 /** `20270314T190000`: the local time of an instant, in the form an RRULE DTSTART uses. */

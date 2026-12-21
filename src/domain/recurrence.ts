@@ -11,6 +11,8 @@ export type RepeatEnd =
 
 export interface Repeat {
   frequency: RepeatFrequency;
+  /** 1 is every day/week/month/year; 2 is every other one. */
+  interval: number;
   end: RepeatEnd;
 }
 
@@ -53,6 +55,7 @@ const RRULE_FREQUENCY: Record<RepeatFrequency, string> = {
 /** The text kept in `events.rrule`. An end date is not in it: `events.rrule_until` holds that. */
 export function buildRrule(repeat: Repeat): string {
   const parts = [`FREQ=${RRULE_FREQUENCY[repeat.frequency]}`];
+  if (repeat.interval > 1) parts.push(`INTERVAL=${repeat.interval}`);
   if (repeat.end.kind === "count") parts.push(`COUNT=${repeat.end.count}`);
   return parts.join(";");
 }
@@ -60,14 +63,20 @@ export function buildRrule(repeat: Repeat): string {
 /** The reverse of `buildRrule`; null for text this app did not write. */
 export function parseRrule(
   text: string,
-): { frequency: RepeatFrequency; count: number | null } | null {
-  const match = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(?:;COUNT=(\d+))?$/.exec(text);
+): { frequency: RepeatFrequency; interval: number; count: number | null } | null {
+  const match = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=(\d+))?(?:;COUNT=(\d+))?$/.exec(
+    text,
+  );
   if (!match) return null;
   const frequency = (Object.keys(RRULE_FREQUENCY) as RepeatFrequency[]).find(
     (key) => RRULE_FREQUENCY[key] === match[1],
   );
   if (!frequency) return null;
-  return { frequency, count: match[2] ? Number(match[2]) : null };
+  return {
+    frequency,
+    interval: match[2] ? Number(match[2]) : 1,
+    count: match[3] ? Number(match[3]) : null,
+  };
 }
 
 function durationMs(time: Extract<EventTime, { allDay: false }>): number {
@@ -108,14 +117,19 @@ function expandTimed(
   const span = windowInstants(window);
   const length = durationMs(time);
   const until = repeat?.end.kind === "until" ? repeat.end.date : null;
-  return timedStarts(time, repeat, span)
-    .filter((start) => until === null || plainDateIn(start, time.tz) <= until)
-    .map((startsAt) => ({
-      allDay: false as const,
-      startsAt,
-      endsAt: new Date(startsAt.getTime() + length),
-    }))
-    .filter((hit) => hit.endsAt > span.from && hit.startsAt < span.to);
+  return (
+    timedStarts(time, repeat, span)
+      .filter((start) => until === null || plainDateIn(start, time.tz) <= until)
+      .map((startsAt) => ({
+        allDay: false as const,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + length),
+      }))
+      // An event with no length sits on one instant, which the first day of the window includes.
+      .filter(
+        (hit) => hit.startsAt < span.to && (hit.endsAt > span.from || hit.startsAt >= span.from),
+      )
+  );
 }
 
 function dateStarts(

@@ -31,6 +31,10 @@ export function api<T = unknown>(
   });
 }
 
+export function getJson<T = unknown>(path: string): Promise<ApiResult<T>> {
+  return send<T>(path, { method: "GET" });
+}
+
 /** The browser sets the multipart headers itself. */
 export function upload<T = unknown>(path: string, form: FormData): Promise<ApiResult<T>> {
   return send<T>(path, { method: "POST", body: form });

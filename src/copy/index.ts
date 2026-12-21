@@ -1,6 +1,7 @@
 import { config } from "@/config";
 
 import { categories } from "./categories";
+import { events } from "./events";
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
 import { photo } from "./photo";
@@ -10,6 +11,7 @@ import { settings } from "./settings";
 export const copy = {
   appName: "Wanwan",
   categories,
+  events,
   tagline: "Plan your days, alone or together.",
   nav: {
     home: "Home",
@@ -69,6 +71,14 @@ export const copy = {
     wrongPassword: "That password is not right.",
     categoryNameLong: `Use at most ${config.category.nameMax} characters.`,
     groupNameLong: `Use at most ${config.group.nameMax} characters.`,
+    eventTitleLong: `Use at most ${config.event.titleMax} characters.`,
+    eventNoteLong: `Use at most ${config.event.noteMax} characters.`,
+    eventPlaceLong: `Use at most ${config.event.placeMax} characters.`,
+    eventLinkLong: `Use at most ${config.event.linkMax} characters.`,
+    linkInvalid: "Use a web address that starts with http:// or https://.",
+    endBeforeStart: "The end cannot be before the start.",
+    repeatEndBeforeStart: "The repeat cannot end before the event starts.",
+    reminderTooMany: `Pick at most ${config.event.maxReminders} reminders.`,
   },
   errors: {
     badCredentials: (left: number) =>

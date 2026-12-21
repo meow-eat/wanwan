@@ -50,7 +50,15 @@
   to-do carry-over, plan apply, special-day dates.
 - Done (#26, branch `m3-issue-26-categories`, not merged): categories for a person and for a group
   (`/api/categories`, Settings > Categories with a Groups section; list, edit and new pages), row level security,
-  defaults made once (decisions/013). Next: #29 special days, then #27 events.
+  defaults made once (decisions/013). Merged into `m3-calendar` (PR #34).
+- Done (#27, branch `m3-issue-27-events`, PR open into `m3-calendar`): create, view, edit and delete
+  events (`/events/new`, `/events/[id]`, `/events/[id]/edit`, delete sheet; `GET/POST /api/events`,
+  `GET/PATCH/DELETE /api/events/:id`). Hidden and group rules in `scope(user)` and RLS (migration
+  0014), soft delete, stale edit 409, repeat expansion in the list (decisions/014). The form follows
+  the second design: a When card, Add more chips with Repeat, Remind me and Friends see sheets, and
+  an own calendar. Repeat can be every 2 weeks. Find a date and the going, bill, photos and comments
+  cards are drawn as "Coming soon". No entry point on Home yet (Today and the calendar are #28 to
+  #30). Next: #29 special days.
 
 ## Next
 

@@ -7,6 +7,7 @@
   --color-surface: #FFFFFF; /* Cards, sheets, inputs, nav bar */
   --color-surface-soft: #FFF0EE; /* Icon chips, subtle highlights */
   --color-surface-tint: #FCE8E6; /* Segmented-control track, secondary pill buttons */
+  --color-surface-muted: #F4ECEA; /* Neutral chips (Just me) and time buttons */
   --color-surface-pink: #FFE4E2; /* Pink badges and chips */
   --color-border: #F5E3E1; /* Card borders */
   --color-border-banner: #F5CFCB; /* Border of the rose notice banner (deleted group) */
