@@ -9,6 +9,8 @@ Status: accepted (M3, #30)
 - **Chips turn colours off by source**: Just me, My person, each group, Special days. Colours can
   repeat between groups, so a chip per colour would be unclear. The choice is kept in
   `localStorage`, per person. Filtering is done in the browser; the events are not changed.
+- **A duo sees each other's own events** (SPEC), except hidden ones. They are shown as My person,
+  with the duo's colour and chip, never as Just me. Today does the same.
 - **A multi-day bar** is an all-day event of two days or more, or a timed one of 24 hours or more.
   A party that runs past midnight is an ordinary event on both days.
 - **Month** draws at most two bars per week row, without names (they were too small to read); a

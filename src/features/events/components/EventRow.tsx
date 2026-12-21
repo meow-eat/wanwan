@@ -11,7 +11,12 @@ import type { OccurrenceView } from "../server/view";
 
 /** "Health · Just me · Thonglor": what it is, whose it is, where. Each part is left out if empty. */
 function subtitleOf(event: OccurrenceView, when?: string) {
-  return [when, event.category?.name, event.groupName ?? copy.today.justMe, event.place]
+  return [
+    when,
+    event.category?.name,
+    event.groupName ?? (event.isMine ? copy.today.justMe : copy.today.myPerson),
+    event.place,
+  ]
     .filter(Boolean)
     .join(" · ");
 }

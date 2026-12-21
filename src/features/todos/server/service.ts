@@ -27,13 +27,19 @@ export function toTodoView({ id, date, title, doneAt, carriedDays }: Row) {
 
 export type TodoView = ReturnType<typeof toTodoView>;
 
+/** Moves unfinished to-dos of earlier days to today, and says which day that is. */
+export async function carryOver(tx: Tx, viewer: TodoViewer, now: Date) {
+  const today = plainDateIn(now, viewer.timezone);
+  await repo.carryOverTo(tx, viewer.id, today, now);
+  return today;
+}
+
 /**
  * Today's to-dos. Opening Today is what moves unfinished ones from earlier days, so this is a
  * write on read (SPEC, Daily to-do); it is one statement and does nothing the second time.
  */
 export async function loadToday(tx: Tx, viewer: TodoViewer, now: Date) {
-  const today = plainDateIn(now, viewer.timezone);
-  await repo.carryOverTo(tx, viewer.id, today, now);
+  const today = await carryOver(tx, viewer, now);
   return (await repo.selectDay(tx, viewer.id, today)).map(toTodoView);
 }
 
@@ -53,7 +59,7 @@ export async function todoCountsBetween(
   range: { from: PlainDate; to: PlainDate },
   now: Date,
 ) {
-  await repo.carryOverTo(tx, viewer.id, plainDateIn(now, viewer.timezone), now);
+  await carryOver(tx, viewer, now);
   return repo.countByDay(tx, viewer.id, range.from, range.to);
 }
 

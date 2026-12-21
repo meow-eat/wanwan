@@ -1,13 +1,10 @@
 "use client";
 
-import { useState } from "react";
-
 import { SectionTitle } from "@/components/ui/Card";
 import { copy } from "@/copy";
 import type { PlainDate } from "@/domain/plain-date";
 import { EventRow } from "@/features/events/components/EventRow";
 import { formatPlainDay } from "@/features/events/format";
-import { routes } from "@/routes";
 
 import { formatDayRange } from "../format";
 import { type CalendarItem, daysOf, isOn } from "../model";
@@ -21,19 +18,14 @@ type Props = {
   items: CalendarItem[];
   specialDays: Calendar["specialDays"];
   timeZone: string;
+  selected: PlainDate;
+  onSelect: (day: PlainDate) => void;
 };
 
 /** The month grid with the chosen day's events under it. */
-export function MonthView({ calendar, items, specialDays, timeZone }: Props) {
-  const [selected, setSelected] = useState(calendar.date);
+export function MonthView({ calendar, items, specialDays, timeZone, selected, onSelect }: Props) {
   const onDay = items.filter((item) => isOn(item, selected));
   const special = specialDays.filter((day) => day.date === selected);
-
-  function select(day: PlainDate) {
-    setSelected(day);
-    // Kept in the address so going back to the month shows the same day, without reading it again.
-    window.history.replaceState(null, "", routes.calendar("month", day));
-  }
 
   return (
     <>
@@ -44,7 +36,7 @@ export function MonthView({ calendar, items, specialDays, timeZone }: Props) {
         selected={selected}
         items={items}
         specialDates={new Set(specialDays.map((day) => day.date))}
-        onSelect={select}
+        onSelect={onSelect}
       />
       <section className="px-page" aria-live="polite">
         <SectionTitle tight>

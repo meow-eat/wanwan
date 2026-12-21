@@ -11,10 +11,17 @@ import { type CalendarView, calendarViews, shiftView } from "@/domain/calendar";
 import type { PlainDate } from "@/domain/plain-date";
 import { routes } from "@/routes";
 
-type Props = { view: CalendarView; date: PlainDate; title: string };
+type Props = {
+  view: CalendarView;
+  /** The day of the range shown: the arrows step from it. */
+  date: PlainDate;
+  /** The day chosen in the month, which another view opens on. */
+  selected: PlainDate;
+  title: string;
+};
 
 /** The arrows around the title, and the switch between Day, Week and Month. */
-export function CalendarHeader({ view, date, title }: Props) {
+export function CalendarHeader({ view, date, selected, title }: Props) {
   const router = useRouter();
   const t = copy.calendar;
   return (
@@ -33,7 +40,7 @@ export function CalendarHeader({ view, date, title }: Props) {
         label={t.viewsLabel}
         options={calendarViews.map((value) => ({ value, label: t.views[value] }))}
         value={view}
-        onChange={(next) => router.push(routes.calendar(next, date))}
+        onChange={(next) => router.push(routes.calendar(next, selected))}
       />
     </header>
   );

@@ -5,7 +5,7 @@ import { todos } from "@/db/schema";
 import { createEventSchema } from "@/features/events/schema";
 import { createEvent } from "@/features/events/server/service";
 import { countQueries } from "@/test/count-queries";
-import { clearCrew, makeUser, MARCH_1, seedCrew } from "@/test/groups";
+import { clearCrew, makeDuo, makeUser, MARCH_1, seedCrew } from "@/test/groups";
 import { viewerOf } from "@/test/helpers";
 import { owner } from "@/test/owner-db";
 
@@ -42,6 +42,15 @@ describe("what a calendar shows", () => {
     expect(await titles(nook)).toEqual(["Hotpot"]);
     expect(await titles(outsider)).toEqual([]);
     expect((await week(outsider)).groups).toEqual([]);
+  });
+
+  it("shows a duo each other's own events, marked as not theirs, but never hidden ones", async () => {
+    await makeDuo([pim.id, outsider.id]);
+    await add(pim, "Dentist");
+    await add(pim, "Surprise", { hidden: true });
+    const { events } = await week(outsider);
+    expect(events).toMatchObject([{ title: "Dentist", isMine: false, groupId: null }]);
+    expect(await titles(nook)).toEqual([]);
   });
 
   it("gives a group event the group and the viewer's colour for it", async () => {

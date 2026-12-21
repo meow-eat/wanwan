@@ -8,7 +8,6 @@ import { requireUser } from "@/features/auth/server/current-user";
 import { CalendarScreen } from "@/features/calendar/components/CalendarScreen";
 import { calendarDateSchema } from "@/features/calendar/schema";
 import { getCalendar } from "@/features/calendar/server/service";
-import { AddEventFab } from "@/features/today/components/AddEventFab";
 
 type Props = {
   params: Promise<{ view: string }>;
@@ -26,10 +25,13 @@ export default async function CalendarViewPage({ params, searchParams }: Props) 
   const date = asked.success ? asked.data : plainDateIn(now, user.timezone);
   const calendar = await getCalendar(getDb(), user, { view, date }, now);
 
+  // A new range starts fresh, with its own chosen day.
   return (
-    <>
-      <CalendarScreen calendar={calendar} userId={user.id} timeZone={user.timezone} />
-      <AddEventFab date={date} />
-    </>
+    <CalendarScreen
+      key={`${view}-${date}`}
+      calendar={calendar}
+      userId={user.id}
+      timeZone={user.timezone}
+    />
   );
 }

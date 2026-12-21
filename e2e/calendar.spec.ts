@@ -57,4 +57,23 @@ test("switch views, see a multi-day bar and turn a colour off", async ({ page })
   await page.getByRole("button", { name: "Add to-do" }).click();
   await expect(page.getByRole("checkbox", { name: 'Mark "Pack bags" as done' })).toBeVisible();
   await expectAccessible(page, "calendar to-do sheet");
+
+  // A tick made in the sheet is still there when it is opened again, and on the card.
+  const box = page.getByRole("checkbox", { name: 'Mark "Pack bags" as done' });
+  await box.click();
+  await expect(page.getByRole("checkbox", { name: 'Mark "Pack bags" as not done' })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /To-do · 1 of 1 done/ })).toBeVisible();
+  await page.getByRole("button", { name: /To-do ·/ }).click();
+  await expect(page.getByRole("checkbox", { name: 'Mark "Pack bags" as not done' })).toBeVisible();
+
+  // The day picked in the month is the day the other views and the + use.
+  await page.goto("/calendar/month?date=2027-12-16");
+  await page.getByRole("button", { name: "Sat, Dec 25, 2027" }).click();
+  await expect(page.getByRole("link", { name: "Add an event" })).toHaveAttribute(
+    "href",
+    "/events/new?date=2027-12-25",
+  );
+  await page.getByRole("button", { name: "Week" }).click();
+  await expect(page.getByRole("heading", { name: "Dec 20 – 26" })).toBeVisible();
 });

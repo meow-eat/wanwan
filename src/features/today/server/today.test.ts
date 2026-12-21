@@ -99,6 +99,11 @@ describe("the Today page", () => {
     }
   });
 
+  it("runs no more queries for another day than for today", async () => {
+    const work = await countQueries((counted) => getToday(counted, pim, NOW, "2027-03-03"));
+    expect(work).toBeLessThanOrEqual(QUERIES_OF_TODAY);
+  });
+
   it("shows another day of the week, still carrying old to-dos to today", async () => {
     const db = getDb();
     await createEvent(db, pim, event("Later", { startDate: "2027-03-03" }), NOW);

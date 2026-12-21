@@ -7,6 +7,8 @@ export type SourceColor = "cal-mine" | "cal-special" | GroupColor;
 
 export const SPECIAL_KEY = "special";
 export const MINE_KEY = "mine";
+/** One chip for the duo: its events and the other person's own ones, which a duo may see. */
+export const DUO_KEY = "duo";
 
 // Written out in full so Tailwind sees every class.
 export const sourceStyle: Record<SourceColor, { fill: string; edge: string; soft: string }> = {
@@ -24,6 +26,7 @@ export const sourceStyle: Record<SourceColor, { fill: string; edge: string; soft
 };
 
 interface EventSource {
+  isMine: boolean;
   groupId: string | null;
   groupName: string | null;
   groupKind: GroupKind | null;
@@ -35,18 +38,19 @@ export interface Source extends Dot<SourceColor> {
   label: string;
 }
 
-/** Whose calendar an event is from: the person's own, or a group's. */
+function duoSource(color: GroupColor): Source {
+  return { key: DUO_KEY, label: copy.calendar.myPerson, color, kind: "duo" };
+}
+
+/** Whose calendar an event is from: the person's own, the other person's, or a group's. */
 export function sourceOfEvent(event: EventSource): Source {
   if (!event.groupId) {
+    // Only a duo lets someone see another person's own events.
+    if (!event.isMine) return duoSource("group-duo");
     return { key: MINE_KEY, label: copy.calendar.justMe, color: "cal-mine", kind: "mine" };
   }
-  const kind: SourceKind = event.groupKind === "duo" ? "duo" : "friends";
-  return {
-    key: event.groupId,
-    label: kind === "duo" ? copy.calendar.myPerson : event.groupName!,
-    color: event.groupColor!,
-    kind,
-  };
+  if (event.groupKind === "duo") return duoSource(event.groupColor!);
+  return { key: event.groupId, label: event.groupName!, color: event.groupColor!, kind: "friends" };
 }
 
 /**
@@ -58,9 +62,21 @@ export function sourceChips(
   events: readonly EventSource[],
 ) {
   const all = [
-    sourceOfEvent({ groupId: null, groupName: null, groupKind: null, groupColor: null }),
+    sourceOfEvent({
+      groupId: null,
+      groupName: null,
+      groupKind: null,
+      groupColor: null,
+      isMine: true,
+    }),
     ...groups.map(({ id, name, kind, color }) =>
-      sourceOfEvent({ groupId: id, groupName: name, groupKind: kind, groupColor: color }),
+      sourceOfEvent({
+        groupId: id,
+        groupName: name,
+        groupKind: kind,
+        groupColor: color,
+        isMine: true,
+      }),
     ),
     ...events.map(sourceOfEvent),
   ];
