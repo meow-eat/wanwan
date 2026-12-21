@@ -1,3 +1,4 @@
+import { DAY_MS } from "./days";
 import { formatPlainDate, type PlainDate } from "./plain-date";
 
 interface ZonedParts {
@@ -52,14 +53,21 @@ export function zoneOffsetMs(instant: Date, timeZone: string): number {
 }
 
 /**
- * The instant a wall-clock time happens in a zone. The offset is read twice: the offset at the
- * same time in UTC can differ from the one at the local time when a DST step falls between them.
- * A time that does not exist (the hour skipped in spring) lands one hour later.
+ * The instant a wall-clock time happens in a zone. The zone has one offset before a DST step and
+ * another after it (steps are more than a day apart), so there are two candidates, and a
+ * candidate is right when the zone really uses its offset at that instant. When the clock goes
+ * back a time happens twice and the first is taken. When it jumps forward the time does not
+ * exist, and the offset from before the step puts it one hour later, east and west of UTC alike.
  */
 export function instantAt(date: PlainDate, time: string, timeZone: string): Date {
   const guess = Date.parse(`${date}T${time}:00Z`);
-  const firstTry = guess - zoneOffsetMs(new Date(guess), timeZone);
-  return new Date(guess - zoneOffsetMs(new Date(firstTry), timeZone));
+  const before = zoneOffsetMs(new Date(guess - DAY_MS), timeZone);
+  const after = zoneOffsetMs(new Date(guess + DAY_MS), timeZone);
+  for (const offset of [before, after]) {
+    const instant = new Date(guess - offset);
+    if (zoneOffsetMs(instant, timeZone) === offset) return instant;
+  }
+  return new Date(guess - before);
 }
 
 /** The first instant of a local day. */

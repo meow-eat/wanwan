@@ -84,7 +84,7 @@ function timeColumns(time: EventTime, tz: string) {
 }
 
 /** The columns for an event. Only these columns are written, so a client cannot set the rest. */
-function valuesOf(input: EventInput, viewer: Viewer, tz: string, hidden: boolean) {
+function valuesOf(input: EventInput, tz: string, hidden: boolean) {
   const endDate = input.endDate ?? input.startDate;
   const time = toEventTime({ ...input, endDate, tz });
   return {
@@ -109,7 +109,7 @@ export async function createEvent(db: Db, viewer: Viewer, input: CreateEventInpu
       if (input.groupId) await requireWritableGroup(tx, visible, viewer.id, input.groupId);
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
       const hidden = input.hidden ?? viewer.hideByDefault;
-      const values = valuesOf(input, viewer, input.tz ?? viewer.timezone, hidden);
+      const values = valuesOf(input, input.tz ?? viewer.timezone, hidden);
       const id = await repo.insertEvent(tx, viewer.id, values);
       const row = await repo.selectEvent(tx, visible, viewer.id, id);
       return toEventView(row!, viewer.id);
@@ -163,7 +163,7 @@ export async function updateEvent(
         await requireWritableGroup(tx, visible, viewer.id, input.groupId);
       }
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
-      const values = valuesOf(input, viewer, input.tz ?? row.tz ?? viewer.timezone, hidden);
+      const values = valuesOf(input, input.tz ?? row.tz ?? viewer.timezone, hidden);
       assertUpdated(await repo.updateEvent(tx, id, values, input.updatedAt, now));
       return toEventView((await repo.selectEvent(tx, visible, viewer.id, id))!, viewer.id);
     },

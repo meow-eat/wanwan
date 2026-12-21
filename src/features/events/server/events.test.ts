@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
+import { config } from "@/config";
 import { getDb } from "@/db/client";
 import { categories, events, users } from "@/db/schema";
 import { scoped } from "@/db/scope";
@@ -188,6 +189,17 @@ describe("who can read a personal event", () => {
     expect(await codeOf(() => read(pim, secret.id))).toBe("OK");
   });
 
+  it("shows the duo partner the event without the creator's own category", async () => {
+    await makeDuo([pim.id, nook.id]);
+    const mine = await createCategory(db, pim.id, { name: "Mine", color: "sky" }, NOW);
+    const { id } = await add(pim, { startDate: "2027-03-05", categoryId: mine.id });
+    expect((await read(pim, id)).category).toMatchObject({ name: "Mine", color: "sky" });
+    // The category belongs to Pim and Nook may not read it, so the event reads as having none.
+    expect((await read(nook, id)).category).toBeNull();
+    const list = await listEvents(db, nook, { from: "2027-03-01", to: "2027-03-31" }, NOW);
+    expect(list.map((item) => item.category)).toEqual([null]);
+  });
+
   it("answers an id that is not a uuid with 404", async () => {
     expect(await codeOf(() => read(pim, "nope"))).toBe("NOT_FOUND");
   });
@@ -353,6 +365,34 @@ describe("the calendar list", () => {
       "2027-03-19T12:00:00.000Z",
     ]);
     expect(list.every((o) => o.repeats)).toBe(true);
+  });
+
+  it("keeps old repeating events from using up the room of newer ones", async () => {
+    const limit = config.event.maxPerWindow;
+    const mutable = config.event as { maxPerWindow: number };
+    // Two old daily events would fill a window of three rows by themselves.
+    mutable.maxPerWindow = 3;
+    try {
+      for (const title of ["Old A", "Old B"]) {
+        await add(pim, {
+          title,
+          startDate: "2027-01-01",
+          repeat: { frequency: "daily", end: { kind: "never" } },
+        });
+      }
+      for (const [day, title] of [
+        ["2027-03-10", "New A"],
+        ["2027-03-11", "New B"],
+        ["2027-03-12", "New C"],
+      ]) {
+        await add(pim, { title, startDate: day });
+      }
+      const list = await listEvents(db, pim, { from: "2027-03-10", to: "2027-03-12" }, NOW);
+      expect(list.filter((item) => item.title.startsWith("New"))).toHaveLength(3);
+      expect(list.filter((item) => item.title.startsWith("Old"))).toHaveLength(6);
+    } finally {
+      mutable.maxPerWindow = limit;
+    }
   });
 
   it("shows each person only what they may see", async () => {

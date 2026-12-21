@@ -76,4 +76,24 @@ describe("instantAt", () => {
       "2027-03-28T01:30:00.000Z",
     );
   });
+
+  it("does the same west of UTC, where the clock jumps from 02:00 to 03:00", () => {
+    // 02:30 on 14 Mar 2027 does not exist in New York; the hour after is 03:30 EDT, which is 07:30 UTC.
+    expect(instantAt("2027-03-14", "02:30", "America/New_York").toISOString()).toBe(
+      "2027-03-14T07:30:00.000Z",
+    );
+    expect(instantAt("2027-03-14", "01:30", "America/New_York").toISOString()).toBe(
+      "2027-03-14T06:30:00.000Z",
+    );
+    expect(instantAt("2027-03-14", "03:30", "America/New_York").toISOString()).toBe(
+      "2027-03-14T07:30:00.000Z",
+    );
+  });
+
+  it("takes the first of the two times when the clock goes back", () => {
+    // 01:30 on 7 Nov 2027 happens twice in New York; the first is still EDT (05:30 UTC).
+    expect(instantAt("2027-11-07", "01:30", "America/New_York").toISOString()).toBe(
+      "2027-11-07T05:30:00.000Z",
+    );
+  });
 });

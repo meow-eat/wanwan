@@ -47,9 +47,13 @@ const isoOrNull = (value: Date | null) => (value ? value.toISOString() : null);
 
 type Category = { id: string; name: string; color: CategoryColor } | null;
 
+/**
+ * A personal category belongs to its owner, and row level security hides it from a duo partner,
+ * so the join gives an id with no name or colour. Without both the event reads as having none.
+ */
 function categoryOf(row: EventRow): Category {
-  if (!row.categoryId) return null;
-  return { id: row.categoryId, name: row.categoryName!, color: row.categoryColor as CategoryColor };
+  if (!row.categoryId || row.categoryName === null || row.categoryColor === null) return null;
+  return { id: row.categoryId, name: row.categoryName, color: row.categoryColor as CategoryColor };
 }
 
 /** The colour is stored as text; anything unknown falls back to the first, as the group list does. */

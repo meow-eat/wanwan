@@ -101,6 +101,18 @@ export const events = {
   nothingHint: "This event is invisible to friends. You may look free to them during it.",
   repeatWord: (frequency: RepeatFrequency, interval: number) =>
     interval > 1 ? `every ${interval} ${unitOf[frequency]}` : frequency,
+  repeatChoice: {
+    daily: "Every day",
+    weekly: "Every week",
+    biweekly: "Every 2 weeks",
+    monthly: "Every month",
+    yearly: "Every year",
+  },
+  repeatOn: {
+    weekday: (weekday: string) => `on ${weekday}s`,
+    monthDay: (ordinal: string) => `on the ${ordinal}`,
+    yearDay: (monthDay: string) => `on ${monthDay}`,
+  },
   noRepeat: "Doesn't repeat",
   noRepeatHint: "Just this once",
   prevMonth: "Previous month",

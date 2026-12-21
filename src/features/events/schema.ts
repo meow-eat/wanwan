@@ -122,7 +122,7 @@ type EventFields = z.infer<typeof eventFields>;
 
 type Issue = (path: string, message: string) => void;
 
-/** Both clock times or neither; the end is not before the start. Returns false if it stopped. */
+/** Both clock times or neither; the end is not before the start. Adds an issue for each rule broken. */
 function checkTimes(value: EventFields, issue: Issue) {
   if ((value.startTime === null) !== (value.endTime === null)) {
     issue(value.startTime === null ? "startTime" : "endTime", "required");

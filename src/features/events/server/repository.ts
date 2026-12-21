@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or } from "drizzle-orm";
+import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or, type SQL } from "drizzle-orm";
 
 import { config } from "@/config";
 import { isCurrent } from "@/db/optimistic";
@@ -78,7 +78,7 @@ export interface Window {
  * Events that could have an occurrence in the window. A repeating event is picked by its start
  * and end only (the exact days are worked out in `src/domain`), so this stays a loose filter.
  */
-export function selectEventsInWindow(
+export async function selectEventsInWindow(
   tx: Tx,
   visible: Scope,
   userId: string,
@@ -109,18 +109,23 @@ export function selectEventsInWindow(
     startsBeforeEnd,
     or(isNull(events.rruleUntil), gte(events.rruleUntil, window.repeatEndedBefore)),
   );
-  return selectWithNames(tx, userId)
-    .where(
-      and(
-        live,
-        eq(events.status, "scheduled"),
-        visible.events,
-        groupId ? eq(events.groupId, groupId) : undefined,
-        or(single, repeating),
-      ),
-    )
-    .orderBy(asc(events.startsAt), asc(events.startDate), asc(events.id))
-    .limit(config.event.maxPerWindow);
+  const pick = (which: SQL | undefined) =>
+    selectWithNames(tx, userId)
+      .where(
+        and(
+          live,
+          eq(events.status, "scheduled"),
+          visible.events,
+          groupId ? eq(events.groupId, groupId) : undefined,
+          which,
+        ),
+      )
+      .orderBy(asc(events.startsAt), asc(events.startDate), asc(events.id))
+      .limit(config.event.maxPerWindow);
+  // Two limits, not one: a repeating event began long ago, so by start order alone old repeats
+  // would fill the limit and push newer events out of the calendar without a word.
+  const [once, repeats] = await Promise.all([pick(single), pick(repeating)]);
+  return [...once, ...repeats];
 }
 
 export type EventValues = Pick<

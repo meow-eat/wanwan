@@ -113,6 +113,8 @@ export function repeatChoices(startDate: string): RepeatChoice[] {
     month: "short",
     day: "numeric",
   }).format(at);
+  const labels = copy.events.repeatChoice;
+  const on = copy.events.repeatOn;
   const choice = (
     frequency: RepeatFrequency | null,
     interval: number,
@@ -127,10 +129,10 @@ export function repeatChoices(startDate: string): RepeatChoice[] {
   });
   return [
     choice(null, 1, copy.events.noRepeat, copy.events.noRepeatHint),
-    choice("daily", 1, "Every day", ""),
-    choice("weekly", 1, "Every week", `on ${weekday}s`),
-    choice("weekly", 2, "Every 2 weeks", `on ${weekday}s`),
-    choice("monthly", 1, "Every month", `on the ${ordinal(day)}`),
-    choice("yearly", 1, "Every year", `on ${monthDay}`),
+    choice("daily", 1, labels.daily, ""),
+    choice("weekly", 1, labels.weekly, on.weekday(weekday)),
+    choice("weekly", 2, labels.biweekly, on.weekday(weekday)),
+    choice("monthly", 1, labels.monthly, on.monthDay(ordinal(day))),
+    choice("yearly", 1, labels.yearly, on.yearDay(monthDay)),
   ];
 }
