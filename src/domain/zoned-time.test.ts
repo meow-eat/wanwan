@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { plainDateIn, startOfDayIn, wallClockStamp, zonedParts, zoneOffsetMs } from "./zoned-time";
+import {
+  instantAt,
+  plainDateIn,
+  startOfDayIn,
+  wallClockStamp,
+  zonedParts,
+  zoneOffsetMs,
+} from "./zoned-time";
 
 const HOUR = 3_600_000;
 
@@ -44,6 +51,49 @@ describe("wallClockStamp", () => {
   it("writes the local time the way DTSTART does", () => {
     expect(wallClockStamp(new Date("2026-12-21T16:30:00Z"), "Asia/Bangkok")).toBe(
       "20261221T233000",
+    );
+  });
+});
+
+describe("instantAt", () => {
+  it("turns a wall-clock time into the instant it happens", () => {
+    expect(instantAt("2026-12-19", "19:00", "Asia/Bangkok").toISOString()).toBe(
+      "2026-12-19T12:00:00.000Z",
+    );
+  });
+
+  it("follows daylight saving on each side of the change", () => {
+    expect(instantAt("2027-03-27", "19:00", "Europe/London").toISOString()).toBe(
+      "2027-03-27T19:00:00.000Z",
+    );
+    expect(instantAt("2027-03-29", "19:00", "Europe/London").toISOString()).toBe(
+      "2027-03-29T18:00:00.000Z",
+    );
+  });
+
+  it("moves a time that does not exist to the hour after", () => {
+    expect(instantAt("2027-03-28", "01:30", "Europe/London").toISOString()).toBe(
+      "2027-03-28T01:30:00.000Z",
+    );
+  });
+
+  it("does the same west of UTC, where the clock jumps from 02:00 to 03:00", () => {
+    // 02:30 on 14 Mar 2027 does not exist in New York; the hour after is 03:30 EDT, which is 07:30 UTC.
+    expect(instantAt("2027-03-14", "02:30", "America/New_York").toISOString()).toBe(
+      "2027-03-14T07:30:00.000Z",
+    );
+    expect(instantAt("2027-03-14", "01:30", "America/New_York").toISOString()).toBe(
+      "2027-03-14T06:30:00.000Z",
+    );
+    expect(instantAt("2027-03-14", "03:30", "America/New_York").toISOString()).toBe(
+      "2027-03-14T07:30:00.000Z",
+    );
+  });
+
+  it("takes the first of the two times when the clock goes back", () => {
+    // 01:30 on 7 Nov 2027 happens twice in New York; the first is still EDT (05:30 UTC).
+    expect(instantAt("2027-11-07", "01:30", "America/New_York").toISOString()).toBe(
+      "2027-11-07T05:30:00.000Z",
     );
   });
 });

@@ -1,3 +1,4 @@
+import { DAY_MS } from "./days";
 import { formatPlainDate, type PlainDate } from "./plain-date";
 
 interface ZonedParts {
@@ -52,13 +53,26 @@ export function zoneOffsetMs(instant: Date, timeZone: string): number {
 }
 
 /**
- * The first instant of a local day. The offset is read twice: the offset at midnight UTC can
- * differ from the one at local midnight when a DST step falls between them.
+ * The instant a wall-clock time happens in a zone. The zone has one offset before a DST step and
+ * another after it (steps are more than a day apart), so there are two candidates, and a
+ * candidate is right when the zone really uses its offset at that instant. When the clock goes
+ * back a time happens twice and the first is taken. When it jumps forward the time does not
+ * exist, and the offset from before the step puts it one hour later, east and west of UTC alike.
  */
+export function instantAt(date: PlainDate, time: string, timeZone: string): Date {
+  const guess = Date.parse(`${date}T${time}:00Z`);
+  const before = zoneOffsetMs(new Date(guess - DAY_MS), timeZone);
+  const after = zoneOffsetMs(new Date(guess + DAY_MS), timeZone);
+  for (const offset of [before, after]) {
+    const instant = new Date(guess - offset);
+    if (zoneOffsetMs(instant, timeZone) === offset) return instant;
+  }
+  return new Date(guess - before);
+}
+
+/** The first instant of a local day. */
 export function startOfDayIn(date: PlainDate, timeZone: string): Date {
-  const guess = Date.parse(`${date}T00:00:00Z`);
-  const firstTry = guess - zoneOffsetMs(new Date(guess), timeZone);
-  return new Date(guess - zoneOffsetMs(new Date(firstTry), timeZone));
+  return instantAt(date, "00:00", timeZone);
 }
 
 /** `20270314T190000`: the local time of an instant, in the form an RRULE DTSTART uses. */

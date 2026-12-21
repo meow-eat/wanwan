@@ -1,19 +1,18 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { DeleteAction } from "@/components/ui/DeleteAction";
 import { FormField } from "@/components/ui/FormField";
 import { iconSize } from "@/components/ui/icon-size";
 import { Input } from "@/components/ui/Input";
 import { copy } from "@/copy";
 import { type CategoryColor, categoryColors } from "@/domain/enums";
-import { api, type ApiError, errorMessage, fieldMessage } from "@/lib/api-client";
+import { errorMessage, fieldMessage } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { useApiForm } from "@/lib/use-api-form";
 import { apiRoutes, routes } from "@/routes";
@@ -67,50 +66,20 @@ function UsedBy({ category }: { category: FormCategory }) {
 }
 
 function DeleteSection({ category, back }: { category: FormCategory; back: string }) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<ApiError | null>(null);
   const used = usageSentence(category);
-
-  async function remove() {
-    setBusy(true);
-    const result = await api(apiRoutes.category(category.id), "DELETE");
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.error);
-      setOpen(false);
-      return;
-    }
-    router.push(back);
-    router.refresh();
-  }
-
-  const message = error ? errorMessage(error) : undefined;
   return (
-    <div className="flex flex-col items-center gap-1.5 pt-2 text-center">
-      {message && <Alert>{message}</Alert>}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="text-danger min-h-touch text-body flex items-center gap-2 font-extrabold"
-      >
-        <Trash2 size={iconSize.sm} aria-hidden />
-        {copy.categories.delete}
-      </button>
-      <p className="text-text-muted text-small">{copy.categories.deleteHint(used)}</p>
-      <ConfirmSheet
-        open={open}
-        onClose={() => setOpen(false)}
-        onConfirm={remove}
-        title={copy.categories.deleteTitle(category.name)}
-        body={copy.categories.deleteBody(used)}
-        confirmLabel={copy.categories.delete}
-        cancelLabel={copy.categories.keep}
-        variant="dangerSolid"
-        busy={busy}
-      />
-    </div>
+    <DeleteAction
+      label={copy.categories.delete}
+      hint={copy.categories.deleteHint(used)}
+      path={apiRoutes.category(category.id)}
+      next={back}
+      sheet={{
+        title: copy.categories.deleteTitle(category.name),
+        body: copy.categories.deleteBody(used),
+        confirmLabel: copy.categories.delete,
+        cancelLabel: copy.categories.keep,
+      }}
+    />
   );
 }
 

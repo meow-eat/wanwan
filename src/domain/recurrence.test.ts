@@ -8,7 +8,7 @@ import {
   type Repeat,
 } from "./recurrence";
 
-const weekly = (end: Repeat["end"]): Repeat => ({ frequency: "weekly", end });
+const weekly = (end: Repeat["end"]): Repeat => ({ frequency: "weekly", interval: 1, end });
 const window = (from: string, to: string, timeZone = "Asia/Bangkok") => ({ from, to, timeZone });
 
 /** 19:00–21:30 in Bangkok on Monday 21 Dec 2026. */
@@ -35,9 +35,26 @@ describe("buildRrule and parseRrule", () => {
     expect(buildRrule(weekly({ kind: "count", count: 3 }))).toBe("FREQ=WEEKLY;COUNT=3");
     expect(buildRrule(weekly({ kind: "until", date: "2027-01-31" }))).toBe("FREQ=WEEKLY");
   });
+  it("writes and reads an interval of 2 (every other week)", () => {
+    const everyOther: Repeat = {
+      frequency: "weekly",
+      interval: 2,
+      end: { kind: "count", count: 3 },
+    };
+    expect(buildRrule(everyOther)).toBe("FREQ=WEEKLY;INTERVAL=2;COUNT=3");
+    expect(parseRrule("FREQ=WEEKLY;INTERVAL=2;COUNT=3")).toEqual({
+      frequency: "weekly",
+      interval: 2,
+      count: 3,
+    });
+  });
   it("reads back what it wrote and nothing else", () => {
-    expect(parseRrule("FREQ=MONTHLY;COUNT=12")).toEqual({ frequency: "monthly", count: 12 });
-    expect(parseRrule("FREQ=DAILY")).toEqual({ frequency: "daily", count: null });
+    expect(parseRrule("FREQ=MONTHLY;COUNT=12")).toEqual({
+      frequency: "monthly",
+      interval: 1,
+      count: 12,
+    });
+    expect(parseRrule("FREQ=DAILY")).toEqual({ frequency: "daily", interval: 1, count: null });
     expect(parseRrule("FREQ=WEEKLY;BYDAY=MO")).toBeNull();
   });
 });
@@ -137,7 +154,7 @@ describe("an all-day event", () => {
   it("repeats yearly", () => {
     const hits = occurrencesInWindow(
       day("2026-12-25"),
-      { frequency: "yearly", end: { kind: "never" } },
+      { frequency: "yearly", interval: 1, end: { kind: "never" } },
       window("2027-12-01", "2028-12-31"),
     );
     expect(starts(hits)).toEqual(["2027-12-25", "2028-12-25"]);
@@ -156,7 +173,7 @@ describe("an all-day event", () => {
   it("repeating monthly on the 31st skips the months that have no 31st", () => {
     const hits = occurrencesInWindow(
       day("2027-01-31"),
-      { frequency: "monthly", end: { kind: "count", count: 4 } },
+      { frequency: "monthly", interval: 1, end: { kind: "count", count: 4 } },
       window("2027-01-01", "2027-12-31"),
     );
     expect(starts(hits)).toEqual(["2027-01-31", "2027-03-31", "2027-05-31", "2027-07-31"]);
@@ -165,7 +182,7 @@ describe("an all-day event", () => {
   it("stops at the end date, which is included", () => {
     const hits = occurrencesInWindow(
       day("2026-12-21"),
-      { frequency: "daily", end: { kind: "until", date: "2026-12-23" } },
+      { frequency: "daily", interval: 1, end: { kind: "until", date: "2026-12-23" } },
       window("2026-12-01", "2026-12-31"),
     );
     expect(starts(hits)).toEqual(["2026-12-21", "2026-12-22", "2026-12-23"]);
@@ -173,7 +190,7 @@ describe("an all-day event", () => {
 });
 
 describe("the limits", () => {
-  const daily: Repeat = { frequency: "daily", end: { kind: "never" } };
+  const daily: Repeat = { frequency: "daily", interval: 1, end: { kind: "never" } };
 
   it("cuts a window of years short instead of expanding all of it", () => {
     const hits = occurrencesInWindow(day("2026-01-01"), daily, window("2026-01-01", "2030-12-31"));
@@ -188,5 +205,22 @@ describe("the limits", () => {
 
   it("answers the same for a timed daily rule decades ahead", () => {
     expect(occurrencesInWindow(dinner, daily, window("2060-02-01", "2060-02-01"))).toHaveLength(1);
+  });
+});
+
+describe("an event with no length", () => {
+  it("is found on the first instant of the window, and not on the instant the window ends", () => {
+    const atMidnight: EventTime = {
+      allDay: false,
+      startsAt: new Date("2026-12-20T17:00:00Z"),
+      endsAt: new Date("2026-12-20T17:00:00Z"),
+      tz: "Asia/Bangkok",
+    };
+    expect(
+      starts(occurrencesInWindow(atMidnight, null, window("2026-12-21", "2026-12-21"))),
+    ).toEqual(["2026-12-20T17:00:00.000Z"]);
+    expect(
+      starts(occurrencesInWindow(atMidnight, null, window("2026-12-20", "2026-12-20"))),
+    ).toEqual([]);
   });
 });

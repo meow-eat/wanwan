@@ -63,3 +63,17 @@ export async function seedCrew() {
 }
 
 export const clearCrew = () => truncate("users, rate_limits");
+
+/** A duo of two people, both in it from the start (what accepting a personal link leaves). */
+export async function makeDuo([first, second]: [string, string]) {
+  const [group] = await owner.db
+    .insert(groups)
+    .values({ kind: "duo", name: "Us", ownerId: first })
+    .returning({ id: groups.id });
+  const groupId = group!.id;
+  await owner.db.insert(groupMembers).values([
+    { groupId, userId: first, role: "owner" },
+    { groupId, userId: second },
+  ]);
+  return groupId;
+}

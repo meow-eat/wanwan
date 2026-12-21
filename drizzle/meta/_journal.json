@@ -99,6 +99,13 @@
       "when": 1797772594525,
       "tag": "0013_categories_color_check",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797785084591,
+      "tag": "0014_events_rls",
+      "breakpoints": true
     }
   ]
 }
