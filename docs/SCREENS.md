@@ -30,9 +30,15 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `EditTodo.html` | Edit to-do | `(sheet) edit to-do` |
 | `AddEvent.html` | Add event | `/events/new` |
 | `EditEvent.html` | Edit event | `/events/[id]/edit` |
+| `AddEventPoll.html` | New event — find a date | `/events/new (Find a date mode)` |
+| `AddEventMultiDay.html` | New event — several days | `/events/new (several days, all day on)` |
+| `RepeatPick.html` | Repeat | `(sheet) repeat` |
+| `RemindPick.html` | Remind me | `(sheet) remind me, multi-select` |
+| `BusyPick.html` | What do friends see? | `(sheet) what friends see` |
 | `EventDetail.html` | Event detail | `/events/[id]` |
 | `DeleteEvent.html` | Delete event | `(sheet) delete event` |
 | `FindDate.html` | Find a date | `/events/new/find-date` |
+| `PickDate.html` | Pick the date — confirm | `(sheet) pick the date` |
 | `CalDay.html` | Calendar — day | `/calendar/day` |
 | `CalWeek.html` | Calendar — week | `/calendar/week` |
 | `CalMonth.html` | Calendar — month | `/calendar/month` |
@@ -45,9 +51,11 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `PlanEditor.html` | Plan editor | `/plans/new` |
 | `AddPlanTask.html` | Add plan task | `(sheet) add plan task` |
 | `PlanDays.html` | Plan day by day | `/plans/[id]/days` |
+| `PlanPaste.html` | Paste a list | `/plans/[id]/paste` |
 | `PlanSplit.html` | Split a range | `/plans/[id]/split` |
 | `PlanPreview.html` | Plan preview | `/plans/[id]/preview` |
 | `PlanDetail.html` | Plan detail | `/plans/[id]` |
+| `DeletePlan.html` | Delete plan — confirm | `(sheet) delete plan` |
 
 ## 4 · Groups, invites & My person
 
@@ -65,8 +73,11 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `JoinExpired.html` | Join — expired link | `/join/[token] (expired)` |
 | `JoinFull.html` | Join — group full | `/join/[token] (full)` |
 | `LeaveGroup.html` | Leave group | `(sheet) leave group` |
+| `RevokeLink.html` | Revoke invite link — confirm | `(sheet) revoke invite link` |
 | `DeleteGroup.html` | Delete group | `(sheet) delete group` |
-| `AddPerson.html` | Add my person (Duo) | `/my-person/add` |
+| `GroupArchived.html` | Group — deleted (read-only) | `/groups/[id] (deleted, read-only)` |
+| `AddPerson.html` | Add my person — intro | `/my-person/add` |
+| `AddPersonInvite.html` | Add my person — invite ready | `/my-person/invite` |
 
 ## 5 · Money
 
@@ -84,6 +95,8 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 |---|---|---|
 | `SettingsW.html` | Settings | `/settings` |
 | `EditProfile.html` | Edit profile + photo | `/settings/profile` |
+| `AvatarPick.html` | Choose a character (profile) | `/settings/profile/character` |
+| `EditProfilePhoto.html` | Profile — photo set (Remove photo) | `/settings/profile (photo set)` |
 | `PhotoUpload.html` | Photo upload (auto-shrink) | `/settings/profile/photo` |
 | `AccountSecurity.html` | Sign-in & recovery | `/settings/security` |
 | `NotifSettings.html` | Notifications | `/settings/notifications` |
@@ -100,7 +113,9 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `ItemDetailSolo.html` | Wish detail | `/wishlist/[id]` |
 | `MarkDoneSolo.html` | Mark as done | `(sheet) mark done` |
 | `DeleteConfirmSolo.html` | Delete wish | `(sheet) delete wish` |
-| `Categories.html` | Categories | `/wishlist/categories` |
+| `Categories.html` | Categories | `/settings/categories` |
+| `CategoryEdit.html` | Edit category | `/settings/categories/[id]` |
+| `DeleteCategory.html` | Delete category — confirm | `(sheet) delete category` |
 | `DeleteConfirm.html` | Delete — confirm | `(sheet) delete shared wish` |
 | `Memories.html` | Memories | `/memories` |
 | `MemoriesEmpty.html` | Memories — empty | `/memories (empty)` |
@@ -120,6 +135,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `AddItem.html` | Add item | `/wishlist/new (Duo)` |
 | `ItemDetail.html` | Item detail | `/wishlist/[id] (Duo)` |
 | `ItemPrivate.html` | Item — private | `/wishlist/[id] (private)` |
+| `MakeShared.html` | Make shared — confirm | `(sheet) make shared` |
 | `ItemPartner.html` | Item — partner's | `/wishlist/[id] (partner's)` |
 | `MarkDone.html` | Mark as done | `(sheet) mark done (Duo)` |
 | `History.html` | History | `/my-person/history` |
