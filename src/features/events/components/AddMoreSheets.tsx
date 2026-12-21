@@ -1,5 +1,6 @@
 "use client";
 
+import { DateButton } from "@/components/ui/DateButton";
 import { FormField } from "@/components/ui/FormField";
 import { Input, Select } from "@/components/ui/Input";
 import { OptionSheet } from "@/components/ui/OptionSheet";
@@ -7,8 +8,7 @@ import { config } from "@/config";
 import { copy } from "@/copy";
 
 import type { EventFormValues } from "../form-values";
-import { repeatChoices, repeatKey } from "../format";
-import { DateButton } from "./DateButton";
+import { formatPlainDay, repeatChoices, repeatKey } from "../format";
 
 type Set = <K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) => void;
 type SheetProps = { open: boolean; onClose: () => void; values: EventFormValues; set: Set };
@@ -45,8 +45,10 @@ function Stops({ values, set, today }: Pick<SheetProps, "values" | "set"> & { to
           <DateButton
             label={t.repeatUntilDate}
             value={values.repeatUntil}
+            text={formatPlainDay(values.repeatUntil, today)}
             today={today}
             min={values.startDate}
+            max={config.event.lastDate}
             onChange={(date) => set("repeatUntil", date)}
             className="bg-surface-muted text-row rounded-chip min-h-touch px-3 font-bold"
           />

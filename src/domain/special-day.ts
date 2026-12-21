@@ -1,5 +1,6 @@
 import type { SpecialDayRepeat } from "./enums";
 import {
+  addPlainDays,
   daysInMonth,
   formatPlainDate,
   monthIndex,
@@ -53,4 +54,12 @@ export function specialDayDates(rule: SpecialDayRule, from: PlainDate, to: Plain
 
 export function isSpecialDayOn(rule: SpecialDayRule, day: PlainDate): boolean {
   return specialDayDates(rule, day, day).length > 0;
+}
+
+/** A yearly day is never more than a year away; no need to look further. */
+const LOOKAHEAD_DAYS = 366;
+
+/** The first day on or after `today` that the special day falls on, or null for a `once` day that has passed. */
+export function nextSpecialDayDate(rule: SpecialDayRule, today: PlainDate): PlainDate | null {
+  return specialDayDates(rule, today, addPlainDays(today, LOOKAHEAD_DAYS))[0] ?? null;
 }

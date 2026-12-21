@@ -31,6 +31,7 @@ export const wishLists = ["together", "personal"] as const;
 export const wishVisibilities = ["private", "shared"] as const;
 export const wishStatuses = ["open", "done"] as const;
 export const specialDayKinds = ["anniversary", "birthday", "other"] as const;
+export type SpecialDayKind = (typeof specialDayKinds)[number];
 export const specialDayRepeats = ["yearly", "monthly", "once"] as const;
 export type SpecialDayRepeat = (typeof specialDayRepeats)[number];
 export const activityEntities = ["item", "event", "memory"] as const;
