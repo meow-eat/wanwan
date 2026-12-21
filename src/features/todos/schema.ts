@@ -29,12 +29,15 @@ export const updateTodoSchema = z
     "required",
   );
 
-/** The to-dos of one day, in the order the person wants: every id of that day, once. */
+/**
+ * The to-dos of one day, in the order the person wants: every id of that day, once. No upper bound:
+ * carry-over can leave more than the daily limit on today, and the service checks the ids are
+ * exactly that day's to-dos.
+ */
 export const reorderTodosSchema = z.object({
   date,
   ids: z
     .array(z.uuid("invalid"), "invalid")
-    .max(config.todo.maxPerDay, "invalid")
     .refine((ids) => new Set(ids).size === ids.length, "invalid"),
 });
 

@@ -35,6 +35,14 @@ function dayText(date: string, today: string) {
     : formatPlainDay(date, today);
 }
 
+/**
+ * Past days are not offered: a to-do put there would be carried to today at once. A to-do that
+ * already sits on an older day (ticked, say) keeps its own day as the lowest choice.
+ */
+function earliestDay(existingDate: string | undefined, today: string) {
+  return existingDate !== undefined && existingDate < today ? existingDate : today;
+}
+
 /** One form for a new to-do and for editing one, as the design has one layout for both. */
 export function TodoForm({ existing, today, onSaved, onDeleted }: Props) {
   const t = copy.todos;
@@ -67,7 +75,7 @@ export function TodoForm({ existing, today, onSaved, onDeleted }: Props) {
           text={dayText(form.date, today)}
           onChange={form.setDate}
           today={today}
-          min={config.todo.firstDate}
+          min={earliestDay(existing?.date, today)}
           max={config.todo.lastDate}
           calendarSpansRow
         />

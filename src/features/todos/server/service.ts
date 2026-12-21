@@ -108,7 +108,12 @@ export async function updateTodo(
       const changes = {
         ...(input.title === undefined ? {} : { title: input.title }),
         ...(moves
-          ? { date: input.date!, sort: await repo.nextSort(tx, viewer.id, input.date!) }
+          ? {
+              date: input.date!,
+              sort: await repo.nextSort(tx, viewer.id, input.date!),
+              // A day chosen on purpose is a fresh plan, so the "from N days ago" count starts again.
+              carriedDays: 0,
+            }
           : {}),
         ...doneAtFor(current.doneAt, input.done, now),
       };

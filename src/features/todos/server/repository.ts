@@ -82,7 +82,13 @@ export async function updateTodo(
   tx: Tx,
   userId: string,
   id: string,
-  changes: { title?: string; date?: PlainDate; sort?: number; doneAt?: Date | null },
+  changes: {
+    title?: string;
+    date?: PlainDate;
+    sort?: number;
+    carriedDays?: number;
+    doneAt?: Date | null;
+  },
   now: Date,
 ) {
   const [row] = await tx

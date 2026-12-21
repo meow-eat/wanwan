@@ -150,6 +150,20 @@ describe("carrying unfinished to-dos to today", () => {
     expect(await list(pim)).toHaveLength(config.todo.maxPerDay + 15);
     expect(await codeOf(() => add(pim, "one more"))).toBe("TODO_LIMIT");
   });
+
+  it("can still be reordered when carry-over put more than the limit on the day", async () => {
+    await owner.db.insert(todos).values(
+      Array.from({ length: config.todo.maxPerDay + 15 }, (_, i) => ({
+        userId: pim.id,
+        title: `t${i}`,
+        date: "2027-02-27",
+      })),
+    );
+    const ids = (await list(pim)).map((todo) => todo.id).reverse();
+    const input = reorderTodosSchema.parse({ date: TODAY, ids });
+    const saved = await reorderTodos(db, pim, input, NOW);
+    expect(saved.map((todo) => todo.id)).toEqual(ids);
+  });
 });
 
 describe("adding", () => {
@@ -237,6 +251,14 @@ describe("ticking, editing and deleting", () => {
     );
     expect(changed).toMatchObject({ title: "Read ch. 3", date: "2027-03-05" });
     expect(await titles(pim, "2027-03-05")).toEqual(["stays", "Read ch. 3"]);
+  });
+
+  it("starts the days-ago count again when it is moved to another day", async () => {
+    await seed(pim, "Call the landlord", "2027-02-26");
+    const [carried] = await list(pim);
+    expect(carried).toMatchObject({ carriedDays: 3 });
+    const moved = await updateTodo(db, pim, carried!.id, { date: "2027-03-09" }, NOW);
+    expect(moved).toMatchObject({ date: "2027-03-09", carriedDays: 0 });
   });
 
   it("will not move a to-do into a full day", async () => {

@@ -18,7 +18,7 @@ export default async function HomePage() {
     <>
       <TodayHeader user={user} day={formatPlainDay(date, date)} />
       <SpecialDaysSection days={specialDays} />
-      <ScheduleSection events={events} timeZone={user.timezone} />
+      <ScheduleSection events={events} timeZone={user.timezone} today={date} />
       <TodayTodos todos={todos} today={date} clearDay={clearDay} />
       <AddEventFab />
     </>

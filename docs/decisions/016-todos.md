@@ -44,7 +44,7 @@ Status: accepted (M3, #28)
   because dnd-kit was believed to be a new dependency; it was already installed. Both lists now share
   `SortableList` and `useSortableRow` (`components/ui/Sortable.tsx`) and `useOrderedList`
   (`lib/use-ordered-list.ts`). Cost measured on the production build: Today first load 173.8 KB gzip
-  with the own drag, 188.5 KB with dnd-kit (budget 200). Keyboard: Space to pick up, arrows, Space to
+  with the own drag, 188.5 KB with dnd-kit, 189.1 KB measured again after the last style changes (budget 200). Keyboard: Space to pick up, arrows, Space to
   drop; dnd-kit announces it.
 - **Special days of today** sit above the schedule, reusing the row of the Special days list.
 

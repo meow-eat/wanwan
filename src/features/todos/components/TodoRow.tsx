@@ -53,7 +53,7 @@ export function TodoRow({ todo, onToggle, onEdit }: Props) {
         type="button"
         ref={handleRef}
         aria-label={copy.todos.reorder(todo.title)}
-        className="text-text-faint flex size-11 w-9 flex-none cursor-grab touch-none items-center justify-center"
+        className="text-text-faint flex size-11 flex-none cursor-grab touch-none items-center justify-center"
         {...handleProps}
       >
         <GripVertical size={iconSize.sm} aria-hidden />

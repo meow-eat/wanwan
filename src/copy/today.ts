@@ -4,6 +4,7 @@ export const today = {
   todoTitle: "To-do",
   todoProgress: (done: number, total: number) => `To-do · ${done} of ${total}`,
   allDay: "All day",
+  until: "Until",
   justMe: "Just me",
   emptyTitle: "A clear day",
   emptyBody: "Nothing planned for today. Add an event or a small to-do to get going.",
