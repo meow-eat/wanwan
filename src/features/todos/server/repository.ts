@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, between, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import { todos } from "@/db/schema";
 import type { Tx } from "@/db/scope";
@@ -54,6 +54,19 @@ export async function selectOne(tx: Tx, userId: string, id: string) {
 
 export function countOnDay(tx: Tx, userId: string, date: PlainDate) {
   return tx.$count(todos, and(mine(userId), eq(todos.date, date)));
+}
+
+/** How many to-dos each day of the range has, and how many are ticked. Days with none are left out. */
+export function countByDay(tx: Tx, userId: string, from: PlainDate, to: PlainDate) {
+  return tx
+    .select({
+      date: todos.date,
+      total: sql<number>`count(*)`.mapWith(Number),
+      done: sql<number>`count(${todos.doneAt})`.mapWith(Number),
+    })
+    .from(todos)
+    .where(and(mine(userId), between(todos.date, from, to)))
+    .groupBy(todos.date);
 }
 
 /** One past the last place of the day, so a new to-do goes to the bottom. */

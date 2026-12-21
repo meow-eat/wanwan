@@ -1,5 +1,6 @@
 import { config } from "@/config";
 
+import { calendar } from "./calendar";
 import { categories } from "./categories";
 import { events } from "./events";
 import { lifecycle } from "./group-lifecycle";
@@ -9,6 +10,7 @@ import { profile } from "./profile";
 import { settings } from "./settings";
 import { specialDays } from "./special-days";
 import { today, todos } from "./today";
+import { welcome } from "./welcome";
 
 export const copy = {
   appName: "Wanwan",
@@ -16,6 +18,7 @@ export const copy = {
   specialDays,
   events,
   today,
+  calendar,
   todos,
   tagline: "Plan your days, alone or together.",
   nav: {
@@ -150,14 +153,7 @@ export const copy = {
     body: "Use your recovery code to set a new password.",
     submit: "Set new password",
   },
-  welcome: {
-    title: "How will you use Wanwan?",
-    body: "Pick where to start. You can do the others anytime.",
-    solo: { title: "Just for me", body: "Your calendar, to-dos and plans" },
-    friends: { title: "With friends or family", body: "Make a group, vote on dates, split bills" },
-    person: { title: "With my person", body: "Optional. Add one special person" },
-    skip: "Skip for now",
-  },
+  welcome,
   home: {
     greeting: (name: string) => `Hi ${name}`,
     settings: "Settings",

@@ -8,6 +8,7 @@ export const today = {
   justMe: "Just me",
   emptyTitle: "A clear day",
   emptyBody: "Nothing planned for today. Add an event or a small to-do to get going.",
+  emptyBodyOtherDay: "Nothing planned for this day yet.",
   addEvent: "Add an event",
 } as const;
 

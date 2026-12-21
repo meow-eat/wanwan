@@ -37,13 +37,32 @@ export async function loadToday(tx: Tx, viewer: TodoViewer, now: Date) {
   return (await repo.selectDay(tx, viewer.id, today)).map(toTodoView);
 }
 
+/** The to-dos of one day. Asking for today carries the unfinished ones over first. */
+export async function todosOfDay(tx: Tx, viewer: TodoViewer, date: PlainDate, now: Date) {
+  if (date === plainDateIn(now, viewer.timezone)) return loadToday(tx, viewer, now);
+  return (await repo.selectDay(tx, viewer.id, date)).map(toTodoView);
+}
+
+/**
+ * To-do counts per day for the calendar. Unfinished to-dos are carried over first, or the calendar
+ * opened before Today would still count them on the day they were left.
+ */
+export async function todoCountsBetween(
+  tx: Tx,
+  viewer: TodoViewer,
+  range: { from: PlainDate; to: PlainDate },
+  now: Date,
+) {
+  await repo.carryOverTo(tx, viewer.id, plainDateIn(now, viewer.timezone), now);
+  return repo.countByDay(tx, viewer.id, range.from, range.to);
+}
+
 export async function listTodos(db: Db, viewer: TodoViewer, date: PlainDate, now: Date) {
   return scoped(
     db,
     viewer.id,
     async (tx) => {
-      if (date === plainDateIn(now, viewer.timezone)) return loadToday(tx, viewer, now);
-      return (await repo.selectDay(tx, viewer.id, date)).map(toTodoView);
+      return todosOfDay(tx, viewer, date, now);
     },
     now,
   );

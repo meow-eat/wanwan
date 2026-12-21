@@ -13,13 +13,19 @@ import type { TodoSaved } from "./use-todo-form";
 
 export type TodoSheetState = { kind: "add" } | { kind: "edit"; todo: TodoView } | null;
 
-type Props = { state: TodoSheetState; today: string; onClose: () => void };
+type Props = {
+  state: TodoSheetState;
+  today: string;
+  /** The day of the list the sheet was opened from. */
+  day: string;
+  onClose: () => void;
+};
 
 /**
  * The add and edit sheet over Today. It is mounted only while open, so each opening starts with a
  * fresh form. After a save the page is read again, so the list and the counts are the server's.
  */
-export function TodoSheet({ state, today, onClose }: Props) {
+export function TodoSheet({ state, today, day, onClose }: Props) {
   const router = useRouter();
   const toast = useToast();
   if (!state) return null;
@@ -32,14 +38,13 @@ export function TodoSheet({ state, today, onClose }: Props) {
 
   function saved({ todo, created }: TodoSaved) {
     // On another day it is not in today's list, so say where it went.
-    if (todo.date !== today && created)
-      toast(copy.todos.addedFor(formatPlainDay(todo.date, today)));
+    if (todo.date !== day && created) toast(copy.todos.addedFor(formatPlainDay(todo.date, today)));
     finish();
   }
 
   return (
     <Sheet open onClose={onClose} title={existing ? copy.todos.editTitle : copy.todos.newTitle}>
-      <TodoForm existing={existing} today={today} onSaved={saved} onDeleted={finish} />
+      <TodoForm existing={existing} today={today} day={day} onSaved={saved} onDeleted={finish} />
     </Sheet>
   );
 }

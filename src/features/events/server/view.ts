@@ -111,6 +111,8 @@ export function toOccurrenceView(row: EventRow, occurrence: Occurrence, userId: 
     title: row.title,
     groupId: row.groupId,
     groupName: row.groupName,
+    groupKind: row.groupKind,
+    groupColor: row.groupId ? groupColorOf(row.groupColor) : null,
     category: categoryOf(row),
     isMine: row.ownerId === userId,
     hidden: row.hidden,

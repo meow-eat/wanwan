@@ -24,6 +24,8 @@ type Props = {
   /** Present when editing. */
   existing?: TodoView;
   today: string;
+  /** The day a new to-do starts on. */
+  day: string;
   onSaved: (saved: TodoSaved) => void;
   onDeleted: () => void;
 };
@@ -44,9 +46,9 @@ function earliestDay(existingDate: string | undefined, today: string) {
 }
 
 /** One form for a new to-do and for editing one, as the design has one layout for both. */
-export function TodoForm({ existing, today, onSaved, onDeleted }: Props) {
+export function TodoForm({ existing, today, day, onSaved, onDeleted }: Props) {
   const t = copy.todos;
-  const form = useTodoForm(existing, today, onSaved);
+  const form = useTodoForm(existing, day, onSaved);
   const message = form.error ? errorMessage(form.error) : undefined;
 
   return (

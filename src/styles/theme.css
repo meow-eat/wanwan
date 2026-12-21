@@ -44,6 +44,10 @@
   --color-cat-eat-bar: #F0A27A; /* Category Eat bar beside an event on Today */
   --color-cat-travel-bar: #5FB38C; /* Category Travel bar beside an event on Today */
   --color-cat-activity-bar: #E88A86; /* Category Activity bar beside an event on Today */
+  --color-cal-mine: #4A90D9; /* Calendar colour of personal events */
+  --color-cal-special: #D4A017; /* Calendar colour of special days */
+  --color-cal-mine-soft: #E4EFFA; /* Block of a blue event in the Day view (CalDay) */
+  --color-cal-purple-soft: #EFEBFB; /* Block of a purple event in the Day view (CalDay) */
   --color-group-duo: #E58B88; /* Duo colour */
   --color-group-purple: #7C6CD0; /* Group colour option */
   --color-group-blue: #4A90D9; /* Group colour option */

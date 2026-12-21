@@ -38,6 +38,11 @@ export const routes = {
   event: (id: string) => `/events/${id}`,
   editEvent: (id: string) => `/events/${id}/edit`,
   groupMemories: (id: string) => `/groups/${id}/memories`,
+  /** The home page showing another day of the week. */
+  homeOn: (date: string) => `/?date=${date}`,
+  calendar: (view: "day" | "week" | "month", date?: string) =>
+    date ? `/calendar/${view}?date=${date}` : `/calendar/${view}`,
+  newEventOn: (date: string) => `/events/new?date=${date}`,
 } as const;
 
 export const apiRoutes = {
