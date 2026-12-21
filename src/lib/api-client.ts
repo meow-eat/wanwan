@@ -50,6 +50,7 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   GROUP_LIMIT: () => copy.errors.groupLimit,
   CATEGORY_LIMIT: () => copy.errors.categoryLimit,
   SPECIAL_DAY_LIMIT: () => copy.errors.specialDayLimit,
+  TODO_LIMIT: () => copy.errors.todoLimit,
   CONFLICT: () => copy.errors.conflict,
   GROUP_FULL: () => copy.errors.groupFull,
   HAS_PERSON: () => copy.errors.hasPerson,

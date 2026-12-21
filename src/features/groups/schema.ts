@@ -3,6 +3,7 @@ import { z } from "zod";
 import { config } from "@/config";
 import { unpairWord } from "@/domain/duo";
 import { groupColors } from "@/domain/enums";
+import { fitsIn } from "@/lib/char-count";
 import { updatedAtField } from "@/lib/updated-at";
 
 /** Error messages are keys of `copy.fieldErrors`. */
@@ -10,8 +11,7 @@ const name = z
   .string("required")
   .trim()
   .min(1, "required")
-  // Counted in characters, not UTF-16 units, so emoji are not counted twice.
-  .refine((value) => [...value].length <= config.group.nameMax, "groupNameLong");
+  .refine(fitsIn(config.group.nameMax), "groupNameLong");
 
 const color = z.enum(groupColors, "invalid");
 
@@ -19,7 +19,7 @@ const color = z.enum(groupColors, "invalid");
 const partnerNickname = z
   .string("invalid")
   .trim()
-  .refine((value) => [...value].length <= config.nickname.max, "nicknameLong")
+  .refine(fitsIn(config.nickname.max), "nicknameLong")
   .transform((value) => value || null);
 
 export const createGroupSchema = z.object({ name, color: color.default(groupColors[0]) });

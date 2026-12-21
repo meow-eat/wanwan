@@ -64,6 +64,9 @@ export const apiRoutes = {
   category: (id: string) => `/api/categories/${id}`,
   specialDays: "/api/special-days",
   specialDay: (id: string) => `/api/special-days/${id}`,
+  todos: "/api/todos",
+  todosOrder: "/api/todos/order",
+  todo: (id: string) => `/api/todos/${id}`,
   events: "/api/events",
   event: (id: string) => `/api/events/${id}`,
 } as const;

@@ -2,6 +2,7 @@
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { FormActions } from "@/components/ui/FormActions";
 import { FormField } from "@/components/ui/FormField";
 import { Input, Textarea } from "@/components/ui/Input";
 import { copy } from "@/copy";
@@ -84,13 +85,19 @@ export function EventForm(props: Props) {
             />
           )}
         </FormField>
-        <Button type="submit" disabled={form.busy}>
-          {existing ? t.saveChanges : t.save}
-        </Button>
+        <FormActions>
+          <Button type="submit" disabled={form.busy}>
+            {existing ? t.saveChanges : t.save}
+          </Button>
+          {existing && (
+            <DeleteEventSection
+              id={existing.id}
+              title={values.title}
+              frequency={existing.repeatWord}
+            />
+          )}
+        </FormActions>
       </form>
-      {existing && (
-        <DeleteEventSection id={existing.id} title={values.title} frequency={existing.repeatWord} />
-      )}
     </div>
   );
 }

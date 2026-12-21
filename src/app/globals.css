@@ -10,6 +10,7 @@
   --radius-icon: 14px;
   --radius-button: 18px;
   --radius-card: 22px;
+  --radius-slot: 20px;
   --radius-nav: 28px;
 
   --text-meta: 0.75rem;
@@ -34,6 +35,9 @@
   --spacing-auth: 30px;
   --spacing-button-y: 15px;
   --spacing-row-min: 58px;
+  --spacing-todo-row: 46px;
+  --spacing-event-bar: 34px;
+  --spacing-fab: 56px;
   --spacing-avatar: 46px;
   --spacing-qr: 200px;
   --spacing-avatar-lg: 112px;

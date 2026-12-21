@@ -121,22 +121,32 @@ export async function deleteSpecialDay(db: Db, userId: string, id: string, now: 
 /**
  * The special days that fall on `from`..`to`, for the calendar and Today (#28, #30). They are
  * information only: never an event, never busy. The range is cut like an event window so one
- * request cannot ask for centuries.
+ * request cannot ask for centuries. Takes the open transaction so Today reads them in its own.
  */
+export async function specialDaysInRange(
+  tx: Tx,
+  visible: Scope,
+  userId: string,
+  range: { from: PlainDate; to: PlainDate },
+) {
+  const { from, to } = range;
+  if (to < from || daysBetween(from, to) >= config.event.maxWindowDays) {
+    throw new AppError("VALIDATION", { fields: { to: "invalid" } });
+  }
+  // Only the list: the duo lookup in `listSpecialDays` is for the form, and would be a wasted query.
+  const days = await repo.selectReadable(tx, visible, userId);
+  return days
+    .flatMap(({ id, kind, name, date, repeat }) =>
+      specialDayDates({ date, repeat }, from, to).map((day) => ({ id, kind, name, date: day })),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+}
+
 export async function specialDaysBetween(
   db: Db,
   userId: string,
   range: { from: PlainDate; to: PlainDate },
   now: Date,
 ) {
-  const { from, to } = range;
-  if (to < from || daysBetween(from, to) >= config.event.maxWindowDays) {
-    throw new AppError("VALIDATION", { fields: { to: "invalid" } });
-  }
-  const { days } = await listSpecialDays(db, userId, now);
-  return days
-    .flatMap(({ id, kind, name, date, repeat }) =>
-      specialDayDates({ date, repeat }, from, to).map((day) => ({ id, kind, name, date: day })),
-    )
-    .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  return scoped(db, userId, (tx, visible) => specialDaysInRange(tx, visible, userId, range), now);
 }

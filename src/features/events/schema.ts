@@ -5,6 +5,7 @@ import { repeatFrequencies } from "@/domain/enums";
 import { endsBeforeStart, toEventTime } from "@/domain/event-time";
 import { isPlainDate } from "@/domain/plain-date";
 import { isValidTimezone } from "@/domain/timezone";
+import { fitsIn } from "@/lib/char-count";
 import { updatedAtField } from "@/lib/updated-at";
 import { isWebUrl } from "@/lib/web-url";
 
@@ -18,14 +19,12 @@ const date = z
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 const time = z.string("invalid").regex(CLOCK, "invalid");
 
-const lengthOf = (value: string) => [...value].length;
-
 const title = z
   .string("required")
   .trim()
   .min(1, "required")
   // Counted in characters, not UTF-16 units, so Thai and emoji are not counted twice.
-  .refine((value) => lengthOf(value) <= config.event.titleMax, "eventTitleLong");
+  .refine(fitsIn(config.event.titleMax), "eventTitleLong");
 
 /** Missing, null and blank all mean "none", so the form can send whatever the field holds. */
 const optionalText = (max: number, tooLong: "eventNoteLong" | "eventPlaceLong" | "eventLinkLong") =>
@@ -33,7 +32,7 @@ const optionalText = (max: number, tooLong: "eventNoteLong" | "eventPlaceLong" |
     .string("invalid")
     .nullish()
     .transform((value) => (value ?? "").trim())
-    .refine((value) => lengthOf(value) <= max, tooLong)
+    .refine(fitsIn(max), tooLong)
     .transform((value) => (value === "" ? null : value));
 
 const link = optionalText(config.event.linkMax, "eventLinkLong").refine(

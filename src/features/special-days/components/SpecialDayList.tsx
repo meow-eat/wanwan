@@ -17,8 +17,17 @@ export type SpecialDayItem = {
   repeat: SpecialDayRepeat;
 };
 
-/** An anniversary is gold like on the calendar; the other kinds sit on a white card, as the design draws them. */
-function Row({ day }: { day: SpecialDayItem }) {
+/**
+ * An anniversary is gold like on the calendar; the other kinds sit on a white card, as the design
+ * draws them. The line under the name is the caller's: the list says when, Today says what kind.
+ */
+export function SpecialDayRow({
+  day,
+  subtitle,
+}: {
+  day: Pick<SpecialDayItem, "id" | "kind" | "name">;
+  subtitle: string;
+}) {
   const { icon: Icon, tile } = kindStyle[day.kind];
   const gold = day.kind === "anniversary";
   return (
@@ -35,7 +44,7 @@ function Row({ day }: { day: SpecialDayItem }) {
       <span className="min-w-0 flex-1">
         <span className="text-row block truncate font-extrabold">{day.name}</span>
         <span className={cn("text-meta block", gold ? "text-warning-text" : "text-text-muted")}>
-          {describeSpecialDay(day)}
+          {subtitle}
         </span>
       </span>
     </Link>
@@ -47,7 +56,7 @@ export function SpecialDayList({ days }: { days: SpecialDayItem[] }) {
     <ul aria-label={copy.specialDays.title} className="flex flex-col gap-2.5">
       {days.map((day) => (
         <li key={day.id}>
-          <Row day={day} />
+          <SpecialDayRow day={day} subtitle={describeSpecialDay(day)} />
         </li>
       ))}
     </ul>

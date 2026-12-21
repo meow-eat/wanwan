@@ -1,0 +1,121 @@
+import "server-only";
+
+import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+
+import { todos } from "@/db/schema";
+import type { Tx } from "@/db/scope";
+import type { PlainDate } from "@/domain/plain-date";
+
+/** What a screen needs. The owner column is never sent: a to-do is always the viewer's own. */
+const columns = {
+  id: todos.id,
+  date: todos.date,
+  title: todos.title,
+  doneAt: todos.doneAt,
+  sort: todos.sort,
+  carriedDays: todos.carriedDays,
+};
+
+// Every query names the user as well as relying on row level security, so a missing policy
+// cannot show someone else's to-do (decisions/005).
+const mine = (userId: string) => eq(todos.userId, userId);
+
+/**
+ * Moves every unfinished to-do from an earlier day to `today` in one statement. `carried_days`
+ * adds the days moved, counting from the day it was first planned, so opening Today twice changes
+ * nothing. The same rule is `carryOverUpdates` in `src/domain`; a test keeps the two equal.
+ */
+export async function carryOverTo(tx: Tx, userId: string, today: PlainDate, now: Date) {
+  await tx
+    .update(todos)
+    .set({
+      date: today,
+      carriedDays: sql`${todos.carriedDays} + (${today}::date - ${todos.date})`,
+      updatedAt: now,
+    })
+    .where(and(mine(userId), isNull(todos.doneAt), lt(todos.date, today)));
+}
+
+export function selectDay(tx: Tx, userId: string, date: PlainDate) {
+  return tx
+    .select(columns)
+    .from(todos)
+    .where(and(mine(userId), eq(todos.date, date)))
+    .orderBy(asc(todos.sort), asc(todos.createdAt), asc(todos.id));
+}
+
+export async function selectOne(tx: Tx, userId: string, id: string) {
+  const [row] = await tx
+    .select(columns)
+    .from(todos)
+    .where(and(mine(userId), eq(todos.id, id)));
+  return row;
+}
+
+export function countOnDay(tx: Tx, userId: string, date: PlainDate) {
+  return tx.$count(todos, and(mine(userId), eq(todos.date, date)));
+}
+
+/** One past the last place of the day, so a new to-do goes to the bottom. */
+export async function nextSort(tx: Tx, userId: string, date: PlainDate) {
+  const [row] = await tx
+    .select({ next: sql<number>`coalesce(max(${todos.sort}) + 1, 0)`.mapWith(Number) })
+    .from(todos)
+    .where(and(mine(userId), eq(todos.date, date)));
+  return row?.next ?? 0;
+}
+
+export async function insertTodo(
+  tx: Tx,
+  userId: string,
+  values: { title: string; date: PlainDate; sort: number },
+) {
+  const [row] = await tx
+    .insert(todos)
+    .values({ userId, ...values })
+    .returning(columns);
+  if (!row) throw new Error("To-do insert returned nothing");
+  return row;
+}
+
+export async function updateTodo(
+  tx: Tx,
+  userId: string,
+  id: string,
+  changes: { title?: string; date?: PlainDate; sort?: number; doneAt?: Date | null },
+  now: Date,
+) {
+  const [row] = await tx
+    .update(todos)
+    .set({ ...changes, updatedAt: now })
+    .where(and(mine(userId), eq(todos.id, id)))
+    .returning(columns);
+  return row;
+}
+
+export async function deleteTodo(tx: Tx, userId: string, id: string) {
+  const rows = await tx
+    .delete(todos)
+    .where(and(mine(userId), eq(todos.id, id)))
+    .returning({ id: todos.id });
+  return rows.length > 0;
+}
+
+/** Gives each id its place in the list with one statement, not one per to-do. */
+export async function setOrder(
+  tx: Tx,
+  userId: string,
+  date: PlainDate,
+  ids: readonly string[],
+  now: Date,
+) {
+  if (ids.length === 0) return;
+  const place = sql.join(
+    ids.map((id, index) => sql`when ${id}::uuid then ${index}::int`),
+    sql` `,
+  );
+  await tx
+    .update(todos)
+    .set({ sort: sql`case ${todos.id} ${place} end`, updatedAt: now })
+    .where(and(mine(userId), eq(todos.date, date), inArray(todos.id, [...ids])));
+}
