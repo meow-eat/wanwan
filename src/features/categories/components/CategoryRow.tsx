@@ -1,11 +1,10 @@
 "use client";
 
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import Link from "next/link";
 
 import { iconSize } from "@/components/ui/icon-size";
+import { useSortableRow } from "@/components/ui/Sortable";
 import { copy } from "@/copy";
 import { cn } from "@/lib/cn";
 
@@ -17,20 +16,12 @@ type Props = { category: CategoryItem; canEdit: boolean; href: string };
 
 const rowBody = "flex min-h-row-min min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left";
 
-/**
- * The row opens the edit page. The grip is the only part that starts a drag, with its own
- * `touch-action: none`, so the rest of the row still scrolls the page on a phone.
- */
+/** The row opens the edit page. The grip is the only part that starts a drag. */
 export function CategoryRow({ category, canEdit, href }: Props) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: category.id, disabled: !canEdit });
+  const { rowRef, rowStyle, isDragging, handleRef, handleProps } = useSortableRow(
+    category.id,
+    !canEdit,
+  );
   const body = (
     <>
       <CategoryIcon color={category.color} />
@@ -40,9 +31,8 @@ export function CategoryRow({ category, canEdit, href }: Props) {
   );
   return (
     <li
-      ref={setNodeRef}
-      // Up and down only: the list never moves sideways.
-      style={{ transform: CSS.Transform.toString(transform && { ...transform, x: 0 }), transition }}
+      ref={rowRef}
+      style={rowStyle}
       className={cn(
         "border-divider bg-surface relative flex min-h-row-min items-center not-first:border-t",
         isDragging && "border-border z-10 border",
@@ -58,11 +48,10 @@ export function CategoryRow({ category, canEdit, href }: Props) {
       {canEdit && (
         <button
           type="button"
-          ref={setActivatorNodeRef}
+          ref={handleRef}
           aria-label={copy.categories.reorder(category.name)}
           className="size-touch text-text-faint flex flex-none cursor-grab touch-none items-center justify-center"
-          {...attributes}
-          {...listeners}
+          {...handleProps}
         >
           <GripVertical size={iconSize.md} aria-hidden />
         </button>

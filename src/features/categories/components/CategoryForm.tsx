@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DeleteAction } from "@/components/ui/DeleteAction";
+import { FormActions } from "@/components/ui/FormActions";
 import { FormField } from "@/components/ui/FormField";
 import { iconSize } from "@/components/ui/icon-size";
 import { Input } from "@/components/ui/Input";
@@ -122,11 +123,13 @@ export function CategoryForm({ category, groupId }: Props) {
           <CategoryColorPicker name="color" value={color} onChange={setColor} />
           {category && <UsedBy category={category} />}
         </Card>
-        <Button type="submit" disabled={busy}>
-          {category ? t.saveChanges : t.add}
-        </Button>
+        <FormActions>
+          <Button type="submit" disabled={busy}>
+            {category ? t.saveChanges : t.add}
+          </Button>
+          {category && <DeleteSection category={category} back={back} />}
+        </FormActions>
       </form>
-      {category && <DeleteSection category={category} back={back} />}
     </div>
   );
 }

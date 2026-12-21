@@ -3,6 +3,7 @@ import { z } from "zod";
 import { config } from "@/config";
 import { specialDayKinds, specialDayRepeats } from "@/domain/enums";
 import { isPlainDate } from "@/domain/plain-date";
+import { fitsIn } from "@/lib/char-count";
 import { updatedAtField } from "@/lib/updated-at";
 
 /** Error messages are keys of `copy.fieldErrors`. */
@@ -10,8 +11,7 @@ const name = z
   .string("required")
   .trim()
   .min(1, "required")
-  // Counted in characters, not UTF-16 units, so Thai and emoji are not counted twice.
-  .refine((value) => [...value].length <= config.specialDay.nameMax, "specialDayNameLong");
+  .refine(fitsIn(config.specialDay.nameMax), "specialDayNameLong");
 
 const date = z
   .string("required")

@@ -191,8 +191,16 @@ function assertWindowIsShort({ from, to }: ListEventsInput) {
   }
 }
 
-/** Every occurrence in the window, as the viewer sees the days. All-day comes first within a day. */
-export async function listEvents(db: Db, viewer: Viewer, input: ListEventsInput, now: Date) {
+/**
+ * Every occurrence in the window, as the viewer sees the days. All-day comes first within a day.
+ * Takes the open transaction so Today can read events in the same one as its to-dos.
+ */
+export async function occurrencesFor(
+  tx: Tx,
+  visible: Scope,
+  viewer: Viewer,
+  input: ListEventsInput,
+) {
   assertWindowIsShort(input);
   const timeZone = viewer.timezone;
   const window = {
@@ -203,12 +211,7 @@ export async function listEvents(db: Db, viewer: Viewer, input: ListEventsInput,
     // The end day of a repeat is stored as the first instant of that day, so one day of slack.
     repeatEndedBefore: new Date(startOfDayIn(input.from, timeZone).getTime() - 2 * DAY_MS),
   };
-  const rows = await scoped(
-    db,
-    viewer.id,
-    (tx, visible) => repo.selectEventsInWindow(tx, visible, viewer.id, window, input.groupId),
-    now,
-  );
+  const rows = await repo.selectEventsInWindow(tx, visible, viewer.id, window, input.groupId);
   const days = { from: input.from, to: input.to, timeZone };
   return rows
     .flatMap((row) =>
@@ -225,4 +228,8 @@ export async function listEvents(db: Db, viewer: Viewer, input: ListEventsInput,
         a.view.title.localeCompare(b.view.title),
     )
     .map(({ view }) => view);
+}
+
+export async function listEvents(db: Db, viewer: Viewer, input: ListEventsInput, now: Date) {
+  return scoped(db, viewer.id, (tx, visible) => occurrencesFor(tx, visible, viewer, input), now);
 }

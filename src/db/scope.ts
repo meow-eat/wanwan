@@ -88,9 +88,10 @@ export function scoped<T>(
   now: Date,
 ) {
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
-
-    await tx.execute(sql`select set_config('app.now', ${now.toISOString()}, true)`);
+    // One statement, not two: Today is held to a small number of queries.
+    await tx.execute(
+      sql`select set_config('app.user_id', ${userId}, true), set_config('app.now', ${now.toISOString()}, true)`,
+    );
     return run(tx, scope(userId, now));
   });
 }

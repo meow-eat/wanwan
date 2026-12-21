@@ -38,12 +38,21 @@ function dayOf(value: Date, timeZone: string, withYear: boolean) {
 const clock = (value: Date, timeZone: string) =>
   new Intl.DateTimeFormat(LOCALE, { ...clockOptions, timeZone }).format(value);
 
+/** "10:00" for an instant, as the viewer's zone reads it (Today shows only the start). */
+export const formatClock = clock;
+
 /** A plain date has no zone: read it as UTC so the viewer's zone cannot move it. */
 const plainDayAt = (value: string, withYear: boolean) =>
   dayOf(new Date(`${value}T00:00:00Z`), "UTC", withYear);
 
 const range = (first: string, last: string, joiner: string) =>
   first === last ? first : `${first}${joiner}${last}`;
+
+/** "Dec 22": a day with no weekday and no year, for "Today, Dec 22". */
+export const formatPlainMonthDay = (value: string) =>
+  new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", month: "short", day: "numeric" }).format(
+    new Date(`${value}T00:00:00Z`),
+  );
 
 /** The day of one plain date, for a form field ("Sat, Dec 19"). */
 export function formatPlainDay(value: string, today: string) {

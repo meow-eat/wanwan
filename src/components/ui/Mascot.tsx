@@ -3,6 +3,7 @@ import Image from "next/image";
 const mascots = {
   wave: "M01-shiba-wave",
   calendar: "M02-fox-calendar",
+  checklist: "M10-shiba-checklist",
   sleeping: "M05-seal-sleeping",
   party: "M06-seal-party",
   squeezed: "M09-bear-squeezed-door",

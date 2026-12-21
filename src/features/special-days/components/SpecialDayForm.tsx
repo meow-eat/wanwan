@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ChoiceChips } from "@/components/ui/ChoiceChips";
+import { FormActions } from "@/components/ui/FormActions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Segmented } from "@/components/ui/Segmented";
@@ -93,11 +94,13 @@ export function SpecialDayForm({ existing, hasPerson, today }: Props) {
             />
           )}
           <RemindRow />
-          <Button type="submit" disabled={form.busy} className="mt-auto">
-            {existing ? t.saveChanges : t.save}
-          </Button>
+          <FormActions className="mt-auto">
+            <Button type="submit" disabled={form.busy}>
+              {existing ? t.saveChanges : t.save}
+            </Button>
+            {existing && <DeleteSpecialDay id={existing.id} name={existing.name} />}
+          </FormActions>
         </form>
-        {existing && <DeleteSpecialDay id={existing.id} name={existing.name} />}
       </div>
     </>
   );

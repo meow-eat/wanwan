@@ -1,0 +1,163 @@
+import "server-only";
+
+import { config } from "@/config";
+import type { Db } from "@/db/client";
+import { lockOwner } from "@/db/lock-owner";
+import { scoped, type Tx } from "@/db/scope";
+import type { PlainDate } from "@/domain/plain-date";
+import { plainDateIn } from "@/domain/zoned-time";
+import { AppError } from "@/lib/errors";
+import { isUuid } from "@/lib/uuid";
+
+import type { CreateTodoInput, ReorderTodosInput, UpdateTodoInput } from "../schema";
+import * as repo from "./repository";
+
+/** Who is asking, and in which zone "today" is counted (the setting, never a value from the client). */
+export interface TodoViewer {
+  id: string;
+  timezone: string;
+}
+
+type Row = NonNullable<Awaited<ReturnType<typeof repo.selectOne>>>;
+
+/** `doneAt` becomes a plain yes or no: the time of ticking is not shown anywhere. */
+export function toTodoView({ id, date, title, doneAt, carriedDays }: Row) {
+  return { id, date, title, done: doneAt !== null, carriedDays };
+}
+
+export type TodoView = ReturnType<typeof toTodoView>;
+
+/**
+ * Today's to-dos. Opening Today is what moves unfinished ones from earlier days, so this is a
+ * write on read (SPEC, Daily to-do); it is one statement and does nothing the second time.
+ */
+export async function loadToday(tx: Tx, viewer: TodoViewer, now: Date) {
+  const today = plainDateIn(now, viewer.timezone);
+  await repo.carryOverTo(tx, viewer.id, today, now);
+  return (await repo.selectDay(tx, viewer.id, today)).map(toTodoView);
+}
+
+export async function listTodos(db: Db, viewer: TodoViewer, date: PlainDate, now: Date) {
+  return scoped(
+    db,
+    viewer.id,
+    async (tx) => {
+      if (date === plainDateIn(now, viewer.timezone)) return loadToday(tx, viewer, now);
+      return (await repo.selectDay(tx, viewer.id, date)).map(toTodoView);
+    },
+    now,
+  );
+}
+
+/**
+ * The limit counts to-dos on the day they are added to. Two requests adding the last place at once
+ * must not both pass, so the person's row is locked first.
+ */
+async function assertRoomOn(tx: Tx, userId: string, date: PlainDate) {
+  await lockOwner(tx, { userId });
+  if ((await repo.countOnDay(tx, userId, date)) >= config.todo.maxPerDay) {
+    throw new AppError("TODO_LIMIT");
+  }
+}
+
+export async function createTodo(db: Db, viewer: TodoViewer, input: CreateTodoInput, now: Date) {
+  return scoped(
+    db,
+    viewer.id,
+    async (tx) => {
+      await assertRoomOn(tx, viewer.id, input.date);
+      const sort = await repo.nextSort(tx, viewer.id, input.date);
+      return toTodoView(await repo.insertTodo(tx, viewer.id, { ...input, sort }));
+    },
+    now,
+  );
+}
+
+/** A to-do that is not the viewer's is a 404, the same as one that does not exist. */
+async function requireTodo(tx: Tx, userId: string, id: string) {
+  const row = isUuid(id) ? await repo.selectOne(tx, userId, id) : undefined;
+  if (!row) throw new AppError("NOT_FOUND");
+  return row;
+}
+
+export async function getTodo(db: Db, viewer: TodoViewer, id: string, now: Date) {
+  return scoped(db, viewer.id, async (tx) => toTodoView(await requireTodo(tx, viewer.id, id)), now);
+}
+
+/** Ticking keeps the time of the first tick, so ticking twice does not move it. */
+function doneAtFor(current: Date | null, done: boolean | undefined, now: Date) {
+  if (done === undefined) return {};
+  return { doneAt: done ? (current ?? now) : null };
+}
+
+export async function updateTodo(
+  db: Db,
+  viewer: TodoViewer,
+  id: string,
+  input: UpdateTodoInput,
+  now: Date,
+) {
+  return scoped(
+    db,
+    viewer.id,
+    async (tx) => {
+      const current = await requireTodo(tx, viewer.id, id);
+      const moves = input.date !== undefined && input.date !== current.date;
+      // On the new day it goes to the bottom of that day's list.
+      if (moves) await assertRoomOn(tx, viewer.id, input.date!);
+      const changes = {
+        ...(input.title === undefined ? {} : { title: input.title }),
+        ...(moves
+          ? {
+              date: input.date!,
+              sort: await repo.nextSort(tx, viewer.id, input.date!),
+              // A day chosen on purpose is a fresh plan, so the "from N days ago" count starts again.
+              carriedDays: 0,
+            }
+          : {}),
+        ...doneAtFor(current.doneAt, input.done, now),
+      };
+      return toTodoView((await repo.updateTodo(tx, viewer.id, id, changes, now))!);
+    },
+    now,
+  );
+}
+
+export async function deleteTodo(db: Db, viewer: TodoViewer, id: string, now: Date) {
+  return scoped(
+    db,
+    viewer.id,
+    async (tx) => {
+      await requireTodo(tx, viewer.id, id);
+      await repo.deleteTodo(tx, viewer.id, id);
+    },
+    now,
+  );
+}
+
+/**
+ * Saves the order the person dragged to. The ids must be exactly the to-dos of that day: if
+ * another device added or removed one meanwhile, the list on screen is out of date, so it is a
+ * conflict and nothing is saved.
+ */
+export async function reorderTodos(
+  db: Db,
+  viewer: TodoViewer,
+  input: ReorderTodosInput,
+  now: Date,
+) {
+  return scoped(
+    db,
+    viewer.id,
+    async (tx) => {
+      const day = await repo.selectDay(tx, viewer.id, input.date);
+      const known = new Set(day.map((row) => row.id));
+      if (known.size !== input.ids.length || !input.ids.every((id) => known.has(id))) {
+        throw new AppError("CONFLICT");
+      }
+      await repo.setOrder(tx, viewer.id, input.date, input.ids, now);
+      return (await repo.selectDay(tx, viewer.id, input.date)).map(toTodoView);
+    },
+    now,
+  );
+}

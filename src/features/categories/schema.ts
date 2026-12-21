@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { config } from "@/config";
 import { categoryColors } from "@/domain/enums";
+import { fitsIn } from "@/lib/char-count";
 import { updatedAtField } from "@/lib/updated-at";
 
 /** Error messages are keys of `copy.fieldErrors`. */
@@ -10,7 +11,7 @@ const name = z
   .trim()
   .min(1, "required")
   // Counted in characters, not UTF-16 units, so Thai and emoji are not counted twice.
-  .refine((value) => [...value].length <= config.category.nameMax, "categoryNameLong");
+  .refine(fitsIn(config.category.nameMax), "categoryNameLong");
 
 const color = z.enum(categoryColors, "invalid");
 

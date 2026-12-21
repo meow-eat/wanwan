@@ -7,8 +7,8 @@ import { categories, events, users } from "@/db/schema";
 import { scoped } from "@/db/scope";
 import { createCategory } from "@/features/categories/server/service";
 import { deleteGroup, leaveGroup } from "@/features/groups/server/service";
-import { AppError } from "@/lib/errors";
 import { clearCrew, days, makeDuo, makeUser, MARCH_1, seedCrew } from "@/test/groups";
+import { codeOf, viewerOf } from "@/test/helpers";
 import { owner } from "@/test/owner-db";
 
 import { createEventSchema, updateEventSchema } from "../schema";
@@ -28,13 +28,6 @@ let pim: Viewer;
 let nook: Viewer;
 let mew: Viewer;
 let crew: string;
-
-const viewerOf = (id: string, over: Partial<Viewer> = {}): Viewer => ({
-  id,
-  timezone: "Asia/Bangkok",
-  hideByDefault: false,
-  ...over,
-});
 
 beforeEach(async () => {
   const seeded = await seedCrew();
@@ -61,16 +54,6 @@ const edit = (who: Viewer, id: string, body: object, updatedAt: string) =>
     updateEventSchema.parse({ title: "Hotpot night", startDate: "2027-03-05", ...body, updatedAt }),
     NOW,
   );
-
-async function codeOf(run: () => Promise<unknown>) {
-  try {
-    await run();
-  } catch (error) {
-    if (error instanceof AppError) return error.code;
-    throw error;
-  }
-  return "OK";
-}
 
 describe("creating", () => {
   it("makes an all-day event from only a title and a day", async () => {

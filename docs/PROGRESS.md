@@ -65,6 +65,17 @@
   each. Migrations 0015 and 0016 (row level security), decisions/015. `specialDaysBetween` is ready for #28 and #30. The calendar
   picker got a year list; `DateButton` moved to `components/ui`. Service and privacy tests are in;
   one e2e with axe (add, edit, delete, another person never sees it).
+- Done (#28, branch `m3-issue-28-today`, PR open): to-dos and Today. Backend done:
+  `GET/POST /api/todos`, `PUT /api/todos/order`, `GET/PATCH/DELETE /api/todos/:id`, carry-over
+  on opening Today, limit 100 a day, row level security (migration 0017), `getToday` (events, special days
+  of today and to-dos in one transaction), decisions/016. Service, privacy and query-count tests are in. Screens done and
+  checked by hand at 390 px (Today, clear day, Add and Edit sheet, drag and keyboard reorder with dnd-kit, shared with Categories). Today first load 188.5 KB gzip on the production build (budget 200), one e2e with axe
+  (clear day, add, tick, delete). The first-load size was measured before the last class-only style changes.
+  Open question: Today runs 7 queries including the session lookup, two over the target (decisions/016).
+- Fixed (#28): the e2e "a category can be moved with the keyboard" failed about half the time on the
+  production build, before this work too (the code before the refactor passed 3 of 8). dnd-kit drops
+  an arrow key pressed in the first moments after a pick-up; the test now waits 300 ms. People do not
+  press that fast, so the screens were not affected.
 
 ## Next
 

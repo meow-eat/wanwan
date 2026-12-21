@@ -53,6 +53,8 @@ test("add, edit, reorder and delete a category", async ({ page }) => {
   await expect(items).toHaveCount(5);
 });
 
+const KEYBOARD_PICKUP_SETTLE_MS = 300;
+
 test("a category can be moved with the keyboard", async ({ page }) => {
   await page.goto("/signup");
   await finishSignup(page, "นุ่น", "noon_categories");
@@ -65,6 +67,9 @@ test("a category can be moved with the keyboard", async ({ page }) => {
   await grip.focus();
   await page.keyboard.press("Space");
   await expect(grip).toHaveAttribute("aria-pressed", "true");
+  // dnd-kit starts listening for the arrow keys a moment after the pick-up. A key pressed before
+  // that is dropped, which made this test fail about half the time on the production build.
+  await page.waitForTimeout(KEYBOARD_PICKUP_SETTLE_MS);
   await page.keyboard.press("ArrowUp");
   // The row it moves over slides down to make room: wait for that before dropping.
   await expect(items.nth(3)).toHaveCSS("transform", /matrix\(1, 0, 0, 1, 0, [1-9]/);
