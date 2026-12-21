@@ -33,6 +33,9 @@ export const config = {
     firstDate: "2000-01-01",
     lastDate: "2100-12-31",
   },
+  // SPEC Limits: 50 special days per person and per duo. Dates outside the range are refused so a
+  // typo in the year does not put a birthday in the year 0200.
+  specialDay: { maxPerOwner: 50, nameMax: 60, firstDate: "1900-01-01", lastDate: "2100-12-31" },
   // My person: the link lasts hours, not days; shared items are kept for a while after removing.
   duo: { inviteHours: 24, keepDays: 30 },
   invite: { expiryDays: [1, 7, 30], defaultExpiryDays: 7, tokenBytes: 16 },

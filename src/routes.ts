@@ -19,6 +19,9 @@ export const routes = {
   categories: "/settings/categories",
   newCategory: "/settings/categories/new",
   category: (id: string) => `/settings/categories/${id}`,
+  specialDays: "/settings/special-days",
+  newSpecialDay: "/settings/special-days/new",
+  specialDay: (id: string) => `/settings/special-days/${id}`,
   deletedGroups: "/settings/deleted-groups",
   security: "/settings/security",
   changePassword: "/settings/security/password",
@@ -59,6 +62,8 @@ export const apiRoutes = {
   categoriesOfGroup: (groupId: string) => `/api/categories?groupId=${groupId}`,
   categoriesOrder: "/api/categories/order",
   category: (id: string) => `/api/categories/${id}`,
+  specialDays: "/api/special-days",
+  specialDay: (id: string) => `/api/special-days/${id}`,
   events: "/api/events",
   event: (id: string) => `/api/events/${id}`,
 } as const;

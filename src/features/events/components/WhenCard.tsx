@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 
+import { DateButton } from "@/components/ui/DateButton";
+import { config } from "@/config";
 import { copy } from "@/copy";
 import { addPlainDays, daysBetween } from "@/domain/plain-date";
 import { type ApiError, fieldMessage } from "@/lib/api-client";
 
 import type { EventFormValues } from "../form-values";
-import { DateButton } from "./DateButton";
+import { formatPlainDay } from "../format";
 import { TimeButton } from "./TimeButton";
 
 type Props = {
@@ -65,7 +67,10 @@ export function WhenCard({ values, set, error, today }: Props) {
           <DateButton
             label={t.startDateLabel}
             value={values.startDate}
+            text={formatPlainDay(values.startDate, today)}
             today={today}
+            min={config.event.firstDate}
+            max={config.event.lastDate}
             className={dateClass}
             onChange={(startDate) => {
               set("startDate", startDate);
@@ -89,7 +94,9 @@ export function WhenCard({ values, set, error, today }: Props) {
           <DateButton
             label={t.endDateLabel}
             value={values.endDate}
+            text={formatPlainDay(values.endDate, today)}
             today={today}
+            max={config.event.lastDate}
             min={values.startDate}
             className={dateClass}
             onChange={(endDate) => set("endDate", endDate)}

@@ -69,7 +69,7 @@ export default async function SettingsPage() {
           />
           <ListRow icon={Bell} title={t.notifications} soon />
           <ListRow icon={Tag} title={t.categories} href={routes.categories} />
-          <ListRow icon={Cake} title={t.specialDays} soon />
+          <ListRow icon={Cake} title={t.specialDays} href={routes.specialDays} />
           <ListRow
             icon={Heart}
             title={t.myPerson}

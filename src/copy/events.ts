@@ -115,6 +115,8 @@ export const events = {
   },
   noRepeat: "Doesn't repeat",
   noRepeatHint: "Just this once",
+  month: "Month",
+  year: "Year",
   prevMonth: "Previous month",
   nextMonth: "Next month",
   pickDate: "Pick a date",

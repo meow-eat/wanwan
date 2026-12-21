@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/cn";
 
 import { iconSize } from "./icon-size";
+import { MonthYearSelects } from "./MonthYearSelects";
 
 type Props = {
   value: PlainDate;
@@ -23,6 +24,8 @@ type Props = {
   /** Days outside min and max are shown but cannot be picked. */
   min: PlainDate;
   max: PlainDate;
+  /** Month and year as lists, for a date many years away such as a birthday. */
+  yearSelect?: boolean;
 };
 
 const LOCALE = "en-US";
@@ -53,7 +56,7 @@ const stepClass =
   "rounded-icon bg-surface-soft text-accent size-touch flex flex-none items-center justify-center disabled:opacity-40";
 
 /** A month grid in the app's own look: soft round days, the picked one in the main colour. */
-export function CalendarPicker({ value, onSelect, today, min, max }: Props) {
+export function CalendarPicker({ value, onSelect, today, min, max, yearSelect }: Props) {
   const [shown, setShown] = useState(monthIndex(value || today));
   const { year, month } = monthIndexParts(shown);
   const firstDate = formatPlainDate(year, month, 1);
@@ -73,9 +76,13 @@ export function CalendarPicker({ value, onSelect, today, min, max }: Props) {
         >
           <ChevronLeft size={iconSize.md} aria-hidden />
         </button>
-        <p aria-live="polite" className="text-card font-heading">
-          {monthTitle(year, month)}
-        </p>
+        {yearSelect ? (
+          <MonthYearSelects shown={shown} onChange={setShown} min={min} max={max} locale={LOCALE} />
+        ) : (
+          <p aria-live="polite" className="text-card font-heading">
+            {monthTitle(year, month)}
+          </p>
+        )}
         <button
           type="button"
           aria-label={copy.events.nextMonth}

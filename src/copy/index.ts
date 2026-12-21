@@ -7,10 +7,12 @@ import { myPerson } from "./my-person";
 import { photo } from "./photo";
 import { profile } from "./profile";
 import { settings } from "./settings";
+import { specialDays } from "./special-days";
 
 export const copy = {
   appName: "Wanwan",
   categories,
+  specialDays,
   events,
   tagline: "Plan your days, alone or together.",
   nav: {
@@ -71,6 +73,8 @@ export const copy = {
     wrongPassword: "That password is not right.",
     categoryNameLong: `Use at most ${config.category.nameMax} characters.`,
     groupNameLong: `Use at most ${config.group.nameMax} characters.`,
+    specialDayNameLong: `Use at most ${config.specialDay.nameMax} characters.`,
+    dateOutOfRange: "Pick a date between 1900 and 2100.",
     eventTitleLong: `Use at most ${config.event.titleMax} characters.`,
     eventNoteLong: `Use at most ${config.event.noteMax} characters.`,
     eventPlaceLong: `Use at most ${config.event.placeMax} characters.`,
@@ -94,6 +98,7 @@ export const copy = {
         : "This username is taken.",
     groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
     categoryLimit: `You already have ${config.category.maxPerOwner} categories, which is the most you can have.`,
+    specialDayLimit: `You already have ${config.specialDay.maxPerOwner} special days, which is the most you can have.`,
     conflict: "This changed since you opened it.",
     notOwner: "Only the owner can do this.",
     groupFull: `This group is full (${config.group.maxMembers} people).`,

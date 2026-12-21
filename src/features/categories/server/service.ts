@@ -2,6 +2,7 @@ import "server-only";
 
 import { config } from "@/config";
 import type { Db } from "@/db/client";
+import { lockOwner } from "@/db/lock-owner";
 import { assertUpdated } from "@/db/optimistic";
 import { type Scope, scoped, type Tx } from "@/db/scope";
 import { selectGroup } from "@/features/groups/server/repository";
@@ -101,7 +102,7 @@ export async function createCategory(
     async (tx, visible) => {
       const target = await resolveTarget(tx, visible, userId, input.groupId);
       assertEditable(target);
-      await repo.lockOwner(tx, target.owner);
+      await lockOwner(tx, target.owner);
       if ((await repo.countCategories(tx, target.owner)) >= config.category.maxPerOwner) {
         throw new AppError("CATEGORY_LIMIT");
       }
@@ -172,7 +173,7 @@ export async function reorderCategories(
     async (tx, visible) => {
       const target = await resolveTarget(tx, visible, userId, input.groupId);
       assertEditable(target);
-      await repo.lockOwner(tx, target.owner);
+      await lockOwner(tx, target.owner);
       const current = await repo.selectIds(tx, target.owner);
       const sameSet =
         new Set(input.ids).size === input.ids.length &&

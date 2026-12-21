@@ -2,13 +2,13 @@ import "server-only";
 
 import { and, asc, count, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm";
 
+import type { Owner } from "@/db/lock-owner";
 import { isCurrent } from "@/db/optimistic";
-import { categories, events, groups, users, wishes } from "@/db/schema";
+import { categories, events, groups, wishes } from "@/db/schema";
 import type { Scope, Tx } from "@/db/scope";
 import type { CategoryColor } from "@/domain/enums";
 
-/** Whose categories: the person's own, or one group's. */
-export type Owner = { groupId: string } | { userId: string };
+export type { Owner } from "@/db/lock-owner";
 
 const ownedBy = (owner: Owner) =>
   "groupId" in owner ? eq(categories.groupId, owner.groupId) : eq(categories.userId, owner.userId);
@@ -87,19 +87,6 @@ export async function selectCategory(tx: Tx, visible: Scope, userId: string, id:
 
 export function countCategories(tx: Tx, owner: Owner) {
   return tx.$count(categories, ownedBy(owner));
-}
-
-/** Two people adding the 20th category at once must not both succeed. */
-export async function lockOwner(tx: Tx, owner: Owner) {
-  if ("groupId" in owner) {
-    await tx
-      .select({ id: groups.id })
-      .from(groups)
-      .where(eq(groups.id, owner.groupId))
-      .for("update");
-  } else {
-    await tx.select({ id: users.id }).from(users).where(eq(users.id, owner.userId)).for("update");
-  }
 }
 
 export async function nextSort(tx: Tx, owner: Owner) {

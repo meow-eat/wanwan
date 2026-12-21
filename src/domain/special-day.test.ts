@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isSpecialDayOn, specialDayDates } from "./special-day";
+import { isSpecialDayOn, nextSpecialDayDate, specialDayDates } from "./special-day";
 
 describe("specialDayDates", () => {
   it("repeats a birthday every year on the same day", () => {
@@ -61,5 +61,32 @@ describe("isSpecialDayOn", () => {
     const rule = { date: "2000-02-14", repeat: "yearly" } as const;
     expect(isSpecialDayOn(rule, "2027-02-14")).toBe(true);
     expect(isSpecialDayOn(rule, "2027-02-15")).toBe(false);
+  });
+});
+
+describe("nextSpecialDayDate", () => {
+  it("is today when the day is today", () => {
+    expect(nextSpecialDayDate({ date: "1995-02-14", repeat: "yearly" }, "2027-02-14")).toBe(
+      "2027-02-14",
+    );
+  });
+
+  it("rolls a yearly day over to next year once it has passed", () => {
+    expect(nextSpecialDayDate({ date: "1995-02-14", repeat: "yearly" }, "2027-02-15")).toBe(
+      "2028-02-14",
+    );
+  });
+
+  it("finds the last day of a short month for a monthly 31st", () => {
+    expect(nextSpecialDayDate({ date: "2026-01-31", repeat: "monthly" }, "2027-02-10")).toBe(
+      "2027-02-28",
+    );
+  });
+
+  it("is null for a once day in the past and the day itself when it is ahead", () => {
+    expect(nextSpecialDayDate({ date: "2027-01-01", repeat: "once" }, "2027-02-01")).toBeNull();
+    expect(nextSpecialDayDate({ date: "2027-05-01", repeat: "once" }, "2027-02-01")).toBe(
+      "2027-05-01",
+    );
   });
 });
