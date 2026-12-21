@@ -62,7 +62,7 @@
 - Done (#29, branch `m3-issue-29-special-days`, not committed): special days. Settings > Birthdays &
   special days (list, add, edit, delete; `GET/POST /api/special-days`, `GET/PATCH/DELETE
 /api/special-days/:id`). Birthday and Other belong to one person, an anniversary to the duo, 50
-  each. Migration 0015, decisions/015. `specialDaysBetween` is ready for #28 and #30. The calendar
+  each. Migrations 0015 and 0016 (row level security), decisions/015. `specialDaysBetween` is ready for #28 and #30. The calendar
   picker got a year list; `DateButton` moved to `components/ui`. Service and privacy tests are in;
   one e2e with axe (add, edit, delete, another person never sees it).
 

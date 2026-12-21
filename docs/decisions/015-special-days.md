@@ -28,9 +28,12 @@ Status: accepted (M3, #29)
 - **Limit 50** per person and per duo (SPEC). Adding locks the owner's row first, so two parallel
   adds cannot both take the last place (same helper as categories, `db/lock-owner.ts`). Each owner
   is counted on its own.
-- **No row level security on this table, on purpose.** Reads go through one repository function
-  (`readableBy`) that every query uses. The cost is that a missed filter would not be caught by the
-  database. The tests read the rows as other people for every route of the service.
+- **Row level security is on, as a second layer.** Migration 0016 has one policy each for read,
+  add, change and delete: a person's own day, or a day of a duo they are in now (function
+  `app_is_active_duo_member`). A trigger says again that the owner, kind and creator never change.
+  The repository filter (`readableBy`) stays, so a missed filter in a later query is caught by the
+  database. The two must say the same thing: if the rule changes, change both. The tests read and
+  write with raw queries as other people.
 - **The service for the calendar exists, the calendar does not.** `specialDaysBetween` gives each
   day a special day falls on in a window (the same length as an event window). Today (#28) and the
   calendar (#30) call it. It returns kind and name only, never who owns it.

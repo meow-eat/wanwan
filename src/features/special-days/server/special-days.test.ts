@@ -1,8 +1,10 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { config } from "@/config";
 import { getDb } from "@/db/client";
 import { specialDays } from "@/db/schema";
+import { scoped } from "@/db/scope";
 import { unpairWord } from "@/domain/duo";
 import { deleteGroup } from "@/features/groups/server/service";
 import { clearCrew, makeDuo, makeUser, MARCH_1 } from "@/test/groups";
@@ -191,5 +193,75 @@ describe("special days between two dates", () => {
     await expect(
       specialDaysBetween(db, pim, { from: "2027-01-01", to: "2030-01-01" }, NOW),
     ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+});
+
+describe("row level security", () => {
+  const refused = { cause: { message: expect.stringMatching(/row-level security/) } };
+  const rows = (userId: string) => scoped(db, userId, (tx) => tx.select().from(specialDays), NOW);
+
+  it("shows another person's birthday to nobody, even by a raw query", async () => {
+    await add(pim, { name: "Secret" });
+    await add(pim, { kind: "anniversary", name: "Us", date: "2024-11-30" });
+    expect((await rows(mew)).map((row) => row.name)).toEqual(["Us"]);
+    expect(await rows(nook)).toEqual([]);
+  });
+
+  it("stops someone writing a day for another person or another duo", async () => {
+    const values = { kind: "birthday", name: "x", date: "2024-01-01", repeat: "once" } as const;
+    await expect(
+      scoped(
+        db,
+        nook,
+        (tx) => tx.insert(specialDays).values({ ...values, ownerId: pim, createdBy: nook }),
+        NOW,
+      ),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      scoped(
+        db,
+        nook,
+        (tx) =>
+          tx
+            .insert(specialDays)
+            .values({ ...values, kind: "anniversary", groupId: duo, createdBy: nook }),
+        NOW,
+      ),
+    ).rejects.toMatchObject(refused);
+  });
+
+  it("changes and deletes nothing of someone else's by a raw query", async () => {
+    await add(pim, { name: "Mine" });
+    const changed = await scoped(
+      db,
+      mew,
+      (tx) => tx.update(specialDays).set({ name: "Hacked" }).returning(),
+      NOW,
+    );
+    expect(changed).toEqual([]);
+    const gone = await scoped(db, mew, (tx) => tx.delete(specialDays).returning(), NOW);
+    expect(gone).toEqual([]);
+    expect(await namesFor(pim)).toEqual(["Mine"]);
+  });
+
+  it("hides an anniversary once the duo is removed, even by a raw query", async () => {
+    await add(pim, { kind: "anniversary", name: "Us", date: "2024-11-30" });
+    await deleteGroup(db, pim, duo, NOW, unpairWord);
+    expect(await rows(pim)).toEqual([]);
+    expect(await rows(mew)).toEqual([]);
+  });
+
+  it("never lets the owner, kind or creator change", async () => {
+    const day = await add(pim, { name: "Mine" });
+    for (const change of [{ ownerId: mew }, { kind: "other" as const }, { createdBy: mew }]) {
+      await expect(
+        scoped(
+          db,
+          pim,
+          (tx) => tx.update(specialDays).set(change).where(eq(specialDays.id, day.id)),
+          NOW,
+        ),
+      ).rejects.toThrow();
+    }
   });
 });
