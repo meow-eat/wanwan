@@ -43,9 +43,9 @@
   remove delete old files, 60 uploads per hour (decisions/011). Photos show on Home, Settings, Groups
   and Members.
 
-## Done: Milestone 3 (Calendar and to-do), issues #25 to #32, 2026-12-22
+## Done: Milestone 3 (Calendar and to-do), issues #25 to #32 and #44, 2026-12-23
 
-All on branch `m3-calendar` (#25 to #31). #32 is on `m3-issue-32-finish`; `main` does not have M3 yet.
+Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 - Done (#25, PR #33, merged into `m3-calendar`): date rules in `src/domain` with no I/O.
   Repeat expansion with `rrule-temporal` (decisions/012), day of an event in the viewer's zone,
@@ -93,7 +93,7 @@ All on branch `m3-calendar` (#25 to #31). #32 is on `m3-issue-32-finish`; `main`
   `docker compose up` pass. "Add to a plan" on a to-do is left out of #31.
   Not done: first-load size of Today not measured again, not tried on a real phone.
 
-- Done (#32, branch `m3-issue-32-finish`): closing checks.
+- Done (#32, PR #41): closing checks.
   - Today runs 5 queries, down from 7 (decisions/016).
   - Events of a deleted group or a removed person are no longer on Today or the calendar. The group
     archive can still read them.
@@ -107,14 +107,14 @@ All on branch `m3-calendar` (#25 to #31). #32 is on `m3-issue-32-finish`; `main`
     Week 80 to 85; Accessibility and Best practices 100.
   - Not done: not tried on a real phone.
 
-- #44 (branch `m3-issue-44-group-events`, not committed): the Events tab of a group lists the next
+- Done (#44, PR #45): the Events tab of a group lists the next
   42 days, with a + that picks the group. A deleted group shows them read-only. Member birthdays,
   RSVP and money on the design are left out. `pnpm verify` (551 tests) and `pnpm test:e2e` (23) pass.
 
 ## Next
 
-- Merge Milestone 3 into `main`, then Milestone 4. Ready-made avatars as a profile picture (#19,
-  M10) wait for a design.
+- Milestone 4. Do #42 (events of a member who leaves) before comments and RSVP.
+- Ready-made avatars as a profile picture (#19, M10) wait for a design.
 - Calendar Week is under the Lighthouse target (above).
 
 ## Not done yet
