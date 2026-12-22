@@ -33,8 +33,13 @@ test("add, edit, reorder and delete a category", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(from.x + from.width / 2, from.y - 20, { steps: 8 });
   await page.mouse.move(from.x + from.width / 2, from.y - from.height - 10, { steps: 8 });
+  // The list moves before the save ends, and a reload would cancel the save: wait for the answer.
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "PUT" && response.url().endsWith("/order"),
+  );
   await page.mouse.up();
   await expect(items.nth(4)).toContainText("คอนเสิร์ต");
+  expect((await saved).ok()).toBe(true);
   await page.reload();
   await expect(items.nth(4)).toContainText("คอนเสิร์ต");
 
