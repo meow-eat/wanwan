@@ -1,13 +1,11 @@
-import Link from "next/link";
-
 import { copy } from "@/copy";
 import { plainDateIn } from "@/domain/zoned-time";
 import { categoryStyle } from "@/features/categories/components/category-style";
 import { cn } from "@/lib/cn";
-import { routes } from "@/routes";
 
 import { formatClock } from "../format";
 import type { OccurrenceView } from "../server/view";
+import { EventCard } from "./EventCard";
 
 /** "Health · Just me · Thonglor": what it is, whose it is, where. Each part is left out if empty. */
 function subtitleOf(event: OccurrenceView, when?: string) {
@@ -65,18 +63,18 @@ export function EventRow({
   when?: string;
 }) {
   return (
-    <Link
-      href={routes.event(event.eventId)}
-      className="rounded-card border-border bg-surface flex items-center gap-3 border px-3 py-2.5"
-    >
-      <span className="text-small w-11 flex-none text-right font-extrabold">
-        <TimeCell event={event} timeZone={timeZone} today={today} />
-      </span>
-      <span aria-hidden className={cn("h-event-bar w-1 flex-none rounded-xs", bar)} />
-      <span className="min-w-0 flex-1">
-        <span className="text-body block truncate font-bold">{event.title}</span>
-        <span className="text-text-muted text-meta block truncate">{subtitleOf(event, when)}</span>
-      </span>
-    </Link>
+    <EventCard
+      eventId={event.eventId}
+      title={event.title}
+      subtitle={subtitleOf(event, when)}
+      lead={
+        <>
+          <span className="text-small w-11 flex-none text-right font-extrabold">
+            <TimeCell event={event} timeZone={timeZone} today={today} />
+          </span>
+          <span aria-hidden className={cn("h-event-bar w-1 flex-none rounded-xs", bar)} />
+        </>
+      }
+    />
   );
 }

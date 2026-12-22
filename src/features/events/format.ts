@@ -1,6 +1,6 @@
 import { copy } from "@/copy";
 import type { RepeatFrequency } from "@/domain/enums";
-import { plainDateParts } from "@/domain/plain-date";
+import { daysBetween, plainDateParts } from "@/domain/plain-date";
 import { timezoneCity } from "@/domain/timezone";
 import { plainDateIn } from "@/domain/zoned-time";
 
@@ -15,6 +15,33 @@ export interface EventWhen {
   startsAt: string | null;
   endsAt: string | null;
   tz: string | null;
+}
+
+/** The two lines of a date tile: "19" over "Dec". */
+export function formatDateTile(day: string) {
+  const at = new Date(`${day}T00:00:00Z`);
+  const month = new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", month: "short" }).format(at);
+  return { day: at.getUTCDate(), month };
+}
+
+/**
+ * The date tile and time words of a list that starts at today. An event that began earlier sits on
+ * today and says when it ends, or it would read as one that is over.
+ */
+export function formatComing(when: Omit<EventWhen, "tz">, timeZone: string, today: string) {
+  const dayIn = (instant: string) => plainDateIn(new Date(instant), timeZone);
+  const first = when.allDay ? when.startDate : dayIn(when.startsAt!);
+  const last = when.allDay ? when.endDate : dayIn(when.endsAt!);
+  if (first < today) {
+    const lastDay = last === today && !when.allDay ? null : formatPlainDay(last, today);
+    const time = when.allDay ? null : clock(new Date(when.endsAt!), timeZone);
+    const end = [lastDay, time].filter(Boolean).join(", ");
+    return { date: today, words: [`${copy.today.until} ${end}`] };
+  }
+  if (!when.allDay) return { date: first, words: [clock(new Date(when.startsAt!), timeZone)] };
+  const days = daysBetween(first, last) + 1;
+  const length = days > 1 ? copy.events.days(days) : null;
+  return { date: first, words: [copy.events.allDay, length].filter((word) => word !== null) };
 }
 
 /** The clock is 24 hours whatever the locale says (SPEC, Limits). */

@@ -22,7 +22,11 @@ export default async function Page({ searchParams }: Props) {
   const groupId = choices.groups.some((group) => group.id === query.group) ? query.group! : null;
   return (
     <Screen>
-      <PageHeader title={copy.events.newTitle} back={routes.home} close />
+      <PageHeader
+        title={copy.events.newTitle}
+        back={groupId ? routes.group(groupId) : routes.home}
+        close
+      />
       <EventForm
         initial={blankValues({ date, hidden: user.hideByDefault, groupId })}
         groups={choices.groups}

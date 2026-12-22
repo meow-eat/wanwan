@@ -107,6 +107,10 @@ All on branch `m3-calendar` (#25 to #31). #32 is on `m3-issue-32-finish`; `main`
     Week 80 to 85; Accessibility and Best practices 100.
   - Not done: not tried on a real phone.
 
+- #44 (branch `m3-issue-44-group-events`, not committed): the Events tab of a group lists the next
+  42 days, with a + that picks the group. A deleted group shows them read-only. Member birthdays,
+  RSVP and money on the design are left out. `pnpm verify` (551 tests) and `pnpm test:e2e` (23) pass.
+
 ## Next
 
 - Merge Milestone 3 into `main`, then Milestone 4. Ready-made avatars as a profile picture (#19,
