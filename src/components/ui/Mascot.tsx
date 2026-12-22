@@ -8,6 +8,7 @@ const mascots = {
   party: "M06-seal-party",
   squeezed: "M09-bear-squeezed-door",
   search: "M08-fox-magnifier",
+  reading: "M03-bear-reading",
   camera: "M11-puppy-camera",
   oops: "M14-cat-oops",
   wishlist: "M17-seal-wishlist",

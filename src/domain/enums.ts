@@ -49,5 +49,11 @@ export const activityActions = [
 export const repeatFrequencies = ["daily", "weekly", "monthly", "yearly"] as const;
 export type RepeatFrequency = (typeof repeatFrequencies)[number];
 export const planStatuses = ["active", "archived"] as const;
+export type PlanStatus = (typeof planStatuses)[number];
 export const planTaskModes = ["daily", "weekdays", "dates"] as const;
 export type PlanTaskMode = (typeof planTaskModes)[number];
+export const planModes = ["same", "day_by_day"] as const;
+export type PlanMode = (typeof planModes)[number];
+/** What a plan made a to-do from: one of its tasks, or the text written for one day. */
+export const planSources = ["task", "day"] as const;
+export type PlanSource = (typeof planSources)[number];

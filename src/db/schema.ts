@@ -42,6 +42,8 @@ export const activityEntity = pgEnum("activity_entity", e.activityEntities);
 export const activityAction = pgEnum("activity_action", e.activityActions);
 export const planStatus = pgEnum("plan_status", e.planStatuses);
 export const planTaskMode = pgEnum("plan_task_mode", e.planTaskModes);
+export const planMode = pgEnum("plan_mode", e.planModes);
+export const planSource = pgEnum("plan_source", e.planSources);
 
 const id = () =>
   uuid("id")
@@ -350,6 +352,12 @@ export const plans = pgTable(
     startDate: date("start_date").notNull(),
     endDate: date("end_date").notNull(),
     status: planStatus("status").notNull().default("active"),
+    mode: planMode("mode").notNull().default("same"),
+    /** ISO weekdays a day-by-day plan uses. */
+    dayWeekdays: smallint("day_weekdays")
+      .array()
+      .notNull()
+      .default(sql`'{1,2,3,4,5,6,7}'`),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -368,6 +376,7 @@ export const planTasks = pgTable(
     id: id(),
     planId: owned("plan_id", () => plans.id),
     title: text("title").notNull(),
+    detail: text("detail"),
     mode: planTaskMode("mode").notNull(),
     weekdays: smallint("weekdays").array(),
     dates: date("dates").array(),
@@ -386,6 +395,22 @@ export const planDays = pgTable(
   (t) => [primaryKey({ columns: [t.planId, t.date] })],
 );
 
+/** A plan to-do the person deleted: its task (or day text) is not made again on that day. */
+export const planSkips = pgTable(
+  "plan_skips",
+  {
+    id: id(),
+    planId: owned("plan_id", () => plans.id),
+    source: planSource("source").notNull(),
+    planTaskId: uuid("plan_task_id").references(() => planTasks.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+  },
+  (t) => [
+    unique("plan_skips_slot").on(t.planId, t.source, t.planTaskId, t.date).nullsNotDistinct(),
+    index("plan_skips_task_idx").on(t.planTaskId),
+  ],
+);
+
 export const todos = pgTable(
   "todos",
   {
@@ -399,6 +424,11 @@ export const todos = pgTable(
     planId: uuid("plan_id").references(() => plans.id, { onDelete: "set null" }),
     planTaskId: uuid("plan_task_id").references(() => planTasks.id, { onDelete: "set null" }),
     detached: boolean("detached").notNull().default(false),
+    /** Shown under the title; copied from the plan task when the plan is applied. */
+    detail: text("detail"),
+    /** The plan slot this was made for. It stays when the to-do moves to another day. */
+    planDate: date("plan_date"),
+    planSource: planSource("plan_source"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

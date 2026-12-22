@@ -43,6 +43,15 @@ export const routes = {
   calendar: (view: "day" | "week" | "month", date?: string) =>
     date ? `/calendar/${view}?date=${date}` : `/calendar/${view}`,
   newEventOn: (date: string) => `/events/new?date=${date}`,
+  plans: "/plans",
+  archivedPlansFrom: (cursor: string) => `/plans?cursor=${cursor}`,
+  newPlan: "/plans/new",
+  plan: (id: string) => `/plans/${id}`,
+  editPlan: (id: string) => `/plans/${id}/edit`,
+  planDays: (id: string) => `/plans/${id}/days`,
+  planPaste: (id: string) => `/plans/${id}/paste`,
+  planSplit: (id: string) => `/plans/${id}/split`,
+  planPreview: (id: string) => `/plans/${id}/preview`,
 } as const;
 
 export const apiRoutes = {
@@ -72,6 +81,10 @@ export const apiRoutes = {
   todos: "/api/todos",
   todosOrder: "/api/todos/order",
   todo: (id: string) => `/api/todos/${id}`,
+  plans: "/api/plans",
+  plan: (id: string) => `/api/plans/${id}`,
+  deletePlan: (id: string, keepTodos: boolean) => `/api/plans/${id}?keep_todos=${keepTodos}`,
+  applyPlan: (id: string) => `/api/plans/${id}/apply`,
   events: "/api/events",
   event: (id: string) => `/api/events/${id}`,
 } as const;

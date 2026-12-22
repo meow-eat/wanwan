@@ -6,6 +6,7 @@ import { lockOwner } from "@/db/lock-owner";
 import { scoped, type Tx } from "@/db/scope";
 import type { PlainDate } from "@/domain/plain-date";
 import { plainDateIn } from "@/domain/zoned-time";
+import { insertSkip } from "@/features/plans/server/repository";
 import { AppError } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
 
@@ -21,8 +22,10 @@ export interface TodoViewer {
 type Row = NonNullable<Awaited<ReturnType<typeof repo.selectOne>>>;
 
 /** `doneAt` becomes a plain yes or no: the time of ticking is not shown anywhere. */
-export function toTodoView({ id, date, title, doneAt, carriedDays }: Row) {
-  return { id, date, title, done: doneAt !== null, carriedDays };
+export function toTodoView(row: Row) {
+  const { id, date, title, detail, doneAt, carriedDays, planId, planTitle } = row;
+  const plan = planId && planTitle !== null ? { id: planId, title: planTitle } : null;
+  return { id, date, title, detail, done: doneAt !== null, carriedDays, plan };
 }
 
 export type TodoView = ReturnType<typeof toTodoView>;
@@ -130,7 +133,10 @@ export async function updateTodo(
       const moves = input.date !== undefined && input.date !== current.date;
       // On the new day it goes to the bottom of that day's list.
       if (moves) await assertRoomOn(tx, viewer.id, input.date!);
+      const renames = input.title !== undefined && input.title !== current.title;
       const changes = {
+        // A plan to-do edited by hand leaves the plan's control: Apply keeps it as it is.
+        ...(current.planId && (renames || moves) ? { detached: true } : {}),
         ...(input.title === undefined ? {} : { title: input.title }),
         ...(moves
           ? {
@@ -142,10 +148,21 @@ export async function updateTodo(
           : {}),
         ...doneAtFor(current.doneAt, input.done, now),
       };
-      return toTodoView((await repo.updateTodo(tx, viewer.id, id, changes, now))!);
+      await repo.updateTodo(tx, viewer.id, id, changes, now);
+      return toTodoView(await requireTodo(tx, viewer.id, id));
     },
     now,
   );
+}
+
+/**
+ * Deleting a plan to-do is remembered, or the next Apply would make it again. One whose task is
+ * gone needs no note: nothing would make it.
+ */
+async function rememberSkip(tx: Tx, todo: Row) {
+  const { planId, planSource: source, planTaskId, planDate: date } = todo;
+  if (!planId || !source || !date || (source === "task" && !planTaskId)) return;
+  await insertSkip(tx, { planId, source, planTaskId, date });
 }
 
 export async function deleteTodo(db: Db, viewer: TodoViewer, id: string, now: Date) {
@@ -153,7 +170,8 @@ export async function deleteTodo(db: Db, viewer: TodoViewer, id: string, now: Da
     db,
     viewer.id,
     async (tx) => {
-      await requireTodo(tx, viewer.id, id);
+      const current = await requireTodo(tx, viewer.id, id);
+      await rememberSkip(tx, current);
       await repo.deleteTodo(tx, viewer.id, id);
     },
     now,

@@ -1,11 +1,14 @@
 "use client";
 
-import { GripVertical } from "lucide-react";
+import { GripVertical, List } from "lucide-react";
+import Link from "next/link";
 
+import { Chip } from "@/components/ui/Chip";
 import { iconSize } from "@/components/ui/icon-size";
 import { useSortableRow } from "@/components/ui/Sortable";
 import { copy } from "@/copy";
 import { cn } from "@/lib/cn";
+import { routes } from "@/routes";
 
 import type { TodoView } from "../server/service";
 import { TodoCheck } from "./TodoCheck";
@@ -32,23 +35,32 @@ export function TodoRow({ todo, onToggle, onEdit }: Props) {
       <button
         type="button"
         onClick={onEdit}
-        aria-label={copy.todos.edit(todo.title)}
+        // The name has to hold all the words on the button, or a screen reader skips the detail.
+        aria-label={[copy.todos.edit(todo.title), todo.detail].filter(Boolean).join(" ")}
         className="min-h-touch flex min-w-0 flex-1 items-center gap-2 text-left"
       >
-        <span
-          className={cn(
-            "text-row min-w-0 flex-1 font-bold break-words",
-            todo.done && "text-text-muted line-through",
-          )}
-        >
-          {todo.title}
+        <span className="min-w-0 flex-1 break-words">
+          <span
+            className={cn("text-row block font-bold", todo.done && "text-text-muted line-through")}
+          >
+            {todo.title}
+          </span>
+          {todo.detail && " "}
+          {todo.detail && <span className="text-text-muted text-meta block">{todo.detail}</span>}
         </span>
         {todo.carriedDays > 0 && !todo.done && (
-          <span className="bg-warning-soft text-warning-text text-meta rounded-full px-2.5 py-1 font-extrabold whitespace-nowrap">
-            {copy.todos.fromDaysAgo(todo.carriedDays)}
-          </span>
+          <Chip tone="warning">{copy.todos.fromDaysAgo(todo.carriedDays)}</Chip>
         )}
       </button>
+      {todo.plan && (
+        // Beside the title button, not inside it: a link cannot sit in a button.
+        <Link href={routes.plan(todo.plan.id)} className="min-h-touch flex items-center">
+          <Chip tone="plan">
+            <List size={iconSize.xs} aria-hidden />
+            <span className="max-w-24 truncate">{todo.plan.title}</span>
+          </Chip>
+        </Link>
+      )}
       <button
         type="button"
         ref={handleRef}

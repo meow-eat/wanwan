@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, between, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
-import { todos } from "@/db/schema";
+import { plans, todos } from "@/db/schema";
 import type { Tx } from "@/db/scope";
 import type { PlainDate } from "@/domain/plain-date";
 
@@ -14,7 +14,19 @@ const columns = {
   doneAt: todos.doneAt,
   sort: todos.sort,
   carriedDays: todos.carriedDays,
+  detail: todos.detail,
+  planId: todos.planId,
+  planTaskId: todos.planTaskId,
+  planDate: todos.planDate,
+  planSource: todos.planSource,
 };
+
+/** With the plan's name for the badge, joined so Today needs no extra query. */
+const selectWithPlan = (tx: Tx) =>
+  tx
+    .select({ ...columns, planTitle: plans.title })
+    .from(todos)
+    .leftJoin(plans, eq(plans.id, todos.planId));
 
 // Every query names the user as well as relying on row level security, so a missing policy
 // cannot show someone else's to-do (decisions/005).
@@ -37,18 +49,13 @@ export async function carryOverTo(tx: Tx, userId: string, today: PlainDate, now:
 }
 
 export function selectDay(tx: Tx, userId: string, date: PlainDate) {
-  return tx
-    .select(columns)
-    .from(todos)
+  return selectWithPlan(tx)
     .where(and(mine(userId), eq(todos.date, date)))
     .orderBy(asc(todos.sort), asc(todos.createdAt), asc(todos.id));
 }
 
 export async function selectOne(tx: Tx, userId: string, id: string) {
-  const [row] = await tx
-    .select(columns)
-    .from(todos)
-    .where(and(mine(userId), eq(todos.id, id)));
+  const [row] = await selectWithPlan(tx).where(and(mine(userId), eq(todos.id, id)));
   return row;
 }
 
@@ -88,7 +95,7 @@ export async function insertTodo(
     .values({ userId, ...values })
     .returning(columns);
   if (!row) throw new Error("To-do insert returned nothing");
-  return row;
+  return { ...row, planTitle: null };
 }
 
 export async function updateTodo(
@@ -101,15 +108,14 @@ export async function updateTodo(
     sort?: number;
     carriedDays?: number;
     doneAt?: Date | null;
+    detached?: boolean;
   },
   now: Date,
 ) {
-  const [row] = await tx
+  await tx
     .update(todos)
     .set({ ...changes, updatedAt: now })
-    .where(and(mine(userId), eq(todos.id, id)))
-    .returning(columns);
-  return row;
+    .where(and(mine(userId), eq(todos.id, id)));
 }
 
 export async function deleteTodo(tx: Tx, userId: string, id: string) {
@@ -137,4 +143,13 @@ export async function setOrder(
     .update(todos)
     .set({ sort: sql`case ${todos.id} ${place} end`, updatedAt: now })
     .where(and(mine(userId), eq(todos.date, date), inArray(todos.id, [...ids])));
+}
+
+/** `nextSort` for every day of a range that has to-dos, in one query. */
+export function nextSorts(tx: Tx, userId: string, from: PlainDate, to: PlainDate) {
+  return tx
+    .select({ date: todos.date, next: sql<number>`max(${todos.sort}) + 1`.mapWith(Number) })
+    .from(todos)
+    .where(and(mine(userId), between(todos.date, from, to)))
+    .groupBy(todos.date);
 }

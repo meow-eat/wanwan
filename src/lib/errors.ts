@@ -21,6 +21,10 @@ export const errorStatus = {
   CATEGORY_LIMIT: 409,
   SPECIAL_DAY_LIMIT: 409,
   TODO_LIMIT: 409,
+  PLAN_LIMIT: 409,
+  PLAN_TODO_LIMIT: 409,
+  PLAN_ARCHIVED: 409,
+  PLAN_NOT_FINISHED: 409,
   GROUP_ARCHIVED: 409,
   HAS_PERSON: 409,
   OWN_LINK: 409,
@@ -37,6 +41,8 @@ export type ErrorDetails = {
   attemptsLeft?: number;
   retryAfterMinutes?: number;
   suggestions?: string[];
+  /** The day that is too full, for `TODO_LIMIT` from a plan. */
+  date?: string;
 };
 
 export class AppError extends Error {

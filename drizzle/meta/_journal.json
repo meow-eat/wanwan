@@ -127,6 +127,20 @@
       "when": 1797875925445,
       "tag": "0017_todos_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797929500362,
+      "tag": "0018_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797929501484,
+      "tag": "0019_plans_rls",
+      "breakpoints": true
     }
   ]
 }

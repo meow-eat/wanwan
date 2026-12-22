@@ -66,8 +66,15 @@ export const config = {
     thumbSide: 480,
     uploadLimit: { limit: 60, windowSeconds: 60 * 60 },
   },
-  // SPEC Limits: a plan covers at most one year.
-  plan: { maxDays: 366 },
+  // SPEC Limits for plans. Task titles and day texts become to-do titles, so they share that limit.
+  plan: {
+    maxDays: 366,
+    maxActive: 20,
+    maxTasks: 30,
+    maxTodos: 1000,
+    titleMax: 60,
+    archivedPageSize: 20,
+  },
   health: { diskWarnPercent: 80 },
   toastMs: 3000,
 } as const;

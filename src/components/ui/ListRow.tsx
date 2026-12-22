@@ -7,6 +7,7 @@ import { copy } from "@/copy";
 import { cn } from "@/lib/cn";
 
 import { Chip } from "./Chip";
+import { IconTile } from "./IconTile";
 
 type Props = {
   icon: LucideIcon;
@@ -39,14 +40,7 @@ function RowBody({
 }: Props) {
   return (
     <>
-      <span
-        className={cn(
-          "rounded-chip flex size-8 flex-none items-center justify-center",
-          danger ? "bg-danger-soft text-danger" : "bg-surface-soft text-accent",
-        )}
-      >
-        <Icon size={iconSize.row} aria-hidden />
-      </span>
+      <IconTile icon={Icon} className={danger ? "bg-danger-soft text-danger" : undefined} />
       <span className="min-w-0 flex-1">
         <span
           className={cn(
