@@ -28,7 +28,8 @@ export function Sheet({ open, onClose, title, mascot, children }: Props) {
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      // A sheet opened from inside another one sends its close event up to it too.
+      onClose={(event) => event.target === ref.current && onClose()}
       onClick={(event) => event.target === ref.current && onClose()}
       aria-labelledby={titleId}
       className="bg-surface text-text backdrop:bg-overlay max-w-app rounded-t-card m-auto mb-0 w-full p-0"

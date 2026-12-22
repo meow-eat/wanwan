@@ -19,17 +19,21 @@ import { useTodoList } from "./use-todo-list";
 type Props = {
   todos: TodoView[];
   today: string;
+  /** The day listed, when it is not today (the calendar's Day view). */
+  day?: string;
+  /** Inside a sheet, which already has the padding and the title. */
+  inSheet?: boolean;
   /** Nothing else is planned today either: the whole page shows "A clear day". */
   clearDay: boolean;
 };
 
-function ClearDay({ onAdd }: { onAdd: () => void }) {
+function ClearDay({ onAdd, isToday }: { onAdd: () => void; isToday: boolean }) {
   return (
     <EmptyState
       heading="h2"
       mascot="checklist"
       title={copy.today.emptyTitle}
-      body={copy.today.emptyBody}
+      body={isToday ? copy.today.emptyBody : copy.today.emptyBodyOtherDay}
     >
       <div className="flex justify-center gap-2.5">
         <Button variant="secondary" compact onClick={onAdd}>
@@ -43,27 +47,29 @@ function ClearDay({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-/** The to-do part of Today: the list, drag to reorder, and the sheet to add or edit one. */
-export function TodayTodos({ todos: initial, today, clearDay }: Props) {
-  const { todos, toggle, move } = useTodoList(initial, today);
+/** The to-dos of a day: the list, drag to reorder, and the sheet to add or edit one. */
+export function TodayTodos({ todos: initial, today, day = today, inSheet, clearDay }: Props) {
+  const { todos, toggle, move } = useTodoList(initial, day);
   const [sheet, setSheet] = useState<TodoSheetState>(null);
   const add = () => setSheet({ kind: "add" });
 
   if (clearDay && todos.length === 0) {
     return (
       <>
-        <ClearDay onAdd={add} />
-        <TodoSheet state={sheet} today={today} onClose={() => setSheet(null)} />
+        <ClearDay onAdd={add} isToday={day === today} />
+        <TodoSheet state={sheet} today={today} day={day} onClose={() => setSheet(null)} />
       </>
     );
   }
 
   const done = todos.filter((todo) => todo.done).length;
   return (
-    <section className="px-page">
-      <SectionTitle tight>
-        {todos.length === 0 ? copy.today.todoTitle : copy.today.todoProgress(done, todos.length)}
-      </SectionTitle>
+    <section className={inSheet ? undefined : "px-page"}>
+      {!inSheet && (
+        <SectionTitle tight>
+          {todos.length === 0 ? copy.today.todoTitle : copy.today.todoProgress(done, todos.length)}
+        </SectionTitle>
+      )}
       {todos.length > 0 && (
         <SortableList id="todos" ids={todos.map((todo) => todo.id)} onMove={move}>
           <ul
@@ -81,10 +87,12 @@ export function TodayTodos({ todos: initial, today, clearDay }: Props) {
           </ul>
         </SortableList>
       )}
-      <AddRow variant="inline" onClick={add}>
-        {copy.todos.addRow}
-      </AddRow>
-      <TodoSheet state={sheet} today={today} onClose={() => setSheet(null)} />
+      {day >= today && (
+        <AddRow variant="inline" onClick={add}>
+          {copy.todos.addRow}
+        </AddRow>
+      )}
+      <TodoSheet state={sheet} today={today} day={day} onClose={() => setSheet(null)} />
     </section>
   );
 }

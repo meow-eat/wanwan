@@ -27,14 +27,40 @@ export function toTodoView({ id, date, title, doneAt, carriedDays }: Row) {
 
 export type TodoView = ReturnType<typeof toTodoView>;
 
+/** Moves unfinished to-dos of earlier days to today, and says which day that is. */
+export async function carryOver(tx: Tx, viewer: TodoViewer, now: Date) {
+  const today = plainDateIn(now, viewer.timezone);
+  await repo.carryOverTo(tx, viewer.id, today, now);
+  return today;
+}
+
 /**
  * Today's to-dos. Opening Today is what moves unfinished ones from earlier days, so this is a
  * write on read (SPEC, Daily to-do); it is one statement and does nothing the second time.
  */
 export async function loadToday(tx: Tx, viewer: TodoViewer, now: Date) {
-  const today = plainDateIn(now, viewer.timezone);
-  await repo.carryOverTo(tx, viewer.id, today, now);
+  const today = await carryOver(tx, viewer, now);
   return (await repo.selectDay(tx, viewer.id, today)).map(toTodoView);
+}
+
+/** The to-dos of one day. Asking for today carries the unfinished ones over first. */
+export async function todosOfDay(tx: Tx, viewer: TodoViewer, date: PlainDate, now: Date) {
+  if (date === plainDateIn(now, viewer.timezone)) return loadToday(tx, viewer, now);
+  return (await repo.selectDay(tx, viewer.id, date)).map(toTodoView);
+}
+
+/**
+ * To-do counts per day for the calendar. Unfinished to-dos are carried over first, or the calendar
+ * opened before Today would still count them on the day they were left.
+ */
+export async function todoCountsBetween(
+  tx: Tx,
+  viewer: TodoViewer,
+  range: { from: PlainDate; to: PlainDate },
+  now: Date,
+) {
+  await carryOver(tx, viewer, now);
+  return repo.countByDay(tx, viewer.id, range.from, range.to);
 }
 
 export async function listTodos(db: Db, viewer: TodoViewer, date: PlainDate, now: Date) {
@@ -42,8 +68,7 @@ export async function listTodos(db: Db, viewer: TodoViewer, date: PlainDate, now
     db,
     viewer.id,
     async (tx) => {
-      if (date === plainDateIn(now, viewer.timezone)) return loadToday(tx, viewer, now);
-      return (await repo.selectDay(tx, viewer.id, date)).map(toTodoView);
+      return todosOfDay(tx, viewer, date, now);
     },
     now,
   );

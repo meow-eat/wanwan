@@ -65,7 +65,7 @@
   each. Migrations 0015 and 0016 (row level security), decisions/015. `specialDaysBetween` is ready for #28 and #30. The calendar
   picker got a year list; `DateButton` moved to `components/ui`. Service and privacy tests are in;
   one e2e with axe (add, edit, delete, another person never sees it).
-- Done (#28, branch `m3-issue-28-today`, PR open): to-dos and Today. Backend done:
+- Done (#28, merged into `m3-calendar`, PR #37): to-dos and Today. Backend done:
   `GET/POST /api/todos`, `PUT /api/todos/order`, `GET/PATCH/DELETE /api/todos/:id`, carry-over
   on opening Today, limit 100 a day, row level security (migration 0017), `getToday` (events, special days
   of today and to-dos in one transaction), decisions/016. Service, privacy and query-count tests are in. Screens done and
@@ -77,6 +77,12 @@
   an arrow key pressed in the first moments after a pick-up; the test now waits 300 ms. People do not
   press that fast, so the screens were not affected.
 
+- Done (#30, branch `m3-issue-30-calendar`, not committed): `/calendar/day`, `week`, `month`, the
+  calendar button on Today, a week strip that shows the picked day in place, colour chips, multi-day bars, to-do counts and the day's
+  to-do sheet, decisions/017. Domain, service, privacy and query-count tests and one e2e with axe. The owner approved the UI;
+  `pnpm verify` (471 tests) and `pnpm test:e2e` (20) pass.
+  Not done: first-load size not measured again, not tried on a real phone, `docker compose up` not run.
+
 ## Next
 
 - Rest of Milestone 3. Ready-made avatars as a profile picture (#19, M10) wait for a design.
@@ -84,7 +90,6 @@
 ## Not done yet
 
 - Service worker: `/offline` is only a page for now. It needs HTTPS to be tested on a phone.
-- Today content, calendar icon on Home
 - Security headers / CSP, PWA manifest (Go live)
 - First-load JS on the production build (2026-12-18): Today 165 KB gzip, Login 176 KB (budget 200).
   Measure again when Today has real content. `pnpm dev` numbers are not comparable.

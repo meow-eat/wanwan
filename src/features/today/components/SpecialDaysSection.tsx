@@ -10,7 +10,7 @@ export function SpecialDaysSection({ days }: Props) {
   if (days.length === 0) return null;
   return (
     <section className="px-page">
-      <SectionTitle>{copy.today.specialDaysTitle}</SectionTitle>
+      <SectionTitle tight>{copy.today.specialDaysTitle}</SectionTitle>
       <ul className="flex flex-col gap-2.5">
         {days.map((day) => (
           <li key={day.id}>

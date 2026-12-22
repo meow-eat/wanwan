@@ -197,7 +197,7 @@ Wanwan (วันวัน) คือเว็บแอป (PWA) ปฏิทิ
 
 ## Design system
 
-สีทั้งหมดอยู่ในหัวข้อ สีแอป (Color tokens) ด้านล่าง (48 token) ห้าม hard-code สีใน component ไม่มีเงา (box-shadow) ยกเว้นวงแหวน "วันนี้" บนปฏิทิน
+สีทั้งหมดอยู่ในหัวข้อ สีแอป (Color tokens) ด้านล่าง ห้าม hard-code สีใน component ไม่มีเงา (box-shadow) ยกเว้นวงแหวน "วันนี้" บนปฏิทิน
 
 **Type**
 
@@ -610,6 +610,8 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 | `cat-activity-bg` / `cat-activity-fg` | #FFE4E2 / #8E3B3A | หมวด Activity |
 | `group-duo` | #E58B88 | สี Duo |
 | `group-purple` / `group-blue` / `group-green` / `group-yellow` | #7C6CD0 / #4A90D9 / #4F9D7A / #D4A017 | สีกลุ่มให้เลือก |
+| `cal-mine` / `cal-special` | #4A90D9 / #D4A017 | สีปฏิทินของนัดส่วนตัวและวันพิเศษ |
+| `cal-mine-soft` / `cal-purple-soft` | #E4EFFA / #EFEBFB | พื้นกล่องนัดในหน้า Day |
 | `avatar-1` ... `avatar-6` | #FFDAD6, #DCD3FF, #D9F2E6, #FFF1C2, #DDEEFF, #FFE3D3 | พื้นอวาตาร์เริ่มต้น |
 | `overlay` | #3A2A314D | สีมืดหลัง bottom sheet |
 | `google-blue` / `-red` / `-yellow` / `-green` | #4285F4 / #EA4335 / #FBBC05 / #34A853 | โลโก้ Google เท่านั้น (สีแบรนด์ ห้ามแก้) |

@@ -1,5 +1,3 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db/client";
@@ -7,7 +5,7 @@ import { todos } from "@/db/schema";
 import { createEventSchema } from "@/features/events/schema";
 import { createEvent } from "@/features/events/server/service";
 import { createSpecialDay } from "@/features/special-days/server/service";
-import { testAppDatabaseUrl } from "@/test/env";
+import { countQueries } from "@/test/count-queries";
 import { clearCrew, makeDuo, makeUser, MARCH_1 } from "@/test/groups";
 import { viewerOf } from "@/test/helpers";
 import { owner } from "@/test/owner-db";
@@ -101,18 +99,29 @@ describe("the Today page", () => {
     }
   });
 
+  it("runs no more queries for another day than for today", async () => {
+    const work = await countQueries((counted) => getToday(counted, pim, NOW, "2027-03-03"));
+    expect(work).toBeLessThanOrEqual(QUERIES_OF_TODAY);
+  });
+
+  it("shows another day of the week, still carrying old to-dos to today", async () => {
+    const db = getDb();
+    await createEvent(db, pim, event("Later", { startDate: "2027-03-03" }), NOW);
+    await owner.db.insert(todos).values([
+      { userId: pim.id, title: "late", date: "2027-02-27", sort: 0 },
+      { userId: pim.id, title: "then", date: "2027-03-03", sort: 0 },
+    ]);
+    const other = await getToday(db, pim, NOW, "2027-03-03");
+    expect(other).toMatchObject({ today: TODAY, date: "2027-03-03" });
+    expect(other.events.map((e) => e.title)).toEqual(["Later"]);
+    expect(other.todos.map((t) => t.title)).toEqual(["then"]);
+    expect((await getToday(db, pim, NOW)).todos.map((t) => t.title)).toEqual(["late"]);
+  });
+
   it(`runs ${QUERIES_OF_TODAY} queries at most, not counting begin and commit`, async () => {
-    const queries: string[] = [];
-    const pool = new Pool({ connectionString: testAppDatabaseUrl });
-    const counted = drizzle(pool, { logger: { logQuery: (query) => queries.push(query) } });
-    try {
-      await createEvent(getDb(), pim, event("Dentist"), NOW);
-      await owner.db.insert(todos).values({ userId: pim.id, title: "late", date: "2027-02-27" });
-      await getToday(counted, pim, NOW);
-      const work = queries.filter((query) => query !== "begin" && query !== "commit");
-      expect(work.length).toBeLessThanOrEqual(QUERIES_OF_TODAY);
-    } finally {
-      await pool.end();
-    }
+    await createEvent(getDb(), pim, event("Dentist"), NOW);
+    await owner.db.insert(todos).values({ userId: pim.id, title: "late", date: "2027-02-27" });
+    const work = await countQueries((counted) => getToday(counted, pim, NOW));
+    expect(work).toBeLessThanOrEqual(QUERIES_OF_TODAY);
   });
 });

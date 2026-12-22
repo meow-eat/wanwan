@@ -12,10 +12,10 @@ export type TodoSaved = { todo: TodoView; created: boolean };
 /** The fields of the add and edit sheet, and the save. The title is read from the form itself. */
 export function useTodoForm(
   existing: TodoView | undefined,
-  today: string,
+  day: string,
   onSaved: (saved: TodoSaved) => void,
 ) {
-  const [date, setDate] = useState(existing?.date ?? today);
+  const [date, setDate] = useState(existing?.date ?? day);
   const form = useApiForm<{ todo: TodoView }>({
     path: existing ? apiRoutes.todo(existing.id) : apiRoutes.todos,
     method: existing ? "PATCH" : "POST",
