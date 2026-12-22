@@ -10,7 +10,7 @@ import { plainDateIn } from "@/domain/zoned-time";
 import { occurrencesFor, type Viewer } from "@/features/events/server/service";
 import { selectGroups } from "@/features/groups/server/repository";
 import { specialDaysInRange } from "@/features/special-days/server/service";
-import { todoCountsBetween, todosOfDay } from "@/features/todos/server/service";
+import { carryAndLoadDay, todoCountsBetween } from "@/features/todos/server/service";
 
 /**
  * Everything one calendar view shows, in one transaction and a fixed number of queries whatever
@@ -28,7 +28,7 @@ export async function getCalendar(
     viewer.id,
     async (tx, visible) => {
       // One after the other: a transaction has one connection, which runs one query at a time.
-      const todos = view === "day" ? await todosOfDay(tx, viewer, date, now) : [];
+      const todos = view === "day" ? await carryAndLoadDay(tx, viewer, date, now) : [];
       const todoCounts = view === "week" ? await todoCountsBetween(tx, viewer, range, now) : [];
       const events = await occurrencesFor(tx, visible, viewer, range);
       const specialDays = await specialDaysInRange(tx, visible, viewer.id, range);

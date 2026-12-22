@@ -5,7 +5,13 @@
  */
 import type { Db } from "../src/db/client";
 import { addDays } from "../src/domain/days";
-import { addPlainDays, type PlainDate } from "../src/domain/plain-date";
+import {
+  addPlainDays,
+  daysInMonth,
+  formatPlainDate,
+  type PlainDate,
+  plainDateParts,
+} from "../src/domain/plain-date";
 import { plainDateIn } from "../src/domain/zoned-time";
 import { listCategories } from "../src/features/categories/server/service";
 import { getMyPerson, startDuo } from "../src/features/duo/server/service";
@@ -18,7 +24,7 @@ import { createPlanSchema } from "../src/features/plans/schema";
 import { applyPlan } from "../src/features/plans/server/apply";
 import { createPlan } from "../src/features/plans/server/service";
 import { createSpecialDaySchema } from "../src/features/special-days/schema";
-import { createSpecialDay } from "../src/features/special-days/server/service";
+import { createSpecialDay, listSpecialDays } from "../src/features/special-days/server/service";
 import { createTodoSchema } from "../src/features/todos/schema";
 import { createTodo, updateTodo } from "../src/features/todos/server/service";
 
@@ -89,18 +95,34 @@ async function seedPlan({ db, now, demo, day }: Seed) {
   await applyPlan(db, demo, plan.id, yesterday);
 }
 
+/** The same month and day in an earlier year, so the day comes round as planned. */
+function yearsBefore(date: PlainDate, years: number) {
+  const { year, month, day } = plainDateParts(date);
+  const then = year - years;
+  return formatPlainDate(then, month, Math.min(day, daysInMonth(then, month)));
+}
+
+/** Made last, so finding it means the whole sample was made. */
+const LAST_MADE = "Us";
+
 async function seedSpecialDays({ db, now, demo, day }: Seed) {
   const add = (kind: string, name: string, date: PlainDate) => {
     const input = createSpecialDaySchema.parse({ kind, name, date, repeat: "yearly" });
     return createSpecialDay(db, demo.id, input, now);
   };
-  await add("birthday", "แม่", addPlainDays(day(0), -365 * 30));
-  await add("anniversary", "Us", addPlainDays(day(4), -365 * 2));
+  await add("birthday", "แม่", yearsBefore(day(0), 30));
+  await add("anniversary", LAST_MADE, yearsBefore(day(4), 2));
 }
 
-/** Does nothing when the demo user already has a person, which is the first thing it makes. */
+/**
+ * Does nothing when the demo user already has a person, which is the first thing it makes. The
+ * services each commit on their own, so a run that failed halfway is reported, not repeated.
+ */
 export async function seedSample(db: Db, demo: Viewer, nook: Viewer, now: Date) {
-  if ((await getMyPerson(db, demo.id, now)).state !== "none") return false;
+  if ((await getMyPerson(db, demo.id, now)).state !== "none") {
+    const { days } = await listSpecialDays(db, demo.id, now);
+    return days.some(({ name }) => name === LAST_MADE) ? "kept" : "partial";
+  }
   const today = plainDateIn(now, demo.timezone);
   const seed = { db, now, demo, nook, day: (offset: number) => addPlainDays(today, offset) };
   const crewId = await seedGroups(seed);
@@ -108,5 +130,5 @@ export async function seedSample(db: Db, demo: Viewer, nook: Viewer, now: Date) 
   await seedTodos(seed);
   await seedPlan(seed);
   await seedSpecialDays(seed);
-  return true;
+  return "added";
 }

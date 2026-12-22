@@ -22,10 +22,14 @@ async function main() {
     });
   }
   const [first, second] = await Promise.all(demo.map((d) => findUserByUsername(db, d.username)));
-  const added = await seedSample(db, first!, second!, new Date());
-  const sample = added ? " with sample calendar data" : "";
+  const sample = await seedSample(db, first!, second!, new Date());
+  const notes = {
+    added: " with sample calendar data",
+    kept: "",
+    partial: ". Sample data is incomplete: empty the database and seed again",
+  };
   process.stdout.write(
-    `Seeded: ${demo.map((d) => d.username).join(", ")} / ${PASSWORD}${sample}\n`,
+    `Seeded: ${demo.map((d) => d.username).join(", ")} / ${PASSWORD}${notes[sample]}\n`,
   );
   process.exit(0);
 }
