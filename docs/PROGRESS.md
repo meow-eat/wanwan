@@ -114,9 +114,9 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 ## Deploy after Milestone 3 (decisions/019)
 
 - Done, not committed (branch `chore/deploy-vercel-neon`): photos in the database, security headers
-  and CSP, migration workflow, backup and restore-check scripts, `docs/DEPLOY.md`.
+  and CSP, migration workflow, backup and restore-check scripts in `deploy/`.
 - Checked locally only. Not yet tried on Neon or Vercel.
-- Next: deploy by `docs/DEPLOY.md`, then #42 before inviting others.
+- Next: deploy by `deploy/README.md`, then #42 before inviting others.
 - Still to do from Go live: PWA manifest, monitoring, scheduled backups, archive/export.
 - Before M5: reminders need a new design on this host.
 

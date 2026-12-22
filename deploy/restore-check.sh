@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Restores a backup into a throwaway Postgres and counts rows, to prove the file can be used.
-# Usage: BACKUP_PASSPHRASE=... scripts/restore-check.sh <file> [owner role of the source]
+# Usage: BACKUP_PASSPHRASE=... deploy/restore-check.sh <file> [owner role of the source]
 set -euo pipefail
 : "${BACKUP_PASSPHRASE:?set BACKUP_PASSPHRASE}"
 file="${1:?give the backup file}"

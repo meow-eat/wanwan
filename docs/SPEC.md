@@ -437,7 +437,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 **Backups**
 
 - ทุกคืน 03:00: `pg_dump` (gzip) + rsync โฟลเดอร์ uploads ไปดิสก์อีกลูก เก็บ 14 วันล่าสุด + 1 ชุดต่อเดือน 6 เดือน
-- ทดสอบ restore เดือนละครั้งด้วย script `scripts/restore-check.sh`
+- ทดสอบ restore เดือนละครั้งด้วย script `deploy/restore-check.sh`
 - สำเนานอกเครื่อง: ทุกคืนส่งสำเนาเข้ารหัสของ `pg_dump` และ uploads ขึ้นคลาวด์ที่ฟรี (เสนอ Cloudflare R2 ตรวจโควตาและเงื่อนไขก่อนใช้) เข้ารหัสก่อนอัปโหลดเสมอ เก็บ 14 วัน + 1 ชุดต่อเดือน 6 เดือน กันบ้านไฟไหม้หรือเครื่องหาย (ทำใน milestone Go live)
 
 **Jobs (pg-boss)** — ส่ง push, ส่งเมล, ย่อรูป, สร้าง export, เตือนก่อนนัด (ทุกนาที), ดึงอัตราแลกเปลี่ยนรายวัน (เมื่อเลือกแหล่งแล้ว), purge รายวัน (soft delete 30 วัน, archive หมดอายุ, invite/reset/export หมดอายุ)

@@ -61,9 +61,21 @@ it they cannot be opened.
 ```sh
 read -rs BACKUP_DATABASE_URL && export BACKUP_DATABASE_URL   # the owner URL
 read -rs BACKUP_PASSPHRASE && export BACKUP_PASSPHRASE
-scripts/backup.sh                       # writes to ~/wanwan-backups
-scripts/restore-check.sh <that file>    # once a month, and before inviting anyone
+deploy/backup.sh                       # writes to ~/wanwan-backups
+deploy/restore-check.sh <that file>    # once a month, and before inviting anyone
 ```
 
 This is run by hand. Do it at least weekly and before every release with a migration, and copy the
 file off this computer.
+
+## Deploy files that live elsewhere
+
+The tools look for these at a fixed place, so they are not in this folder.
+
+| File | What it does |
+| --- | --- |
+| `vercel.json` | Vercel region |
+| `.github/workflows/migrate.yml` | migrates the hosted database (step 2) |
+| `Dockerfile`, `compose.yaml`, `.dockerignore` | development and self-hosting |
+| `.env.example` | every setting the app reads |
+| `docs/decisions/019-hosting-vercel-neon.md` | why this host |

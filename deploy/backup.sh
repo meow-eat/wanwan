@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Encrypted dump of a database, photos included when STORAGE_DRIVER=database.
-# Usage: BACKUP_DATABASE_URL=... BACKUP_PASSPHRASE=... scripts/backup.sh [folder]
+# Usage: BACKUP_DATABASE_URL=... BACKUP_PASSPHRASE=... deploy/backup.sh [folder]
 set -euo pipefail
 : "${BACKUP_DATABASE_URL:?set BACKUP_DATABASE_URL (owner role, direct connection)}"
 : "${BACKUP_PASSPHRASE:?set BACKUP_PASSPHRASE}"
