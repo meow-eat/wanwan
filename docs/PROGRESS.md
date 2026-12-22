@@ -111,6 +111,15 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
   42 days, with a + that picks the group. A deleted group shows them read-only. Member birthdays,
   RSVP and money on the design are left out. `pnpm verify` (551 tests) and `pnpm test:e2e` (23) pass.
 
+## Deploy after Milestone 3 (decisions/019)
+
+- Done, not committed (branch `chore/deploy-vercel-neon`): photos in the database, security headers
+  and CSP, migration workflow, backup and restore-check scripts, `docs/DEPLOY.md`.
+- Checked locally only. Not yet tried on Neon or Vercel.
+- Next: deploy by `docs/DEPLOY.md`, then #42 before inviting others.
+- Still to do from Go live: PWA manifest, monitoring, scheduled backups, archive/export.
+- Before M5: reminders need a new design on this host.
+
 ## Next
 
 - Milestone 4. Do #42 (events of a member who leaves) before comments and RSVP.

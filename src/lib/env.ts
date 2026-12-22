@@ -6,6 +6,7 @@ export const envSchema = z
     DATABASE_URL: z.string().min(1),
     SESSION_SECRET: z.string().min(32),
     UPLOAD_DIR: z.string().min(1).default("./uploads"),
+    STORAGE_DRIVER: z.enum(["disk", "database"]).default("disk"),
     TURNSTILE_ENABLED: z.stringbool().default(true),
     TURNSTILE_SITE_KEY: z.string().default(""),
     TURNSTILE_SECRET: z.string().default(""),

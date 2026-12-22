@@ -1,0 +1,40 @@
+name: Migrate the hosted database
+
+# Migrations run here, not in the Vercel build, so the owner password never reaches the app's
+# environment (docs/decisions/019).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The owner role, direct (not pooled) connection.
+      MIGRATION_DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+      # The wanwan_app role; its password is what the role is given.
+      DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
+    steps:
+      - name: Skip when no hosted database is set up
+        if: env.MIGRATION_DATABASE_URL == ''
+        run: echo "::notice::MIGRATION_DATABASE_URL is not set, nothing to migrate"
+      - uses: actions/checkout@v7
+        if: env.MIGRATION_DATABASE_URL != ''
+      - uses: pnpm/action-setup@v6
+        if: env.MIGRATION_DATABASE_URL != ''
+      - uses: actions/setup-node@v7
+        if: env.MIGRATION_DATABASE_URL != ''
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: env.MIGRATION_DATABASE_URL != ''
+        run: pnpm install --frozen-lockfile && pnpm db:migrate

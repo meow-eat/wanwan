@@ -12,3 +12,6 @@ next-env.d.ts
 
 # Personal notes, never committed
 *.local.md
+
+# Connection values for the hosted database, never committed
+.env.neon

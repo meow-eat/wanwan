@@ -4,6 +4,7 @@ import {
   bigint,
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -44,6 +45,8 @@ export const planStatus = pgEnum("plan_status", e.planStatuses);
 export const planTaskMode = pgEnum("plan_task_mode", e.planTaskModes);
 export const planMode = pgEnum("plan_mode", e.planModes);
 export const planSource = pgEnum("plan_source", e.planSources);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 const id = () =>
   uuid("id")
@@ -688,3 +691,10 @@ export const dataExports = pgTable(
     index("exports_expires_idx").on(t.expiresAt),
   ],
 );
+
+// Uploads for hosts without a lasting disk (docs/decisions/019).
+export const storedFiles = pgTable("stored_files", {
+  key: text("key").primaryKey(),
+  data: bytea("data").notNull(),
+  createdAt: createdAt(),
+});
