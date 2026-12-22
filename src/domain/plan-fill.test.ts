@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pasteList, splitBounds, splitRange } from "./plan-fill";
+import { daysToSave, pasteList, rewrittenDates, splitBounds, splitRange } from "./plan-fill";
 
 /** Mon 14 to Mon 21 Dec 2026, so one weekend. */
 const days = [14, 15, 16, 17, 18, 19, 20, 21].map((d) => `2026-12-${d}`);
@@ -65,5 +65,37 @@ describe("splitRange", () => {
 
   it("is null for bounds it cannot read", () => {
     expect(splitRange({ ...read, from: "start", perDay: 1 }, days)).toBeNull();
+  });
+});
+
+describe("daysToSave", () => {
+  const range = { startDate: "2027-03-02", endDate: "2027-03-03" };
+  const days = ["2027-03-01", "2027-03-02", "2027-03-03", "2027-03-04"].map((date) => ({
+    date,
+    title: date,
+  }));
+
+  it("keeps text outside the range while there is room", () => {
+    expect(daysToSave(days, range, 4)).toHaveLength(4);
+  });
+
+  it("drops outside text first when there is not", () => {
+    expect(daysToSave(days, range, 2).map((day) => day.date)).toEqual(["2027-03-02", "2027-03-03"]);
+  });
+});
+
+describe("rewrittenDates", () => {
+  it("names new and changed days, not ones that stayed or were cleared", () => {
+    const before = [
+      { date: "2027-03-01", title: "A" },
+      { date: "2027-03-02", title: "B" },
+      { date: "2027-03-03", title: "C" },
+    ];
+    const after = [
+      { date: "2027-03-01", title: "A" },
+      { date: "2027-03-02", title: "B2" },
+      { date: "2027-03-04", title: "D" },
+    ];
+    expect(rewrittenDates(before, after)).toEqual(["2027-03-02", "2027-03-04"]);
   });
 });

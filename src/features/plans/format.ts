@@ -2,7 +2,8 @@ import { copy } from "@/copy";
 import type { PlanMode, PlanTaskMode } from "@/domain/enums";
 import type { PlainDate } from "@/domain/plain-date";
 import { planDayDates, taskDates } from "@/domain/plan-apply";
-import { formatPlainDay, formatPlainMonthDay } from "@/features/events/format";
+import { formatPlainDay } from "@/features/events/format";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
 
 /** How the plan screens word dates and weekdays, and the to-do count they show while editing. */
 

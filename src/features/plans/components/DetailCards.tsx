@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { IconTile } from "@/components/ui/IconTile";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { copy } from "@/copy";
-import { formatPlainMonthDay } from "@/features/events/format";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
 import { routes } from "@/routes";
 
 import { dayText, percentOf, planDaysText, rangeText } from "../format";

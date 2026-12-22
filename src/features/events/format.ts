@@ -48,15 +48,6 @@ export const plainDayAt = (value: string, withYear: boolean) =>
 const range = (first: string, last: string, joiner: string) =>
   first === last ? first : `${first}${joiner}${last}`;
 
-/** "Dec 22": a day with no weekday and no year, for "Today, Dec 22". */
-export const formatPlainMonthDay = (value: string, withYear = false) =>
-  new Intl.DateTimeFormat(LOCALE, {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    year: withYear ? "numeric" : undefined,
-  }).format(new Date(`${value}T00:00:00Z`));
-
 /** The day of one plain date, for a form field ("Sat, Dec 19"). */
 export function formatPlainDay(value: string, today: string) {
   return plainDayAt(value, plainDateParts(value).year !== plainDateParts(today).year);

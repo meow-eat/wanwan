@@ -9,7 +9,8 @@ A plan makes to-dos. Applying it again must change them without undoing what the
 - **A slot, not a date.** A to-do remembers the slot it was made for (`plan_source`, `plan_task_id`,
   `plan_date`). A moved to-do still fills its old slot, so Apply does not make it again.
 - **Deletes are remembered.** Deleting a plan to-do writes `plan_skips`. The row is gone, so there
-  is nowhere else to keep this. There is no undo: the person adds a normal to-do instead.
+  is nowhere else to keep this. There is no undo button. One exception, for a day-by-day plan:
+  writing a different text for that day is a new request, so its skip is dropped.
 - **Carried-over to-dos are left alone.** Carry-over moves them to today, but they belong to an
   earlier day, so Apply and "delete the upcoming to-dos" do not touch them.
 - **`plan_source` is needed.** Deleting a task sets `plan_task_id` to null, which would otherwise

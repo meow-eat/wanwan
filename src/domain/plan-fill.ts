@@ -11,12 +11,38 @@ export interface FillResult {
   leftOver: number;
 }
 
-/** One line for each day, in order. Blank lines are dropped. */
-export function pasteList(text: string, days: readonly PlainDate[]): FillResult {
-  const lines = text
+/** The lines of a pasted list that count: blank ones are dropped. */
+export const pastedLines = (text: string) =>
+  text
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+
+/**
+ * The day texts to save. Text outside the range is kept in case the dates move back, but only while
+ * there is room: the days inside the range always fit.
+ */
+export function daysToSave(
+  days: readonly PlanDayEntry[],
+  range: { startDate: PlainDate; endDate: PlainDate },
+  max: number,
+): PlanDayEntry[] {
+  const outside = (day: PlanDayEntry) => day.date < range.startDate || day.date > range.endDate;
+  return [...days].sort((a, b) => Number(outside(a)) - Number(outside(b))).slice(0, max);
+}
+
+/** The days of `after` whose text is new or different. */
+export function rewrittenDates(
+  before: readonly PlanDayEntry[],
+  after: readonly PlanDayEntry[],
+): PlainDate[] {
+  const old = new Map(before.map((day) => [day.date, day.title]));
+  return after.filter((day) => old.get(day.date) !== day.title).map((day) => day.date);
+}
+
+/** One line for each day, in order. */
+export function pasteList(text: string, days: readonly PlainDate[]): FillResult {
+  const lines = pastedLines(text);
   const entries = days.slice(0, lines.length).map((date, i) => ({ date, title: lines[i]! }));
   return {
     entries,

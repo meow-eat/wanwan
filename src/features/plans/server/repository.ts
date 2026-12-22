@@ -119,6 +119,20 @@ export function selectDays(tx: Tx, planIds: string[]) {
     .orderBy(asc(planDays.date));
 }
 
+/** A day whose text was written anew is wanted again, even if its to-do was deleted before. */
+export async function deleteDaySkips(tx: Tx, planId: string, dates: PlainDate[]) {
+  if (dates.length === 0) return;
+  await tx
+    .delete(planSkips)
+    .where(
+      and(
+        eq(planSkips.planId, planId),
+        eq(planSkips.source, "day"),
+        inArray(planSkips.date, dates),
+      ),
+    );
+}
+
 export function selectSkips(tx: Tx, planIds: string[]) {
   return tx.select().from(planSkips).where(inArray(planSkips.planId, planIds));
 }
@@ -191,6 +205,12 @@ export async function insertPlanTodos(
   );
 }
 
+/**
+ * A to-do can be ticked or edited between Apply reading it and writing it (a tick takes no lock),
+ * so both writes check again in the statement itself.
+ */
+const stillPlanControlled = () => [isNull(todos.doneAt), eq(todos.detached, false)];
+
 /** One statement for all of them, not one per to-do. */
 export async function updatePlanTodos(
   tx: Tx,
@@ -214,13 +234,16 @@ export async function updatePlanTodos(
           todos.id,
           updates.map((u) => u.id),
         ),
+        ...stillPlanControlled(),
       ),
     );
 }
 
 export async function deleteTodos(tx: Tx, userId: string, ids: string[]) {
   if (ids.length === 0) return;
-  await tx.delete(todos).where(and(eq(todos.userId, userId), inArray(todos.id, ids)));
+  await tx
+    .delete(todos)
+    .where(and(eq(todos.userId, userId), inArray(todos.id, ids), ...stillPlanControlled()));
 }
 
 /** The unticked to-dos still ahead. A carried-over one belongs to an earlier day, so it stays. */

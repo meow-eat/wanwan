@@ -1,7 +1,8 @@
 import type { CalendarView, DayRange } from "@/domain/calendar";
 import type { PlainDate } from "@/domain/plain-date";
 import { plainDateParts } from "@/domain/plain-date";
-import { formatPlainDay, formatPlainMonthDay } from "@/features/events/format";
+import { formatPlainDay } from "@/features/events/format";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
 
 const LOCALE = "en-US";
 

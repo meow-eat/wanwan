@@ -9,7 +9,7 @@ import { IconTile } from "@/components/ui/IconTile";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { copy } from "@/copy";
 import type { PlainDate } from "@/domain/plain-date";
-import { formatPlainMonthDay } from "@/features/events/format";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
 import { routes } from "@/routes";
 
 import { percentOf, planDaysText, rangeText } from "../format";

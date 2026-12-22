@@ -87,7 +87,7 @@
   `plan-fill`, `GET/POST /api/plans`, `GET/PATCH/DELETE /api/plans/:id`, `POST .../preview` and
   `.../apply`, row level security (migrations 0018 and 0019), decisions/018, screens under
   `/plans`, the plan badge and Plans link on Today. The owner approved the UI. Unit, service,
-  privacy and two e2e tests with axe; `pnpm verify` (533 tests), `pnpm test:e2e` (22) and a clean
+  privacy and two e2e tests with axe; `pnpm verify` (538 tests), `pnpm test:e2e` (23) and a clean
   `docker compose up` pass. "Add to a plan" on a to-do is left out of #31.
   Not done: first-load size of Today not measured again, not tried on a real phone.
 

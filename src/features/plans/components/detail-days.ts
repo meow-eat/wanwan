@@ -46,10 +46,4 @@ export function lastDays(plan: PlanDetailView): DayLine[] {
 }
 
 export const nextDays = (plan: PlanDetailView): DayLine[] =>
-  plan.next.map(({ date, items }) => ({
-    date,
-    text: items
-      .filter((item) => !item.removed)
-      .map((item) => item.title)
-      .join(", "),
-  }));
+  plan.next.map(({ date, items }) => ({ date, text: items.map((item) => item.title).join(", ") }));

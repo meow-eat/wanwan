@@ -7,8 +7,8 @@ import { iconSize } from "@/components/ui/icon-size";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import type { PlainDate } from "@/domain/plain-date";
-import { formatPlainMonthDay } from "@/features/events/format";
 import { type ApiError, fieldMessage } from "@/lib/api-client";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
 
 import type { PlanDraft } from "./draft";
 

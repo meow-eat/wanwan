@@ -101,8 +101,8 @@ export const plans = {
   fill: "Fill the days",
   replaceTitle: "Replace what you wrote?",
   replaceBody: (count: number) =>
-    `${count} days already have text. Filling the days will replace it. Days you have not filled in stay as they are.`,
-  replace: (count: number) => `Replace ${count} days`,
+    `${count === 1 ? "1 day already has" : `${count} days already have`} text. Filling the days will replace it. Days you have not filled in stay as they are.`,
+  replace: (count: number) => (count === 1 ? "Replace 1 day" : `Replace ${count} days`),
   keepWritten: "Keep what I wrote",
   what: "What to do",
   whatPlaceholder: "Read",

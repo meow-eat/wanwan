@@ -13,6 +13,7 @@ import { owner } from "@/test/owner-db";
 
 import { createPlanSchema, updatePlanSchema } from "../schema";
 import { applyPlan, previewPlan } from "./apply";
+import * as repo from "./repository";
 import { createPlan, deletePlan, getPlan, listPlans, type PlanViewer, updatePlan } from "./service";
 
 const db = getDb();
@@ -128,6 +129,8 @@ describe("previewing an edit", () => {
     const preview = await previewPlan(db, pim, plan.id, NOW);
     expect(preview).toMatchObject({ create: 0, remove: 11, keptByHand: 1, problem: null });
     expect(preview.firstDays[0]!.items).toEqual([{ title: "Read", removed: true }]);
+    // "What you will get" on the plan page lists nothing that is about to go.
+    expect((await get(plan.id)).next).toEqual([]);
   });
 
   it("says which day is too full", async () => {
@@ -167,6 +170,20 @@ describe("editing a plan and applying again", () => {
     await deleteTodo(db, pim, monday!.id, NOW);
     expect(await apply(plan.id)).toEqual({ create: 0, change: 0, remove: 0 });
     expect(await rows()).toHaveLength(11);
+  });
+
+  it("makes a deleted day again once its text is written anew", async () => {
+    const days = [{ date: TODAY, title: "Ch. 1" }];
+    const plan = await applied({ mode: "day_by_day", tasks: [], days });
+    await deleteTodo(db, pim, (await rows())[0]!.id, NOW);
+    // Saving the same text again is not writing it anew.
+    await edit(plan.id, { days });
+    await apply(plan.id);
+    expect(await rows()).toEqual([]);
+
+    await edit(plan.id, { days: [{ date: TODAY, title: "Ch. 2" }] });
+    await apply(plan.id);
+    expect((await rows()).map((t) => t.title)).toEqual(["Ch. 2"]);
   });
 
   it("detaches a moved to-do and does not refill its day", async () => {
@@ -214,6 +231,23 @@ describe("editing a plan and applying again", () => {
     const stale = updatePlanSchema.parse({ title: "Old", updatedAt: plan.updatedAt });
     await updatePlan(db, pim, plan.id, stale, later(1));
     expect(await codeOf(() => updatePlan(db, pim, plan.id, stale, later(2)))).toBe("CONFLICT");
+  });
+});
+
+describe("a to-do that changes while Apply runs", () => {
+  // Apply read these rows as untouched; the person ticked one and edited one before it wrote.
+  it("is neither removed nor renamed", async () => {
+    await applied();
+    const [ticked, edited, untouched] = await rows();
+    await updateTodo(db, pim, ticked!.id, { done: true }, NOW);
+    await updateTodo(db, pim, edited!.id, { title: "Mine" }, NOW);
+    const ids = [ticked!.id, edited!.id, untouched!.id];
+    const renamed = ids.map((id) => ({ id, title: "Plan text", detail: null }));
+    await scoped(db, pim.id, (tx) => repo.updatePlanTodos(tx, pim.id, renamed, NOW), NOW);
+    expect((await rows()).slice(0, 3).map((t) => t.title)).toEqual(["Read", "Mine", "Plan text"]);
+    await scoped(db, pim.id, (tx) => repo.deleteTodos(tx, pim.id, ids), NOW);
+    expect((await rows()).slice(0, 2).map((t) => t.id)).toEqual([ticked!.id, edited!.id]);
+    expect(await rows()).toHaveLength(11);
   });
 });
 

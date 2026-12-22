@@ -77,7 +77,7 @@ export function toPlanDetail(loaded: LoadedPlan, today: PlainDate) {
       done,
     })),
     /** What a plan that is not applied yet would give. */
-    next: previewOf(loaded.changes, existing).firstDays,
+    next: previewOf({ ...loaded.changes, remove: [] }, existing).firstDays,
     editedByHand: ahead.filter((t) => t.detached).length,
     upcoming: ahead.length,
   };

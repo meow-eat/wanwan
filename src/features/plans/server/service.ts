@@ -7,6 +7,8 @@ import { assertUpdated, isCurrent } from "@/db/optimistic";
 import { plans } from "@/db/schema";
 import { scoped, type Tx } from "@/db/scope";
 import { daysBetween, type PlainDate } from "@/domain/plain-date";
+import type { PlanDayEntry } from "@/domain/plan-apply";
+import { rewrittenDates } from "@/domain/plan-fill";
 import { plainDateIn } from "@/domain/zoned-time";
 import { AppError } from "@/lib/errors";
 
@@ -103,6 +105,12 @@ function assertEditable(plan: PlanRow, input: UpdatePlanInput, today: PlainDate)
   if (input.status === "archived" && endDate >= today) throw new AppError("PLAN_NOT_FINISHED");
 }
 
+async function saveDays(tx: Tx, planId: string, days: PlanDayEntry[]) {
+  const before = await repo.selectDays(tx, [planId]);
+  await repo.deleteDaySkips(tx, planId, rewrittenDates(before, days));
+  await repo.replaceDays(tx, planId, days);
+}
+
 /** Saves the plan only. To-dos change when it is applied. */
 export async function updatePlan(
   db: Db,
@@ -125,7 +133,7 @@ export async function updatePlan(
         await assertOwnTasks(tx, id, tasks);
         await repo.replaceTasks(tx, id, tasks);
       }
-      if (days) await repo.replaceDays(tx, id, days);
+      if (days) await saveDays(tx, id, days);
       return detailOf(tx, viewer, id, now);
     },
     now,

@@ -21,16 +21,15 @@ function createdRange({ create }: PlanChanges) {
   return dates.length ? { from: dates[0]!, to: dates.at(-1)! } : null;
 }
 
-type Problem = { code: "PLAN_TODO_LIMIT" } | { code: "TODO_LIMIT"; date: PlainDate };
+type Problem = { code: "PLAN_TODO_LIMIT"; total: number } | { code: "TODO_LIMIT"; date: PlainDate };
 
 async function limitProblem(
   tx: Tx,
   userId: string,
   { existing, changes }: LoadedPlan,
 ): Promise<Problem | null> {
-  if (existing.length - changes.remove.length + changes.create.length > config.plan.maxTodos) {
-    return { code: "PLAN_TODO_LIMIT" };
-  }
+  const total = existing.length - changes.remove.length + changes.create.length;
+  if (total > config.plan.maxTodos) return { code: "PLAN_TODO_LIMIT", total };
   const range = createdRange(changes);
   if (!range) return null;
   const counts = await countByDay(tx, userId, range.from, range.to);

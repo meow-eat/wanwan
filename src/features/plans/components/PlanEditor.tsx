@@ -52,7 +52,7 @@ function Footer({
 export function PlanEditor({ existing, today }: Props) {
   const router = useRouter();
   const t = copy.plans;
-  const { draft, set, save, error, busy } = usePlanEditor(existing, today);
+  const { draft, set, save, retryTo, error, busy } = usePlanEditor(existing, today);
   const filledDays = existing?.days.map((day) => day.date) ?? [];
   // A field error sits by its field; anything else is a banner, and the button offers a retry.
   const banner = error ? errorMessage(error) : undefined;
@@ -60,7 +60,7 @@ export function PlanEditor({ existing, today }: Props) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void save(routes.planPreview);
+    void save((offline && retryTo) || routes.planPreview);
   }
 
   return (

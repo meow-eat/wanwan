@@ -38,11 +38,11 @@ function PlanCard({ plan, today }: { plan: PlanDetailView; today: PlainDate }) {
   );
 }
 
-function problemText({ problem, create }: Preview, today: PlainDate) {
+function problemText({ problem }: Preview, today: PlainDate) {
   if (!problem) return null;
   if (problem.code === "TODO_LIMIT") return copy.errors.planDayFull(dayText(problem.date, today));
   const max = config.plan.maxTodos.toLocaleString("en-US");
-  return copy.plans.over(create.toLocaleString("en-US"), max);
+  return copy.plans.over(problem.total.toLocaleString("en-US"), max);
 }
 
 function Stats({ preview }: { preview: Preview }) {

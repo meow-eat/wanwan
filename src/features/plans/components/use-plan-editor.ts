@@ -21,7 +21,11 @@ export function usePlanEditor(existing: PlanDetailView | undefined, today: Plain
   const { run, busy, error } = useApiAction();
   const set = (changes: Partial<PlanDraft>) => setDraft((current) => ({ ...current, ...changes }));
 
+  // Where the last save was heading, so that "Try again" repeats it.
+  const [target, setTarget] = useState<{ to: (id: string) => string }>();
+
   async function save(then: (id: string) => string) {
+    setTarget({ to: then });
     const body = { ...planPayload(draft), updatedAt: existing?.updatedAt };
     await run(
       () =>
@@ -37,5 +41,5 @@ export function usePlanEditor(existing: PlanDetailView | undefined, today: Plain
     );
   }
 
-  return { draft, set, save, error, busy };
+  return { draft, set, save, retryTo: target?.to, error, busy };
 }

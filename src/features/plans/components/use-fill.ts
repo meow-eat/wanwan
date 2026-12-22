@@ -20,6 +20,8 @@ export function useFill(plan: PlanDetailView, entries: PlanDayEntry[]) {
   ).length;
 
   function write() {
+    // The error shows on the page, which the sheet would cover.
+    setAsking(false);
     const filled = new Set(entries.map((entry) => entry.date));
     void save([...plan.days.filter((day) => !filled.has(day.date)), ...entries]);
   }

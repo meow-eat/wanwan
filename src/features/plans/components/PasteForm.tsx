@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/Input";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import { planDayDates } from "@/domain/plan-apply";
-import { pasteList } from "@/domain/plan-fill";
+import { pastedLines, pasteList } from "@/domain/plan-fill";
 import { fitsIn } from "@/lib/char-count";
 
 import type { PlanDetailView } from "../server/view";
@@ -26,11 +26,7 @@ export function PasteForm({ plan }: { plan: PlanDetailView }) {
   const lines = result.entries.length + result.leftOver;
   const tooLong = !result.entries.every((e) => fitsIn(config.todo.titleMax)(e.title));
   const fill = useFill(plan, result.entries);
-  const unused = text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .slice(days.length);
+  const unused = pastedLines(text).slice(days.length);
 
   return (
     <div className="px-page flex flex-1 flex-col gap-3 pb-6">

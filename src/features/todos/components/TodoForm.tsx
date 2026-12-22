@@ -13,8 +13,9 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { config } from "@/config";
 import { copy } from "@/copy";
-import { formatPlainDay, formatPlainMonthDay } from "@/features/events/format";
+import { formatPlainDay } from "@/features/events/format";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
 import { apiRoutes, routes } from "@/routes";
 
 import type { TodoView } from "../server/service";

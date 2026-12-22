@@ -92,3 +92,31 @@ test("write a day-by-day plan with Paste a list, and keep it private", async ({
   await expect(stranger.getByText("Reading")).toHaveCount(0);
   await other.close();
 });
+
+test("a failed save says so, and Try again repeats what failed", async ({ page }) => {
+  await newUser(page, "pim_fail");
+  await page.goto("/plans/new");
+  await page.getByLabel(/^Plan name/).fill("Reading");
+  await page.route("**/api/plans", (route) => route.abort(), { times: 1 });
+  await page.getByRole("button", { name: "Save without applying" }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
+  // The plan page, not the preview.
+  await expect(page.getByRole("heading", { name: "Reading" })).toBeVisible();
+
+  await page.goto(`${page.url()}/edit`);
+  await page.getByRole("button", { name: "Day by day" }).click();
+  await page.getByRole("button", { name: /Plan each day/ }).click();
+  await page
+    .getByRole("textbox", { name: /^What to do on/ })
+    .first()
+    .fill("Old text");
+  await page.getByRole("button", { name: "Save days" }).click();
+  await page.getByRole("button", { name: /Plan each day/ }).click();
+  await page.getByRole("button", { name: "Paste a list" }).click();
+  await page.getByLabel(/^Your list/).fill("New text");
+  await page.getByRole("button", { name: "Fill the days" }).click();
+  await page.route("**/api/plans/*", (route) => route.abort(), { times: 1 });
+  await page.getByRole("button", { name: "Replace 1 day" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toBeVisible();
+});
