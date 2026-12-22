@@ -1,6 +1,7 @@
 import { copy } from "@/copy";
 
 import type { ErrorCode, ErrorDetails } from "./errors";
+import { formatPlainMonthDay } from "./format-plain-date";
 
 export type ApiError = ErrorDetails & { code: ErrorCode | "NETWORK" };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
@@ -21,7 +22,7 @@ async function send<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
 
 export function api<T = unknown>(
   path: string,
-  method: "POST" | "PATCH" | "DELETE",
+  method: "POST" | "PATCH" | "PUT" | "DELETE",
   body: unknown = {},
 ): Promise<ApiResult<T>> {
   return send<T>(path, {
@@ -29,6 +30,10 @@ export function api<T = unknown>(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+export function getJson<T = unknown>(path: string): Promise<ApiResult<T>> {
+  return send<T>(path, { method: "GET" });
 }
 
 /** The browser sets the multipart headers itself. */
@@ -44,6 +49,16 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   BAD_RECOVERY: () => copy.errors.badRecovery,
   RATE_LIMITED: (error) => copy.errors.rateLimited(error.retryAfterMinutes ?? 1),
   GROUP_LIMIT: () => copy.errors.groupLimit,
+  CATEGORY_LIMIT: () => copy.errors.categoryLimit,
+  SPECIAL_DAY_LIMIT: () => copy.errors.specialDayLimit,
+  TODO_LIMIT: (error) =>
+    error.date
+      ? copy.errors.planDayFull(formatPlainMonthDay(error.date, true))
+      : copy.errors.todoLimit,
+  PLAN_LIMIT: () => copy.errors.planLimit,
+  PLAN_TODO_LIMIT: () => copy.errors.planTodoLimit,
+  PLAN_ARCHIVED: () => copy.errors.planArchived,
+  PLAN_NOT_FINISHED: () => copy.errors.planNotFinished,
   CONFLICT: () => copy.errors.conflict,
   GROUP_FULL: () => copy.errors.groupFull,
   HAS_PERSON: () => copy.errors.hasPerson,

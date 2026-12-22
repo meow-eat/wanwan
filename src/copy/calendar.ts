@@ -1,0 +1,22 @@
+export const calendar = {
+  open: "Open the calendar",
+  weekStrip: "This week",
+  views: { day: "Day", week: "Week", month: "Month" },
+  viewsLabel: "Calendar view",
+  previous: "Previous",
+  next: "Next",
+  sourcesLabel: "Show on the calendar",
+  justMe: "Just me",
+  myPerson: "My person",
+  specialDays: "Special days",
+  nothingPlanned: "Nothing planned",
+  noEvents: "No events",
+  allDay: "All day",
+  todoCard: (done: number, total: number) => `To-do · ${done} of ${total} done`,
+  todosLeft: (count: number) => (count === 1 ? "1 to-do left" : `${count} to-dos left`),
+  todos: (count: number) => (count === 1 ? "1 to-do" : `${count} to-dos`),
+  todosDone: "To-dos done",
+  todoSheetTitle: (day: string) => `To-do · ${day}`,
+  dayTitle: (day: string, count: number) =>
+    `${day} · ${count === 1 ? "1 event" : `${count} events`}`,
+} as const;

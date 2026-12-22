@@ -1,12 +1,28 @@
 import { config } from "@/config";
 
+import { calendar } from "./calendar";
+import { categories } from "./categories";
+import { events } from "./events";
+import { groupEvents } from "./group-events";
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
 import { photo } from "./photo";
+import { planErrors, planFieldErrors, plans } from "./plans";
 import { profile } from "./profile";
+import { settings } from "./settings";
+import { specialDays } from "./special-days";
+import { today, todos } from "./today";
+import { welcome } from "./welcome";
 
 export const copy = {
   appName: "Wanwan",
+  categories,
+  plans,
+  specialDays,
+  events,
+  today,
+  calendar,
+  todos,
   tagline: "Plan your days, alone or together.",
   nav: {
     home: "Home",
@@ -56,6 +72,7 @@ export const copy = {
     unmet: "(not yet)",
   },
   fieldErrors: {
+    ...planFieldErrors,
     required: "Please fill this in.",
     usernameFormat: "Use 3–20 characters: a–z, 0–9 and _.",
     passwordShort: "Use at least 8 characters.",
@@ -64,7 +81,19 @@ export const copy = {
     timezone: "Pick a valid time zone.",
     invalid: "Check this field.",
     wrongPassword: "That password is not right.",
+    categoryNameLong: `Use at most ${config.category.nameMax} characters.`,
     groupNameLong: `Use at most ${config.group.nameMax} characters.`,
+    todoTitleLong: `Use at most ${config.todo.titleMax} characters.`,
+    specialDayNameLong: `Use at most ${config.specialDay.nameMax} characters.`,
+    dateOutOfRange: "Pick a date between 1900 and 2100.",
+    eventTitleLong: `Use at most ${config.event.titleMax} characters.`,
+    eventNoteLong: `Use at most ${config.event.noteMax} characters.`,
+    eventPlaceLong: `Use at most ${config.event.placeMax} characters.`,
+    eventLinkLong: `Use at most ${config.event.linkMax} characters.`,
+    linkInvalid: "Use a web address that starts with http:// or https://.",
+    endBeforeStart: "The end cannot be before the start.",
+    repeatEndBeforeStart: "The repeat cannot end before the event starts.",
+    reminderTooMany: `Pick at most ${config.event.maxReminders} reminders.`,
   },
   errors: {
     badCredentials: (left: number) =>
@@ -79,6 +108,10 @@ export const copy = {
         ? `This username is taken. Try ${suggestions.join(" or ")}.`
         : "This username is taken.",
     groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
+    categoryLimit: `You already have ${config.category.maxPerOwner} categories, which is the most you can have.`,
+    todoLimit: `You already have ${config.todo.maxPerDay} to-dos on that day, which is the most you can have.`,
+    ...planErrors,
+    specialDayLimit: `You already have ${config.specialDay.maxPerOwner} special days, which is the most you can have.`,
     conflict: "This changed since you opened it.",
     notOwner: "Only the owner can do this.",
     groupFull: `This group is full (${config.group.maxMembers} people).`,
@@ -125,19 +158,10 @@ export const copy = {
     body: "Use your recovery code to set a new password.",
     submit: "Set new password",
   },
-  welcome: {
-    title: "How will you use Wanwan?",
-    body: "Pick where to start. You can do the others anytime.",
-    solo: { title: "Just for me", body: "Your calendar, to-dos and plans" },
-    friends: { title: "With friends or family", body: "Make a group, vote on dates, split bills" },
-    person: { title: "With my person", body: "Optional. Add one special person" },
-    skip: "Skip for now",
-  },
+  welcome,
   home: {
     greeting: (name: string) => `Hi ${name}`,
     settings: "Settings",
-    emptyTitle: "Nothing on today",
-    emptyBody: "Events and to-dos are coming soon.",
   },
   tabs: {
     groups: { title: "Groups", body: "Plan with friends, family or your person." },
@@ -169,13 +193,6 @@ export const copy = {
     name: "Group name",
     namePlaceholder: "Weekend crew",
     color: "Colour",
-    colors: {
-      "group-duo": "Pink",
-      "group-purple": "Purple",
-      "group-blue": "Blue",
-      "group-green": "Green",
-      "group-yellow": "Yellow",
-    },
     create: "Create group",
     edit: "Edit group",
     tabsLabel: "Group sections",
@@ -187,6 +204,7 @@ export const copy = {
     you: "You",
     owner: "Owner",
     invitePeople: "Invite people",
+    ...groupEvents,
     ...lifecycle,
   },
   invite: {
@@ -234,29 +252,7 @@ export const copy = {
     fullBody: (group: string, max: number) => `${group} already has ${max} members.`,
     backToGroups: "Back to Groups",
   },
-  settings: {
-    title: "Settings",
-    editProfile: "Edit profile",
-    timeSuffix: (city: string) => `${city} time`,
-    privacy: "Privacy",
-    app: "App",
-    account: "Account",
-    hideTitle: "Hide new events from friends",
-    hideBody: "New events only. You can still change each one.",
-    timezone: "Time zone",
-    device: (city: string) => `Device · ${city}`,
-    notifications: "Notifications",
-    specialDays: "Birthdays & special days",
-    myPerson: "My person",
-    getPaid: "Get paid (PromptPay)",
-    security: "Sign-in & recovery",
-    securityValue: "Password",
-    install: "Add to Home screen",
-    logout: "Log out",
-    logoutTitle: "Log out?",
-    deletedGroups: "Deleted groups",
-    logoutBody: "You will need your username and password to come back.",
-  },
+  settings,
   profile,
   photo,
   timezone: {
