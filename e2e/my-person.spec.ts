@@ -30,6 +30,9 @@ test("two people pair, rename each other privately and unpair", async ({ page, b
   await expect(second.getByRole("heading", { name: "My person" })).toBeVisible();
   await expect(second.getByText("พิม", { exact: true })).toBeVisible();
   await expectAccessible(second, "my person");
+  await second.getByRole("link", { name: /Special days/ }).click();
+  await expect(second).toHaveURL(/\/settings\/special-days$/);
+  await second.goto("/my-person");
 
   // A third visitor sees the link has been used.
   const third = await (await browser.newContext({ baseURL: new URL(url).origin })).newPage();

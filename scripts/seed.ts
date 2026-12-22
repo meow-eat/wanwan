@@ -1,6 +1,7 @@
 import { authDeps } from "../src/features/auth/server/deps";
 import { findUserByUsername, insertUser } from "../src/features/auth/server/repository";
 import { hashSecret, newRecoveryCode } from "../src/features/auth/server/secrets";
+import { seedSample } from "./seed-sample";
 
 const demo = [
   { username: "demo", nickname: "Demo" },
@@ -20,7 +21,12 @@ async function main() {
       recoveryCodeHash: await hashSecret(newRecoveryCode()),
     });
   }
-  process.stdout.write(`Seeded: ${demo.map((d) => d.username).join(", ")} / ${PASSWORD}\n`);
+  const [first, second] = await Promise.all(demo.map((d) => findUserByUsername(db, d.username)));
+  const added = await seedSample(db, first!, second!, new Date());
+  const sample = added ? " with sample calendar data" : "";
+  process.stdout.write(
+    `Seeded: ${demo.map((d) => d.username).join(", ")} / ${PASSWORD}${sample}\n`,
+  );
   process.exit(0);
 }
 

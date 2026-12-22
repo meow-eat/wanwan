@@ -1,6 +1,19 @@
 import "server-only";
 
-import { and, asc, between, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  between,
+  eq,
+  getTableColumns,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { plans, todos } from "@/db/schema";
 import type { Tx } from "@/db/scope";
@@ -32,26 +45,71 @@ const selectWithPlan = (tx: Tx) =>
 // cannot show someone else's to-do (decisions/005).
 const mine = (userId: string) => eq(todos.userId, userId);
 
+/** A to-do that was left unfinished on an earlier day. */
+const leftBehind = (today: PlainDate) => and(isNull(todos.doneAt), lt(todos.date, today));
+
+/** The days a to-do moves when it is carried to `today`, added to what it already carried. */
+const carriedTo = (today: PlainDate) =>
+  sql<number>`${todos.carriedDays} + (${today}::date - ${todos.date})`;
+
 /**
  * Moves every unfinished to-do from an earlier day to `today` in one statement. `carried_days`
- * adds the days moved, counting from the day it was first planned, so opening Today twice changes
- * nothing. The same rule is `carryOverUpdates` in `src/domain`; a test keeps the two equal.
+ * counts from the day it was first planned, so opening Today twice changes nothing. The same rule
+ * is `carryOverUpdates` in `src/domain`; a test keeps the two equal.
  */
-export async function carryOverTo(tx: Tx, userId: string, today: PlainDate, now: Date) {
-  await tx
+const carryUpdate = (tx: Tx, userId: string, today: PlainDate, now: Date) =>
+  tx
     .update(todos)
-    .set({
-      date: today,
-      carriedDays: sql`${todos.carriedDays} + (${today}::date - ${todos.date})`,
-      updatedAt: now,
-    })
-    .where(and(mine(userId), isNull(todos.doneAt), lt(todos.date, today)));
+    .set({ date: today, carriedDays: carriedTo(today), updatedAt: now })
+    .where(and(mine(userId), leftBehind(today)));
+
+export async function carryOverTo(tx: Tx, userId: string, today: PlainDate, now: Date) {
+  await carryUpdate(tx, userId, today, now);
 }
+
+const dayOrder = [asc(todos.sort), asc(todos.createdAt), asc(todos.id)];
 
 export function selectDay(tx: Tx, userId: string, date: PlainDate) {
   return selectWithPlan(tx)
     .where(and(mine(userId), eq(todos.date, date)))
-    .orderBy(asc(todos.sort), asc(todos.createdAt), asc(todos.id));
+    .orderBy(...dayOrder);
+}
+
+/**
+ * `carryOverTo` and `selectDay` in one statement, for the query budget of Today (decisions/016).
+ * The SELECT cannot see what the UPDATE beside it changed, so it works out the carried values
+ * itself. That also holds when another request moves the same rows first.
+ */
+export function carryAndSelectDay(
+  tx: Tx,
+  userId: string,
+  day: PlainDate,
+  today: PlainDate,
+  now: Date,
+) {
+  const moved = tx
+    .$with("moved")
+    .as(carryUpdate(tx, userId, today, now).returning(getTableColumns(todos)));
+  const late = leftBehind(today);
+  const onDay =
+    day === today
+      ? or(eq(todos.date, today), late)
+      : and(eq(todos.date, day), or(isNotNull(todos.doneAt), gte(todos.date, today)));
+  return tx
+    .with(moved)
+    .select({
+      ...columns,
+      date: sql`case when ${late} then ${today}::date else ${todos.date} end`.mapWith(todos.date),
+      carriedDays:
+        sql`case when ${late} then ${carriedTo(today)} else ${todos.carriedDays} end`.mapWith(
+          todos.carriedDays,
+        ),
+      planTitle: plans.title,
+    })
+    .from(todos)
+    .leftJoin(plans, eq(plans.id, todos.planId))
+    .where(and(mine(userId), onDay))
+    .orderBy(...dayOrder);
 }
 
 export async function selectOne(tx: Tx, userId: string, id: string) {

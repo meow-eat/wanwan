@@ -50,9 +50,14 @@ Status: accepted (M3, #28)
 
 ## Query budget of Today
 
-Scope setting, carry-over, to-dos, two for events (single and repeating, see
-`selectEventsInWindow`) and the special days, then the session lookup: 7 against a target of 5. One query to set the scope
-instead of two was done in `scoped` for this. A single statement for carry-over and reading was
-tried (`WITH moved AS (UPDATE ...) ... UNION ALL ...`), but Drizzle puts each branch of a union in
-parentheses and Postgres refuses a data-changing `WITH` that is not at the top level. Joining the two
-event queries would change the calendar for #30, so it is left for the owner to decide.
+Changed in #32. Five queries, the limit in `CLAUDE.md`: the session lookup, the scope setting,
+to-dos, events and the special days. The begin and commit of the transaction are not counted.
+
+- **To-dos are carried over and read in one statement** (`carryAndSelectDay`): the `UPDATE` sits in a
+  `WITH`, and the `SELECT` beside it works out the day and `carried_days` itself, because it cannot
+  see what the `UPDATE` changed. This also stays right when two tabs open Today at once.
+- **Single and repeating events are one `UNION ALL`.** Each half keeps its own order and limit.
+  The calendar uses the same read.
+
+The first try for the to-dos (`UPDATE ... UNION ALL ...`) failed, because a data-changing `WITH`
+must be at the top level of a statement. Reading from the table beside the `WITH` avoids that.

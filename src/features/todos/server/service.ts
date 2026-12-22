@@ -38,17 +38,17 @@ export async function carryOver(tx: Tx, viewer: TodoViewer, now: Date) {
 }
 
 /**
- * Today's to-dos. Opening Today is what moves unfinished ones from earlier days, so this is a
- * write on read (SPEC, Daily to-do); it is one statement and does nothing the second time.
+ * One day's to-dos, carrying unfinished ones to today in the same query. Opening Today is what
+ * moves them, so this is a write on read (SPEC, Daily to-do); it does nothing the second time.
  */
-export async function loadToday(tx: Tx, viewer: TodoViewer, now: Date) {
-  const today = await carryOver(tx, viewer, now);
-  return (await repo.selectDay(tx, viewer.id, today)).map(toTodoView);
+export async function carryAndLoadDay(tx: Tx, viewer: TodoViewer, date: PlainDate, now: Date) {
+  const today = plainDateIn(now, viewer.timezone);
+  return (await repo.carryAndSelectDay(tx, viewer.id, date, today, now)).map(toTodoView);
 }
 
 /** The to-dos of one day. Asking for today carries the unfinished ones over first. */
 export async function todosOfDay(tx: Tx, viewer: TodoViewer, date: PlainDate, now: Date) {
-  if (date === plainDateIn(now, viewer.timezone)) return loadToday(tx, viewer, now);
+  if (date === plainDateIn(now, viewer.timezone)) return carryAndLoadDay(tx, viewer, date, now);
   return (await repo.selectDay(tx, viewer.id, date)).map(toTodoView);
 }
 
