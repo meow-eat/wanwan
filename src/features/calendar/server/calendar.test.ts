@@ -93,6 +93,17 @@ describe("what a calendar shows", () => {
   });
 });
 
+describe("the Day view of a past day", () => {
+  it("does not list an unfinished to-do that moves to today", async () => {
+    await owner.db.insert(todos).values([
+      { userId: pim.id, title: "late", date: "2027-02-27" },
+      { userId: pim.id, title: "was done", date: "2027-02-27", doneAt: NOW },
+    ]);
+    const past = await getCalendar(db, pim, { view: "day", date: "2027-02-27" }, NOW);
+    expect(past.todos.map((t) => t.title)).toEqual(["was done"]);
+  });
+});
+
 describe("queries", () => {
   it("are as many for many events as for none", async () => {
     const run = () =>

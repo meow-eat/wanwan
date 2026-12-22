@@ -19,7 +19,7 @@ import { color } from "@/lib/tokens";
 export const metadata: Metadata = {
   title: copy.appName,
   description: copy.tagline,
-  icons: { icon: "/mascots/I01-app-icon.png", apple: "/mascots/I01-app-icon.png" },
+  icons: { icon: "/icons/favicon.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

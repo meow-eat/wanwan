@@ -15,11 +15,10 @@ import { getToday } from "./service";
 const NOW = MARCH_1;
 const TODAY = "2027-03-01";
 /**
- * Without begin and commit: the scope setting, carry-over, to-dos, two for events (single and
- * repeating, see `selectEventsInWindow`) and the special days. The page adds the session lookup,
- * so 7 in all against the target of about 5 (open question in PROGRESS).
+ * Without begin and commit: the scope setting, to-dos (carried over and read in one statement),
+ * events and the special days. The page adds the session lookup (decisions/016).
  */
-const QUERIES_OF_TODAY = 6;
+const QUERIES_OF_TODAY = 4;
 
 let pim: ReturnType<typeof viewerOf>;
 let mew: ReturnType<typeof viewerOf>;
@@ -97,6 +96,25 @@ describe("the Today page", () => {
       expect(today.todos).toEqual([]);
       expect(today.events).toEqual([]);
     }
+  });
+
+  it("shows the carried to-dos to both of two openings at once", async () => {
+    await owner.db
+      .insert(todos)
+      .values({ userId: pim.id, title: "late", date: "2027-02-27", carriedDays: 1 });
+    const both = await Promise.all([getToday(getDb(), pim, NOW), getToday(getDb(), pim, NOW)]);
+    for (const opened of both) {
+      expect(opened.todos).toMatchObject([{ title: "late", date: TODAY, carriedDays: 3 }]);
+    }
+  });
+
+  it("does not show an unfinished to-do on the past day it is being moved from", async () => {
+    await owner.db.insert(todos).values([
+      { userId: pim.id, title: "late", date: "2027-02-27" },
+      { userId: pim.id, title: "was done", date: "2027-02-27", doneAt: NOW },
+    ]);
+    const past = await getToday(getDb(), pim, NOW, "2027-02-27");
+    expect(past.todos.map((t) => t.title)).toEqual(["was done"]);
   });
 
   it("runs no more queries for another day than for today", async () => {

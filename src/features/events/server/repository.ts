@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or, type SQL } from "drizzle-orm";
+import { unionAll } from "drizzle-orm/pg-core";
 
 import { config } from "@/config";
 import { isCurrent } from "@/db/optimistic";
@@ -116,7 +117,10 @@ export async function selectEventsInWindow(
           live,
           eq(events.status, "scheduled"),
           visible.events,
-          groupId ? eq(events.groupId, groupId) : undefined,
+          // A deleted group's events stay readable in its archive, not on Today or the calendar.
+          groupId
+            ? eq(events.groupId, groupId)
+            : or(isNull(events.groupId), eq(groups.status, "active")),
           which,
         ),
       )
@@ -124,8 +128,7 @@ export async function selectEventsInWindow(
       .limit(config.event.maxPerWindow);
   // Two limits, not one: a repeating event began long ago, so by start order alone old repeats
   // would fill the limit and push newer events out of the calendar without a word.
-  const [once, repeats] = await Promise.all([pick(single), pick(repeating)]);
-  return [...once, ...repeats];
+  return unionAll(pick(single), pick(repeating));
 }
 
 export type EventValues = Pick<

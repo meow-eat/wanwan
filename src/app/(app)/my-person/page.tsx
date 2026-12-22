@@ -50,7 +50,12 @@ export default async function MyPersonPage() {
         </Card>
         <Card>
           <ListRow icon={Heart} title={t.wishlist} description={t.wishlistBody} soon />
-          <ListRow icon={Cake} title={t.specialDays} description={t.specialDaysBody} soon />
+          <ListRow
+            icon={Cake}
+            title={t.specialDays}
+            description={t.specialDaysBody}
+            href={routes.specialDays}
+          />
           <ListRow icon={History} title={t.history} description={t.historyBody} soon />
           <ListRow icon={ImageIcon} title={t.memories} description={t.memoriesBody} soon />
           <RemovePersonButton groupId={mine.groupId} name={person.displayName} />
