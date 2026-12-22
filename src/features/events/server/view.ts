@@ -109,6 +109,7 @@ export function toOccurrenceView(row: EventRow, occurrence: Occurrence, userId: 
   return {
     eventId: row.id,
     title: row.title,
+    ownerName: row.ownerName,
     groupId: row.groupId,
     groupName: row.groupName,
     groupKind: row.groupKind,

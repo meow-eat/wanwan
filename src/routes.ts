@@ -43,6 +43,7 @@ export const routes = {
   calendar: (view: "day" | "week" | "month", date?: string) =>
     date ? `/calendar/${view}?date=${date}` : `/calendar/${view}`,
   newEventOn: (date: string) => `/events/new?date=${date}`,
+  newEventIn: (groupId: string) => `/events/new?group=${groupId}`,
   plans: "/plans",
   archivedPlansFrom: (cursor: string) => `/plans?cursor=${cursor}`,
   newPlan: "/plans/new",

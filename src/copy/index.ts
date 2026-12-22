@@ -3,6 +3,7 @@ import { config } from "@/config";
 import { calendar } from "./calendar";
 import { categories } from "./categories";
 import { events } from "./events";
+import { groupEvents } from "./group-events";
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
 import { photo } from "./photo";
@@ -192,13 +193,6 @@ export const copy = {
     name: "Group name",
     namePlaceholder: "Weekend crew",
     color: "Colour",
-    colors: {
-      "group-duo": "Pink",
-      "group-purple": "Purple",
-      "group-blue": "Blue",
-      "group-green": "Green",
-      "group-yellow": "Yellow",
-    },
     create: "Create group",
     edit: "Edit group",
     tabsLabel: "Group sections",
@@ -210,6 +204,7 @@ export const copy = {
     you: "You",
     owner: "Owner",
     invitePeople: "Invite people",
+    ...groupEvents,
     ...lifecycle,
   },
   invite: {

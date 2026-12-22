@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   type EventWhen,
+  formatComing,
   formatEventWhen,
   formatPlainDay,
   repeatChoices,
@@ -106,5 +107,35 @@ describe("repeatChoices", () => {
   it("makes one key out of a frequency and an interval", () => {
     expect(repeatKey("weekly", 2)).toBe("weekly:2");
     expect(repeatKey("", 1)).toBe("none");
+  });
+});
+
+describe("an event in a list of coming events", () => {
+  const zone = "Asia/Bangkok";
+  const today = "2026-12-23";
+  const allDay = { allDay: true, startsAt: null, endsAt: null };
+
+  it("sits on today and says its last day when it began earlier", () => {
+    const trip = { ...allDay, startDate: "2026-12-22", endDate: "2026-12-24" };
+    expect(formatComing(trip, zone, today)).toEqual({ date: today, words: ["Until Thu, Dec 24"] });
+  });
+
+  it("says only the end time of a night that began yesterday", () => {
+    const night = {
+      allDay: false,
+      startDate: "",
+      endDate: "",
+      startsAt: "2026-12-22T15:00:00Z",
+      endsAt: "2026-12-22T19:00:00Z",
+    };
+    expect(formatComing(night, zone, today)).toEqual({ date: today, words: ["Until 02:00"] });
+  });
+
+  it("keeps its own day and length when it has not begun", () => {
+    const trip = { ...allDay, startDate: "2026-12-25", endDate: "2026-12-26" };
+    expect(formatComing(trip, zone, today)).toEqual({
+      date: "2026-12-25",
+      words: ["All day", "2 days"],
+    });
   });
 });

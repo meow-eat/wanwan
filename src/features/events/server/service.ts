@@ -9,7 +9,7 @@ import { occurrenceSpan } from "@/domain/event-days";
 import { toEventTime } from "@/domain/event-time";
 import { addPlainDays, daysBetween } from "@/domain/plain-date";
 import { type EventTime, occurrencesInWindow } from "@/domain/recurrence";
-import { startOfDayIn } from "@/domain/zoned-time";
+import { plainDateIn, startOfDayIn } from "@/domain/zoned-time";
 import { selectCategory } from "@/features/categories/server/repository";
 import { selectGroup } from "@/features/groups/server/repository";
 import { AppError } from "@/lib/errors";
@@ -232,4 +232,14 @@ export async function occurrencesFor(
 
 export async function listEvents(db: Db, viewer: Viewer, input: ListEventsInput, now: Date) {
   return scoped(db, viewer.id, (tx, visible) => occurrencesFor(tx, visible, viewer, input), now);
+}
+
+/**
+ * The group's events from today on, for its page. One request reads one window, so it reaches as
+ * far as the longest window.
+ */
+export async function listComingGroupEvents(db: Db, viewer: Viewer, groupId: string, now: Date) {
+  const from = plainDateIn(now, viewer.timezone);
+  const to = addPlainDays(from, config.event.maxWindowDays - 1);
+  return listEvents(db, viewer, { from, to, groupId }, now);
 }

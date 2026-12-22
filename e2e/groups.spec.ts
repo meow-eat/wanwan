@@ -13,6 +13,19 @@ test("sign up, create a group, see it in Groups, open Members, rename it", async
 
   await expect(page.getByRole("heading", { name: "แก๊งวันหยุด" })).toBeVisible();
   await expectAccessible(page, "group events");
+
+  // Add an event from the group: the group is already picked, and it shows in the list.
+  const groupUrl = page.url();
+  await page.getByRole("link", { name: "Add an event" }).click();
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await expect(page).toHaveURL(groupUrl);
+  await page.getByRole("link", { name: "Add an event" }).click();
+  await page.getByLabel(/^Title/).fill("Hotpot night");
+  await page.getByRole("button", { name: "Save event" }).click();
+  await expect(page.getByRole("heading", { name: "Hotpot night" })).toBeVisible();
+  await page.goto(groupUrl);
+  await expect(page.getByRole("link", { name: /Hotpot night.*by You/ })).toBeVisible();
+  await expectAccessible(page, "group events list");
   await page.getByRole("link", { name: "Members" }).click();
   await expect(page.getByRole("heading", { name: "1 of 20 people" })).toBeVisible();
   await expect(page.getByText("You", { exact: true })).toBeVisible();
