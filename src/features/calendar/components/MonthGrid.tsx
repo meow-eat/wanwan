@@ -16,6 +16,9 @@ import { sourceOfEvent, sourceStyle } from "../sources";
 const MAX_LANES = 2;
 /** Where the first bar sits under the day number, and how far apart lanes and dots are, in px. */
 const BAR_TOP = 32;
+/** A cell is taller in a week with two bars, so its dots stay inside it. */
+const CELL_PX = 50;
+const TWO_BAR_CELL_PX = 55;
 const LANE_STEP = 8;
 
 type Props = {
@@ -81,12 +84,13 @@ function Week({ days, ...props }: Props) {
           <button
             key={day}
             type="button"
+            style={{ height: lanes === MAX_LANES ? TWO_BAR_CELL_PX : CELL_PX }}
             onClick={() => props.onSelect(day)}
             aria-label={formatPlainDay(day, props.today)}
             aria-pressed={day === props.selected}
             aria-current={day === props.today ? "date" : undefined}
             className={cn(
-              "rounded-field relative h-[50px] border border-transparent",
+              "rounded-field relative border border-transparent",
               day === props.today && "bg-primary text-on-primary",
               day === props.selected && day !== props.today && "border-primary bg-surface",
             )}

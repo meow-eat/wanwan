@@ -16,6 +16,8 @@ import { SpecialDayName } from "./SpecialDayLine";
 /** Where the first rail sits and how far the next one is from it, in px. */
 const RAIL_LEFT = 2;
 const RAIL_STEP = 6;
+/** A third rail would cover the date; that event is still named in its rows. */
+const MAX_RAILS = 2;
 
 export type WeekDayProps = {
   day: PlainDate;
@@ -109,9 +111,11 @@ export function WeekDay(props: WeekDayProps) {
   const empty = items.length + bars.length + specialDays.length === 0 && !todos;
   return (
     <li className="relative">
-      {bars.map((bar) => (
-        <Rail key={bar.item.key} bar={bar} column={column} />
-      ))}
+      {bars
+        .filter((bar) => bar.lane < MAX_RAILS)
+        .map((bar) => (
+          <Rail key={bar.item.key} bar={bar} column={column} />
+        ))}
       <Link
         href={routes.calendar("day", day)}
         aria-current={day === today ? "date" : undefined}

@@ -1,5 +1,5 @@
 import { copy } from "@/copy";
-import type { Dot, SourceKind } from "@/domain/calendar";
+import { type Dot, sourceKinds } from "@/domain/calendar";
 import type { GroupColor, GroupKind } from "@/domain/enums";
 
 /** The colour names a source can have; each has a `bg-*`, `border-*` and soft background. */
@@ -81,9 +81,8 @@ export function sourceChips(
     ...events.map(sourceOfEvent),
   ];
   const unique = [...new Map(all.map((source) => [source.key, source])).values()];
-  const order: SourceKind[] = ["mine", "duo", "friends"];
   return [
-    ...unique.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)),
+    ...unique.sort((a, b) => sourceKinds.indexOf(a.kind) - sourceKinds.indexOf(b.kind)),
     { key: SPECIAL_KEY, label: copy.calendar.specialDays, color: "cal-special" as const },
   ];
 }

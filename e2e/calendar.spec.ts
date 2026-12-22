@@ -37,6 +37,8 @@ test("switch views, see a multi-day bar and turn a colour off", async ({ page })
   await expect(page.getByTestId("event-bar")).toHaveCount(3);
 
   await page.getByRole("button", { name: "Day", exact: true }).click();
+  // Wait for the Day view: the week it replaces has a link per day of the trip.
+  await expect(page.getByRole("heading", { name: /Dec 2\d/ })).not.toContainText("–");
   await expect(page.getByRole("link", { name: /เชียงใหม่/ })).toBeVisible();
   await expectAccessible(page, "calendar day");
 
