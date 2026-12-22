@@ -115,13 +115,15 @@ Wanwan (วันวัน) คือเว็บแอป (PWA) ปฏิทิ
 
 **Plans (แพลนส่วนตัว)** — เลือกเรื่องที่อยากทำเป็นแพลน เช่น "แพลนเรียน" แล้วแอปกระจายเป็น to-do รายวันให้ และกลับมาแก้ทั้งแพลนทีเดียวได้
 
-- สร้างแพลน: ชื่อ + ช่วงวัน (เริ่มและสิ้นสุด ไม่เกิน 366 วัน) + รายการงาน (task) แต่ละ task มีชื่อและวันที่ทำ: ทุกวัน · เลือกวันในสัปดาห์ (เช่น จ/พ/ศ) · วันที่เฉพาะ (เพิ่มหลายวันได้) ตัวอย่าง: "อ่านบทใหม่" จ/พ/ศ, "ทำแบบฝึกหัด" ส/อา, "ทบทวน" วันที่เฉพาะ
+- สร้างแพลน: ชื่อ + ช่วงวัน (เริ่มและสิ้นสุด ไม่เกิน 366 วัน) + รายการงาน (task) แต่ละ task มีชื่อ, detail (ไม่บังคับ แสดงใต้ชื่อ to-do เหมือนกันทุกวัน) และวันที่ทำ: ทุกวัน · เลือกวันในสัปดาห์ (เช่น จ/พ/ศ) · วันที่เฉพาะ (เพิ่มหลายวันได้) ตัวอย่าง: "อ่านบทใหม่" จ/พ/ศ, "ทำแบบฝึกหัด" ส/อา, "ทบทวน" วันที่เฉพาะ
 - Preview ก่อน Apply: บอกจำนวน to-do ที่จะสร้าง / เปลี่ยน / ลบ (ไม่เขียน DB จนกว่าจะกด Apply) แล้ว to-do ทุกวันในช่วงจะขึ้นใน Today พร้อมป้ายชื่อแพลน กดป้ายเพื่อเปิดแพลน
 - แก้ทั้งแพลน: เปลี่ยนชื่อ task, วันในสัปดาห์, ช่วงวัน, เพิ่ม/ลบ task → Preview → Apply จะสร้างใหม่ แก้ หรือลบ to-do ตั้งแต่วันนี้เป็นต้นไปให้ตรงกับแพลนเสมอ (ทั้ง Apply ครั้งแรกและครั้งต่อๆ ไป) เฉพาะที่ยังไม่ติ๊กและยังไม่ถูกแก้เอง; ของที่ติ๊กแล้วและของวันก่อนหน้าไม่ถูกแตะ
 - แก้ to-do ตัวเดียวได้ (ชื่อ/วัน) จะถูกตัดออกจากแพลน (detached) และไม่ถูกเขียนทับเมื่อแก้แพลน
+- to-do ของแพลนที่ลบหรือย้ายเอง Apply ไม่สร้างกลับมา (ยกเว้น day by day ที่ลบแล้ว ถ้าเขียนข้อความใหม่ของวันนั้น จะสร้างอีกครั้ง); ของที่ค้างเลื่อนมาวันนี้ Apply ไม่แตะ
+- แพลนถูกบันทึกก่อน Apply ได้ และมีป้าย Not applied เมื่อ to-do ยังไม่ตรงกับแพลน
 - ลบแพลน: เลือกลบ to-do ในอนาคตที่ยังไม่ทำด้วย หรือเก็บไว้เป็น to-do ธรรมดา; แพลนที่จบแล้ว archive ได้
 - หน้า Plan detail: progress (ติ๊กแล้ว / ทั้งหมด), รายการ task, ปุ่ม Edit plan; แพลนเป็นของส่วนตัวคนเดียว ไม่แชร์ใน group
-- โหมดแพลนและตัวช่วยกรอก: เลือก Same every day หรือ Day by day (เก็บข้อความรายวันใน `plan_days` เช่น “Ch. 3 หน้า 45–60” แล้วแสดงใต้ชื่อ to-do) มีตัวช่วย Split a range (แบ่งช่วงเท่าๆ กันตามวันที่เลือก) และ Paste a list (บรรทัดละวัน)
+- โหมดแพลนและตัวช่วยกรอก: เลือก Same every day หรือ Day by day (เลือกวันในสัปดาห์ที่ใช้ได้ เก็บข้อความรายวันใน `plan_days` เช่น “Ch. 3 หน้า 45–60” แต่ละข้อความเป็น to-do หนึ่งอันที่ใช้ข้อความนั้นเป็นชื่อ) มีตัวช่วย Split a range (แบ่งช่วงเท่าๆ กันตามวันที่เลือก) และ Paste a list (บรรทัดละวัน)
 
 **Event photos** — แต่ละคนอัปรูป "ดีที่สุด" ของนัดได้สูงสุด 10 รูปต่อคนต่อนัด เปลี่ยนหรือลบของตัวเองได้ รูปของทุกคนรวมเป็นอัลบั้มของนัด สมาชิก group เห็นทั้งหมด นัดที่มีรูปไปอยู่ใน Memories ของ group เป็นโพลารอยด์ ใช้ได้ทั้ง friends และ duo
 
@@ -267,7 +269,7 @@ PostgreSQL 18 ผ่าน Drizzle ORM ทุก id เป็น UUID v7, เว
 | expense\_shares | expense\_id, user\_id, share\_minor | ผลรวม = amount\_minor (ตรวจใน transaction) |
 | settlements | group\_id, from\_user, to\_user, amount\_minor, method (promptpay · cash), status (pending · transferred · confirmed), transferred\_at?, confirmed\_at? | ยอดสุทธิคำนวณจาก expenses − settlements ที่ confirmed |
 | fx\_rates | date, base, quote, rate, source | cache รายวัน |
-| todos | user\_id, date, title, done\_at?, sort, carried\_days, plan\_id?, plan\_task\_id?, detached | เลื่อนวันเมื่อเปิด Today (ไม่มี job) |
+| todos | user\_id, date, title, detail?, done\_at?, sort, carried\_days, plan\_id?, plan\_task\_id?, plan\_date?, plan\_source?, detached | เลื่อนวันเมื่อเปิด Today (ไม่มี job) |
 | wishes | group\_id? (duo), owner\_id, list (together · personal), visibility (private · shared), title, category\_id?, start\_date?, start\_time?, end\_date?, end\_time?, all\_day, place?, link?, note?, status (open · done), done\_on?, done\_note?, copied\_from\_id?, created\_by, updated\_by, deleted\_at?, deleted\_by? | Wishlist; group\_id ว่าง = ส่วนตัว (ไม่มี list/visibility); list ใช้เฉพาะ Duo; list=together ไม่มี visibility |
 | special\_days | group\_id? · owner\_id?, kind (anniversary · birthday · other), name, date, repeat (yearly · monthly · once), count\_since, created\_by | anniversary ผูก duo group; birthday ผูกกับเจ้าของคนเดียว |
 | photos | event\_id? · item\_id?, uploaded\_by, path, width, height, bytes, sort | ผูกได้อย่างใดอย่างหนึ่ง; นัด ≤ 10 รูปต่อคน; webp + thumbnail 480px |
@@ -277,8 +279,9 @@ PostgreSQL 18 ผ่าน Drizzle ORM ทุก id เป็น UUID v7, เว
 | push\_subscriptions | user\_id, endpoint (unique), p256dh, auth, last\_ok\_at | ลบเมื่อ push ตอบ 404/410 |
 | rate\_limits | key, count, window\_start | key เช่น login:ip, login:username |
 | exports | group\_id?, user\_id, path, expires\_at | zip ลบอัตโนมัติหลัง 7 วัน |
-| plans | user\_id, title, color?, start\_date, end\_date, status (active · archived) | ส่วนตัว; ช่วงวัน ≤ 366 วัน |
-| plan\_tasks | plan\_id, title, mode (daily · weekdays · dates), weekdays (smallint\[\])?, dates (date\[\])?, sort | Apply จะสร้าง todos จาก task เหล่านี้ |
+| plans | user\_id, title, color?, start\_date, end\_date, status (active · archived), mode (same · day\_by\_day), day\_weekdays | ส่วนตัว; ช่วงวัน ≤ 366 วัน |
+| plan\_skips | plan\_id, source (task · day), plan\_task\_id?, date | to-do ของแพลนที่ถูกลบเอง |
+| plan\_tasks | plan\_id, title, detail?, mode (daily · weekdays · dates), weekdays (smallint\[\])?, dates (date\[\])?, sort | Apply จะสร้าง todos จาก task เหล่านี้ |
 | auth\_identities | user\_id, provider, provider\_user\_id, email | สำหรับ Google sign-in (milestone 9) สร้างตารางไว้ก่อน ผูกหลัง login เท่านั้น ไม่ผูกอัตโนมัติจากอีเมล |
 | plan\_days | plan\_id, date, detail | ข้อความรายวันของแพลนโหมด Day by day แสดงใต้ชื่อ to-do |
 

@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { copy } from "@/copy";
 
 import { Chip } from "./Chip";
-import { iconSize } from "./icon-size";
+import { IconTile } from "./IconTile";
 
 type Props = { icon?: LucideIcon; title: string; hint: string };
 
@@ -11,11 +11,7 @@ type Props = { icon?: LucideIcon; title: string; hint: string };
 export function ComingSoonRow({ icon: Icon, title, hint }: Props) {
   return (
     <div className="rounded-card border-border bg-surface flex items-center gap-3 border p-3.5">
-      {Icon && (
-        <span className="rounded-chip bg-surface-soft text-accent flex size-8 flex-none items-center justify-center">
-          <Icon size={iconSize.row} aria-hidden />
-        </span>
-      )}
+      {Icon && <IconTile icon={Icon} />}
       <span className="min-w-0 flex-1">
         <span className="text-row block font-bold">{title}</span>
         <span className="text-text-muted text-meta block">{hint}</span>

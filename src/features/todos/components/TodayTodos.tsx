@@ -1,5 +1,6 @@
 "use client";
 
+import { List } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -7,6 +8,7 @@ import { AddRow } from "@/components/ui/AddRow";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { iconSize } from "@/components/ui/icon-size";
 import { SortableList } from "@/components/ui/Sortable";
 import { copy } from "@/copy";
 import { routes } from "@/routes";
@@ -27,6 +29,17 @@ type Props = {
   clearDay: boolean;
 };
 
+function PlansLink() {
+  return (
+    <Link
+      href={routes.plans}
+      className="text-accent text-body min-h-touch -mb-2 flex items-center font-extrabold"
+    >
+      {copy.plans.link}
+    </Link>
+  );
+}
+
 function ClearDay({ onAdd, isToday }: { onAdd: () => void; isToday: boolean }) {
   return (
     <EmptyState
@@ -35,12 +48,16 @@ function ClearDay({ onAdd, isToday }: { onAdd: () => void; isToday: boolean }) {
       title={copy.today.emptyTitle}
       body={isToday ? copy.today.emptyBody : copy.today.emptyBodyOtherDay}
     >
-      <div className="flex justify-center gap-2.5">
+      <div className="flex flex-wrap justify-center gap-2.5">
         <Button variant="secondary" compact onClick={onAdd}>
           {copy.todos.addRow}
         </Button>
         <Link href={routes.newEvent} className={buttonClass("primary", undefined, true)}>
           {copy.today.addEvent}
+        </Link>
+        <Link href={routes.newPlan} className={buttonClass("secondary", undefined, true)}>
+          <List size={iconSize.sm} aria-hidden />
+          {copy.today.startPlan}
         </Link>
       </div>
     </EmptyState>
@@ -66,9 +83,14 @@ export function TodayTodos({ todos: initial, today, day = today, inSheet, clearD
   return (
     <section className={inSheet ? undefined : "px-page"}>
       {!inSheet && (
-        <SectionTitle tight>
-          {todos.length === 0 ? copy.today.todoTitle : copy.today.todoProgress(done, todos.length)}
-        </SectionTitle>
+        <div className="flex items-end justify-between">
+          <SectionTitle tight>
+            {todos.length === 0
+              ? copy.today.todoTitle
+              : copy.today.todoProgress(done, todos.length)}
+          </SectionTitle>
+          <PlansLink />
+        </div>
       )}
       {todos.length > 0 && (
         <SortableList id="todos" ids={todos.map((todo) => todo.id)} onMove={move}>

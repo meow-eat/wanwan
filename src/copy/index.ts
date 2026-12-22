@@ -6,6 +6,7 @@ import { events } from "./events";
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
 import { photo } from "./photo";
+import { planErrors, planFieldErrors, plans } from "./plans";
 import { profile } from "./profile";
 import { settings } from "./settings";
 import { specialDays } from "./special-days";
@@ -15,6 +16,7 @@ import { welcome } from "./welcome";
 export const copy = {
   appName: "Wanwan",
   categories,
+  plans,
   specialDays,
   events,
   today,
@@ -69,6 +71,7 @@ export const copy = {
     unmet: "(not yet)",
   },
   fieldErrors: {
+    ...planFieldErrors,
     required: "Please fill this in.",
     usernameFormat: "Use 3–20 characters: a–z, 0–9 and _.",
     passwordShort: "Use at least 8 characters.",
@@ -106,6 +109,7 @@ export const copy = {
     groupLimit: `You are already in ${config.group.maxPerUser} groups, which is the most you can have.`,
     categoryLimit: `You already have ${config.category.maxPerOwner} categories, which is the most you can have.`,
     todoLimit: `You already have ${config.todo.maxPerDay} to-dos on that day, which is the most you can have.`,
+    ...planErrors,
     specialDayLimit: `You already have ${config.specialDay.maxPerOwner} special days, which is the most you can have.`,
     conflict: "This changed since you opened it.",
     notOwner: "Only the owner can do this.",

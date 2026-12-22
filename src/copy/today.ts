@@ -11,6 +11,7 @@ export const today = {
   emptyBody: "Nothing planned for today. Add an event or a small to-do to get going.",
   emptyBodyOtherDay: "Nothing planned for this day yet.",
   addEvent: "Add an event",
+  startPlan: "Start a plan",
 } as const;
 
 export const todos = {

@@ -1,6 +1,7 @@
 import { copy } from "@/copy";
 
 import type { ErrorCode, ErrorDetails } from "./errors";
+import { formatPlainMonthDay } from "./format-plain-date";
 
 export type ApiError = ErrorDetails & { code: ErrorCode | "NETWORK" };
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
@@ -50,7 +51,14 @@ const messageFor: Partial<Record<ApiError["code"], (error: ApiError) => string>>
   GROUP_LIMIT: () => copy.errors.groupLimit,
   CATEGORY_LIMIT: () => copy.errors.categoryLimit,
   SPECIAL_DAY_LIMIT: () => copy.errors.specialDayLimit,
-  TODO_LIMIT: () => copy.errors.todoLimit,
+  TODO_LIMIT: (error) =>
+    error.date
+      ? copy.errors.planDayFull(formatPlainMonthDay(error.date, true))
+      : copy.errors.todoLimit,
+  PLAN_LIMIT: () => copy.errors.planLimit,
+  PLAN_TODO_LIMIT: () => copy.errors.planTodoLimit,
+  PLAN_ARCHIVED: () => copy.errors.planArchived,
+  PLAN_NOT_FINISHED: () => copy.errors.planNotFinished,
   CONFLICT: () => copy.errors.conflict,
   GROUP_FULL: () => copy.errors.groupFull,
   HAS_PERSON: () => copy.errors.hasPerson,

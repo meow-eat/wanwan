@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, CalendarDays } from "lucide-react";
+import Link from "next/link";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -12,9 +13,10 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { config } from "@/config";
 import { copy } from "@/copy";
-import { formatPlainDay, formatPlainMonthDay } from "@/features/events/format";
+import { formatPlainDay } from "@/features/events/format";
 import { errorMessage, fieldMessage } from "@/lib/api-client";
-import { apiRoutes } from "@/routes";
+import { formatPlainMonthDay } from "@/lib/format-plain-date";
+import { apiRoutes, routes } from "@/routes";
 
 import type { TodoView } from "../server/service";
 import { SoonField } from "./SoonField";
@@ -43,6 +45,25 @@ function dayText(date: string, today: string) {
  */
 function earliestDay(existingDate: string | undefined, today: string) {
   return existingDate !== undefined && existingDate < today ? existingDate : today;
+}
+
+function PlanRow({ plan }: { plan: NonNullable<TodoView["plan"]> }) {
+  const t = copy.plans;
+  return (
+    <div>
+      <Link
+        href={routes.plan(plan.id)}
+        className="min-h-touch flex items-center justify-between gap-3"
+      >
+        <span>
+          <span className="text-row block font-bold">{t.rowTitle}</span>
+          <span className="text-text-muted text-meta block">{t.rowHint}</span>
+        </span>
+        <span className="text-accent text-body font-extrabold break-words">{plan.title}</span>
+      </Link>
+      <p className="text-text-muted text-meta">{t.onlyThis}</p>
+    </div>
+  );
 }
 
 /** One form for a new to-do and for editing one, as the design has one layout for both. */
@@ -84,7 +105,11 @@ export function TodoForm({ existing, today, day, onSaved, onDeleted }: Props) {
         <SoonField name="remind" label={t.remind} icon={Bell} />
       </div>
       <SoonField name="note" label={t.note} />
-      <ComingSoonRow title={t.plan} hint={t.planHint} />
+      {existing?.plan ? (
+        <PlanRow plan={existing.plan} />
+      ) : (
+        <ComingSoonRow title={t.plan} hint={t.planHint} />
+      )}
       <FormActions>
         <Button type="submit" disabled={form.busy}>
           {existing ? t.saveChanges : t.add}
