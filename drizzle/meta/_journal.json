@@ -169,6 +169,13 @@
       "when": 1798043664018,
       "tag": "0023_rsvp_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798049234331,
+      "tag": "0024_rsvp_clear_on_move",
+      "breakpoints": true
     }
   ]
 }

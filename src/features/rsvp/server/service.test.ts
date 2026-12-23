@@ -2,12 +2,12 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db/client";
-import { eventRsvps } from "@/db/schema";
+import { eventRsvps, users } from "@/db/schema";
 import { scoped } from "@/db/scope";
-import { createEventSchema } from "@/features/events/schema";
-import { createEvent } from "@/features/events/server/service";
+import { createEventSchema, updateEventSchema } from "@/features/events/schema";
+import { createEvent, getEvent, updateEvent } from "@/features/events/server/service";
 import { deleteGroup, leaveGroup } from "@/features/groups/server/service";
-import { clearCrew, makeDuo, makeUser, MARCH_1, seedCrew } from "@/test/groups";
+import { clearCrew, makeDuo, makeGroup, makeUser, MARCH_1, seedCrew } from "@/test/groups";
 import { codeOf, viewerOf } from "@/test/helpers";
 import { owner } from "@/test/owner-db";
 
@@ -101,6 +101,33 @@ describe("answering a group event", () => {
       expect(await getRsvps(db, pim, id, NOW)).toBeNull();
       expect(await codeOf(() => setRsvp(db, pim, id, { status: "going" }, NOW))).toBe("NOT_FOUND");
     }
+  });
+});
+
+describe("answers when things change", () => {
+  it("are cleared when the event moves to another group", async () => {
+    const other = await makeGroup("Other", [pim, nook]);
+    const id = await add();
+    await setRsvp(db, nook, id, { status: "going" }, NOW);
+    const { updatedAt } = await getEvent(db, viewerOf(pim), id, NOW);
+    const input = { title: "Hotpot", groupId: other, startDate: "2027-03-05", updatedAt };
+    await updateEvent(db, viewerOf(pim), id, updateEventSchema.parse(input), NOW);
+
+    expect(await answers(nook, id)).toEqual([
+      ["pim", null],
+      ["nook", null],
+    ]);
+  });
+
+  it("names no photo the viewer of a deleted group could not load", async () => {
+    await owner.db.update(users).set({ avatarPath: "avatars/a.webp" });
+    const id = await add();
+    const photos = async () =>
+      (await getRsvps(db, nook, id, NOW))!.members.map((m) => m.avatarVersion !== null);
+    expect(await photos()).toEqual([true, true, true]);
+
+    await deleteGroup(db, pim, crew, NOW);
+    expect(await photos()).toEqual([false, true, false]);
   });
 });
 

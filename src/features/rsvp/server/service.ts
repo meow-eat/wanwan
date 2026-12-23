@@ -26,7 +26,11 @@ async function viewOf(tx: Tx, visible: Scope, userId: string, row: EventRow & { 
     closed: row.groupStatus === "archived",
     members: rows.map(({ avatarPath, ...member }) => ({
       ...member,
-      avatarVersion: avatarVersionOf(avatarPath),
+      // The photo route serves current members only, and a deleted group has none.
+      avatarVersion:
+        row.groupStatus !== "archived" || member.userId === userId
+          ? avatarVersionOf(avatarPath)
+          : null,
     })),
   };
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Avatar } from "@/components/ui/Avatar";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Sheet } from "@/components/ui/Sheet";
 import { copy } from "@/copy";
 import { groupByAnswer, type RsvpGroup } from "@/domain/rsvp";
@@ -54,9 +55,9 @@ export function RsvpSummary({ members, userId }: { members: Member[]; userId: st
         <div className="flex max-h-[60dvh] flex-col gap-4 overflow-y-auto">
           {answered.map((key) => (
             <section key={key} className="flex flex-col gap-2">
-              <h3 className="text-meta text-text-muted font-extrabold uppercase">
+              <SectionLabel as="h3">
                 {t.groups[key]} · {groups[key].length}
-              </h3>
+              </SectionLabel>
               <ul className="flex flex-col gap-2">
                 {groups[key].map((member) => (
                   <li key={member.userId} className="flex items-center gap-3">
