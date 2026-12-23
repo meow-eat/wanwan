@@ -96,6 +96,18 @@ Wanwan (วันวัน) คือเว็บแอป (PWA) ปฏิทิ
 
 **Repeating events** — เก็บเป็น rule เดียว (RRULE) แล้วขยายเป็นแต่ละครั้งตอนอ่าน v1 แก้และลบได้แบบ "ทั้งชุด" เท่านั้น ส่วน "ข้ามครั้งนี้" และ "แก้เฉพาะครั้งนี้" อยู่ใน Later การเตือนใช้กับทุกครั้งที่ขยายออกมา
 
+**Itinerary (กำหนดการของนัด)** — รายการว่าในนัดนี้จะทำอะไร เช่น ทริป 24–26 แยกเป็นวัน ไม่เกี่ยวกับ Plans (ไม่สร้าง to-do)
+
+- ใช้ได้กับนัดกี่วันก็ได้ รวมนัดวันเดียว
+- แต่ละรายการ: วัน (อยู่ในช่วงของนัด) + ชื่อ (บังคับ, ≤ 120 ตัวอักษร); เวลาเริ่ม, Place, Link, Note ไม่บังคับ
+- เรียงตามวัน แล้วตามเวลา; รายการไม่มีเวลาอยู่ท้ายของวันนั้น ตามลำดับที่เพิ่ม
+- เวลาเป็นเวลาท้องถิ่นของที่ที่ไป (`time` ล้วน) ไม่แปลงตาม time zone ของเครื่อง
+- เห็น: ทุกคนที่เห็นรายละเอียดนัด; คนที่เห็นแค่ Busy ไม่ได้รับข้อมูลนี้เลย
+- แก้: friends และ duo group สมาชิกทุกคนแก้ได้ (แม้ตัวนัดใน friends group แก้ได้แค่คนสร้าง); นัดส่วนตัวแก้ได้เฉพาะเจ้าของ
+- ไม่ขึ้นเป็นนัดในปฏิทิน ไม่มี RSVP ไม่แจ้งเตือน
+- ย้ายวันของนัด รายการย้ายตาม (คงเป็นวันที่เท่าไรของนัด); หดช่วงวันจนมีรายการตกขอบ ต้องยืนยันก่อนว่าจะลบกี่รายการ ไม่ลบเงียบๆ
+- นัดซ้ำไม่มี Itinerary (นัดที่มีรายการแล้วตั้ง Repeat ไม่ได้จนกว่าจะลบรายการ); นัดที่ยังโหวตหาวันเพิ่มได้หลังเลือกวันแล้ว
+
 **RSVP** — สมาชิก group ตอบ Going / Maybe / Not going ได้ตลอดและเปลี่ยนได้ หน้านัดโชว์รายชื่อแต่ละกลุ่มกับคนที่ยังไม่ตอบ ผู้สร้างนัดได้ push เมื่อมีคนตอบ (ปิดได้) วันเกิดและวันสำคัญไม่มี RSVP
 
 **Date poll (โหวตหาวัน)** — ผู้สร้างเลือก "Find a date" แทนการใส่เวลา แล้วเสนอ 2–10 ช่วงเวลา สมาชิกติ๊กช่วงที่ว่าง หน้าโหวตโชว์ว่าแต่ละช่วงมีใครติ๊กแล้วและใคร Busy (จากปฏิทินของเขาที่ไม่ Hidden) ผู้สร้างกด "Pick this date" → นัดได้เวลาจริง poll ปิด ทุกคนได้ push ระหว่างโหวตนัดยังไม่ขึ้นปฏิทิน แต่ขึ้นในหน้า group ว่า "Choosing a date"
@@ -267,6 +279,7 @@ PostgreSQL 18 ผ่าน Drizzle ORM ทุก id เป็น UUID v7, เว
 | event\_poll\_options | event\_id, starts\_at, ends\_at, tz, picked | 2–10 ตัวเลือกต่อนัด |
 | event\_poll\_votes | option\_id, user\_id | มีแถว = ว่าง |
 | event\_comments | event\_id, user\_id, body, created\_at, deleted\_at? | ≤ 1,000 ตัวอักษร |
+| event\_itinerary\_items | event\_id, day\_offset (0 = วันแรกของนัด), start\_time?, title, place?, link?, note?, created\_by, updated\_at | ลบตามนัด; ≤ 100 รายการต่อนัด |
 | expenses | event\_id, group\_id, paid\_by, title, amount\_minor, currency, fx\_rate\_to\_base, fx\_source (auto · manual), base\_amount\_minor, split\_mode (equal · custom), receipt\_photo\_id?, created\_by, deleted\_at? | เก็บทั้งยอดเดิมและยอดหลังแปลง |
 | expense\_shares | expense\_id, user\_id, share\_minor | ผลรวม = amount\_minor (ตรวจใน transaction) |
 | settlements | group\_id, from\_user, to\_user, amount\_minor, method (promptpay · cash), status (pending · transferred · confirmed), transferred\_at?, confirmed\_at? | ยอดสุทธิคำนวณจาก expenses − settlements ที่ confirmed |
@@ -319,6 +332,7 @@ REST ผ่าน Next.js Route Handlers ที่ `/api/*` (JSON, validate ด�
 | POST /api/events/:id/poll · PUT /api/polls/:id/votes · POST /api/polls/:id/pick | สร้าง poll · โหวต · เลือกวัน | คนสร้าง · สมาชิก · คนสร้าง |
 | GET /api/groups/:id/busy?from=&to= | ช่วง Busy ของสมาชิก (ช่วงเวลาล้วน ไม่มีชื่อนัด) | สมาชิก group |
 | GET · POST /api/events/:id/comments · DELETE /api/comments/:id | คอมเมนต์ | สมาชิก · ลบได้เฉพาะของตัวเอง |
+| GET · POST /api/events/:id/itinerary · PATCH · DELETE /api/itinerary/:id | ดู / เพิ่ม / แก้ / ลบกำหนดการ (PATCH ส่ง updatedAt) | ดู: คนที่เห็นรายละเอียดนัด · แก้: สมาชิก group หรือเจ้าของนัดส่วนตัว |
 | POST · PATCH · DELETE /api/events/:id/expenses | เพิ่ม / แก้ / ลบค่าใช้จ่าย | คนสร้างรายการ |
 | GET /api/groups/:id/settlement | สรุปยอดสุทธิ + ใครจ่ายใคร (คำนวณตอนเรียก) | สมาชิก group |
 | POST /api/settlements · POST /api/settlements/:id/transferred · /confirm | สร้างรายการโอน · ผู้จ่ายกดโอนแล้ว · ผู้รับยืนยัน | ผู้จ่าย · ผู้จ่าย · ผู้รับ |
@@ -397,6 +411,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 | สมาชิกต่อ group | duo 2 · friends 20 |
 | group ต่อ user | 20 |
 | Title / Note / Comment | 120 / 2,000 / 1,000 ตัวอักษร |
+| Itinerary ต่อนัด | 100 รายการ (เสนอ) |
 | ตัวเลือกโหวตต่อนัด | 2–10 |
 | Reminder ต่อนัด | 3 |
 | To-do ต่อวัน | 100 (เสนอ) |
@@ -530,7 +545,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 1. **Foundation and accounts** — repo ใหม่, docker compose (app + postgres), design tokens + UI component พื้นฐาน, health check, Drizzle schema ทั้งโมเดล, ตั้งค่าเทส (Vitest, Playwright) และสคริปต์ `verify`, signup, login, session, recovery code, Welcome, Settings พื้นฐาน, หน้า error/not-found/offline
 2. **Groups and My person** — สร้าง/ออก/ลบ group, ลิงก์เชิญ + QR + หน้า join, เจ้าของ, My person (เพิ่ม/ลบ/ชื่อเรียก), แท็บ Groups, หน้า group detail
 3. **Calendar and to-do** — Today, ปฏิทิน Day/Week/Month, events CRUD (ส่วนตัวและใน group), categories, repeat (ทั้งชุด), วันเกิด/special days, to-do รายวัน + เลื่อนของค้าง, Plans, test ว่าของส่วนตัวไม่หลุด
-4. **Events with friends** — RSVP, comments, Busy + Hidden, โหวตหาวัน, สิทธิ์แก้นัด
+4. **Events with friends** — RSVP, comments, Busy + Hidden, โหวตหาวัน, สิทธิ์แก้นัด, Itinerary (ทำท้ายสุด)
 5. **Notifications** — web push + service worker, job เตือนก่อนนัด, เปิด/ปิดแยกชนิด
 6. **Go live** — PWA manifest และคู่มือติดตั้ง, Turnstile จริง, security headers, backup สองชั้น, monitoring, archive/export (ส่วนที่จำเป็นต่อการ deploy คือ Turnstile, security headers, backup และวิธี deploy ดึงมาทำหลัง milestone 3 ที่เหลือทำตามลำดับเดิม โดเมนและ Cloudflare Tunnel ไม่จำเป็นบน Vercel)
 7. **Expenses** — ค่าใช้จ่าย, หาร, หลายสกุลเงิน, settlement, QR พร้อมเพย์, โอนแล้ว/ยืนยัน
