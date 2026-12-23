@@ -22,6 +22,7 @@ export type MemberRole = (typeof memberRoles)[number];
 export const eventStatuses = ["scheduled", "polling"] as const;
 export type EventStatus = (typeof eventStatuses)[number];
 export const rsvpStatuses = ["going", "maybe", "not_going"] as const;
+export type RsvpStatus = (typeof rsvpStatuses)[number];
 export const fxSources = ["auto", "manual"] as const;
 export const splitModes = ["equal", "custom"] as const;
 export const paymentMethods = ["promptpay", "cash"] as const;

@@ -18,9 +18,16 @@ export const events = {
   whoFor: "Who is it for",
   when: "When",
   findDate: "Not sure? Find a date",
+  rsvp: {
+    title: "Are you going?",
+    options: { going: "Going", maybe: "Maybe", not_going: "Can't" },
+    counts: { going: "going", maybe: "maybe", not_going: "can't", no_reply: "no reply" },
+    sheetTitle: "Who is coming",
+    groups: { going: "Going", maybe: "Maybe", not_going: "Can't", no_reply: "No reply" },
+    seeNames: (summary: string) => `${summary}. See names`,
+    everyRepeat: "Your answer is for every repeat.",
+  },
   later: {
-    going: "Are you going?",
-    goingOptions: ["Going", "Maybe", "Can't"],
     bill: "Bill",
     billBody: "Who paid and who owes what",
     photos: "My best photos",

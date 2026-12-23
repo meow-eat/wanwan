@@ -106,15 +106,18 @@ function Extras({ event }: { event: EventView }) {
   );
 }
 
-/** The event as the design shows it: chips, big title, then lines on the page. RSVP and the rest come later. */
+/** The event as the design shows it: chips, big title, then lines on the page. The other cards come later. */
 export function EventDetail({
   event,
   viewerZone,
   now,
+  rsvp,
 }: {
   event: EventView;
   viewerZone: string;
   now: Date;
+  /** The "Are you going?" card, for the events that have one. */
+  rsvp?: ReactNode;
 }) {
   return (
     <div className="px-page flex flex-1 flex-col gap-3 pb-8">
@@ -127,7 +130,8 @@ export function EventDetail({
           <p className="text-body break-words whitespace-pre-wrap">{event.note}</p>
         </Card>
       )}
-      <div className="mt-2">
+      <div className="mt-2 flex flex-col gap-3">
+        {rsvp}
         <EventLater />
       </div>
       {!event.byMe && event.creatorName && (

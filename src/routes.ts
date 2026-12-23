@@ -88,4 +88,5 @@ export const apiRoutes = {
   applyPlan: (id: string) => `/api/plans/${id}/apply`,
   events: "/api/events",
   event: (id: string) => `/api/events/${id}`,
+  rsvp: (eventId: string) => `/api/events/${eventId}/rsvp`,
 } as const;

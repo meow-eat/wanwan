@@ -12,6 +12,7 @@ import type { PlainDate } from "@/domain/plain-date";
 /** What a screen needs about an event, with the names of what it points to in the same row. */
 const columns = {
   id: events.id,
+  status: events.status,
   ownerId: events.ownerId,
   createdBy: events.createdBy,
   creatorName: users.nickname,
