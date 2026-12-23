@@ -177,6 +177,8 @@ export async function updateEvent(
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
       const values = valuesOf(input, input.tz ?? row.tz ?? viewer.timezone, hidden);
       await holdOwner(tx, row.groupId, row.ownerId);
+      // A move also needs the group it goes to, which the person may be leaving right now.
+      if (input.groupId !== row.groupId) await holdOwner(tx, input.groupId, row.ownerId);
       assertUpdated(await repo.updateEvent(tx, id, values, input.updatedAt, now));
       return toEventView((await repo.selectEvent(tx, visible, viewer.id, id))!, viewer.id);
     },

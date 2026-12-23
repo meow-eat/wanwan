@@ -8,11 +8,12 @@ import { getDb } from "@/db/client";
 import { events, groupMembers } from "@/db/schema";
 import { scoped } from "@/db/scope";
 import { deleteGroup, leaveGroup, restoreGroup } from "@/features/groups/server/service";
-import { clearCrew, makeGroup, MARCH_1, seedCrew } from "@/test/groups";
+import { clearCrew, makeGroup, makeUser, MARCH_1, seedCrew } from "@/test/groups";
 import { viewerOf } from "@/test/helpers";
 import { owner } from "@/test/owner-db";
 
 import { createEventSchema, updateEventSchema } from "../schema";
+import { holdMembership } from "./repository";
 import { createEvent, deleteEvent, getEvent, updateEvent } from "./service";
 
 const db = getDb();
@@ -183,12 +184,36 @@ describe("saving an event while its owner is leaving", () => {
     expect(await rowOf(id)).toMatchObject({ ownerId: pim.id, title: "Hotpot" });
   });
 
+  it("waits, then refuses moving an event into the group", async () => {
+    const other = await makeGroup("Other", [nook.id]);
+    const id = await add(nook, { groupId: other });
+    const { updatedAt } = await getEvent(db, nook, id, NOW);
+    const input = updateEventSchema.parse({
+      title: "Hotpot",
+      groupId: crew,
+      startDate: "2027-03-05",
+      updatedAt,
+    });
+
+    const result = duringLeave(nook.id, () => updateEvent(db, nook, id, input, NOW));
+    await expect(result).resolves.toBe("NOT_FOUND");
+    expect(await rowOf(id)).toMatchObject({ groupId: other, ownerId: nook.id });
+  });
+
   it("waits, then refuses a delete", async () => {
     const id = await add(nook);
     await expect(duringLeave(nook.id, () => deleteEvent(db, nook.id, id, NOW))).resolves.toBe(
       "NOT_FOUND",
     );
     expect(await rowOf(id)).toMatchObject({ ownerId: pim.id, deletedAt: null });
+  });
+});
+
+describe("locking a membership", () => {
+  it("answers nothing to someone outside the group", async () => {
+    const outsider = await makeUser("outsider");
+    const held = await scoped(db, outsider, (tx) => holdMembership(tx, crew, nook.id), NOW);
+    expect(held).toBe(false);
   });
 });
 

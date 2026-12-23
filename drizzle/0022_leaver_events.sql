@@ -80,6 +80,10 @@ CREATE FUNCTION app_hold_membership(p_group_id uuid, p_user_id uuid) RETURNS boo
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
 BEGIN
+	-- Outsiders learn nothing and lock nothing.
+	IF NOT app_is_member(p_group_id) THEN
+		RETURN false;
+	END IF;
 	PERFORM 1 FROM groups WHERE id = p_group_id FOR KEY SHARE;
 	PERFORM 1 FROM group_members
 		WHERE group_id = p_group_id AND user_id = p_user_id AND left_at IS NULL FOR SHARE;
