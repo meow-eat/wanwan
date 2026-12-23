@@ -122,7 +122,10 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Milestone 4 (Events with friends), in progress
 
-- Done (#42, not merged yet): events of a member who leaves a friends group go to the group owner
+- Done (#47, not merged yet): RSVP on friends group events (card, names
+  sheet, `PUT /api/events/:id/rsvp`, migration 0023). The owner approved the UI; one e2e with axe.
+
+- Done (#42, PR #54): events of a member who leaves a friends group go to the group owner
   with the creator's name kept; Hidden ones leave with the person (decisions/020, migrations 0021
   and 0022, with a backfill).
 

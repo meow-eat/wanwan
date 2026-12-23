@@ -28,26 +28,12 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * The cards of the design that come with later milestones: going, bill, photos and comments. They
+ * The cards of the design that come with later work: bill, photos and comments. They
  * are drawn so the page reads whole, but they hold no data and do nothing yet.
  */
 export function EventLater() {
   return (
     <div aria-label={copy.common.comingSoon} className="flex flex-col gap-3">
-      <Panel title={t.going}>
-        <div className="grid grid-cols-3 gap-2">
-          {t.goingOptions.map((option) => (
-            <button
-              key={option}
-              type="button"
-              disabled
-              className="border-border-field bg-surface text-body min-h-touch rounded-field border-[1.5px] font-extrabold opacity-60"
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-      </Panel>
       <Panel title={t.bill}>
         <div className="flex items-center gap-3">
           <span className="bg-warning-soft flex size-10 flex-none items-center justify-center rounded-icon">

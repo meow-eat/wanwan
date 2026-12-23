@@ -131,7 +131,7 @@ async function holdOwner(tx: Tx, groupId: string | null, ownerId: string) {
 }
 
 /** Finds an event the person can see. Anyone else gets a 404, whether it exists or not. */
-async function loadVisible(tx: Tx, visible: Scope, userId: string, id: string) {
+export async function loadVisible(tx: Tx, visible: Scope, userId: string, id: string) {
   if (!isUuid(id)) throw new AppError("NOT_FOUND");
   const row = await repo.selectEvent(tx, visible, userId, id);
   if (!row) throw new AppError("NOT_FOUND");

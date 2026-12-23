@@ -123,9 +123,11 @@ test("every 2 weeks and hiding from friends are saved, and the rest of the page 
 
   await expect(page.getByText("Repeats every 2 weeks")).toBeVisible();
   await expect(page.getByText("Hidden: only you see this")).toBeVisible();
-  // RSVP, bill, photos and comments come later; the cards are drawn and switched off.
-  await expect(page.getByRole("heading", { name: "Are you going?" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Going" })).toBeDisabled();
+  // Bill, photos and comments come later; the cards are drawn and switched off. A personal event
+  // has nobody to answer it.
+  await expect(page.getByRole("heading", { name: "Comments" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Are you going?" })).toHaveCount(0);
   await expectAccessible(page, "event detail with the later cards");
 });
 
