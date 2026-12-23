@@ -19,6 +19,7 @@ import type { CreateEventInput, ListEventsInput, UpdateEventInput } from "../sch
 import * as repo from "./repository";
 import {
   canEditRow,
+  canMoveRow,
   repeatColumns,
   repeatOfRow,
   timeOfRow,
@@ -46,7 +47,7 @@ async function requireWritableGroup(tx: Tx, visible: Scope, userId: string, grou
   return group;
 }
 
-/** A category belongs to where the event is shown: the group's, or the creator's own. */
+/** A category belongs to where the event is shown: the group's, or the owner's own. */
 async function assertCategoryFits(
   tx: Tx,
   visible: Scope,
@@ -110,12 +111,23 @@ export async function createEvent(db: Db, viewer: Viewer, input: CreateEventInpu
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
       const hidden = input.hidden ?? viewer.hideByDefault;
       const values = valuesOf(input, input.tz ?? viewer.timezone, hidden);
+      await holdOwner(tx, values.groupId ?? null, viewer.id);
       const id = await repo.insertEvent(tx, viewer.id, values);
       const row = await repo.selectEvent(tx, visible, viewer.id, id);
       return toEventView(row!, viewer.id);
     },
     now,
   );
+}
+
+/**
+ * Before any write to a group event, and before the event row is touched: a leave running at the
+ * same time then waits for us, or we wait for it and find the owner gone.
+ */
+async function holdOwner(tx: Tx, groupId: string | null, ownerId: string) {
+  if (groupId && !(await repo.holdMembership(tx, groupId, ownerId))) {
+    throw new AppError("NOT_FOUND");
+  }
 }
 
 /** Finds an event the person can see. Anyone else gets a 404, whether it exists or not. */
@@ -126,7 +138,7 @@ async function loadVisible(tx: Tx, visible: Scope, userId: string, id: string) {
   return row;
 }
 
-/** The creator edits; in a duo either person does; an archived group is read-only. */
+/** The owner edits; in a duo either person does; an archived group is read-only. */
 function assertCanEdit(row: repo.EventRow, userId: string) {
   if (row.groupStatus === "archived") throw new AppError("GROUP_ARCHIVED");
   if (!canEditRow(row, userId)) throw new AppError("NOT_OWNER");
@@ -155,8 +167,8 @@ export async function updateEvent(
       const row = await loadVisible(tx, visible, viewer.id, id);
       assertCanEdit(row, viewer.id);
       const hidden = input.hidden ?? row.hidden;
-      // Only the creator moves an event to another group or hides it (also checked in the database).
-      if (row.ownerId !== viewer.id && (input.groupId !== row.groupId || hidden !== row.hidden)) {
+      // Also checked in the database.
+      if (!canMoveRow(row, viewer.id) && (input.groupId !== row.groupId || hidden !== row.hidden)) {
         throw new AppError("NOT_OWNER");
       }
       if (input.groupId && input.groupId !== row.groupId) {
@@ -164,6 +176,7 @@ export async function updateEvent(
       }
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
       const values = valuesOf(input, input.tz ?? row.tz ?? viewer.timezone, hidden);
+      await holdOwner(tx, row.groupId, row.ownerId);
       assertUpdated(await repo.updateEvent(tx, id, values, input.updatedAt, now));
       return toEventView((await repo.selectEvent(tx, visible, viewer.id, id))!, viewer.id);
     },
@@ -178,6 +191,7 @@ export async function deleteEvent(db: Db, userId: string, id: string, now: Date)
     async (tx, visible) => {
       const row = await loadVisible(tx, visible, userId, id);
       assertCanEdit(row, userId);
+      await holdOwner(tx, row.groupId, row.ownerId);
       if (!(await repo.softDeleteEvent(tx, id, now))) throw new AppError("NOT_FOUND");
     },
     now,

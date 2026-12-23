@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or, type SQL, sql } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/pg-core";
 
 import { config } from "@/config";
@@ -151,6 +151,14 @@ export type EventValues = Pick<
   | "rruleUntil"
   | "reminderMinutes"
 >;
+
+/** Locks the membership until commit; false if that person has left (decisions/020). */
+export async function holdMembership(tx: Tx, groupId: string, userId: string) {
+  const { rows } = await tx.execute<{ held: boolean }>(
+    sql`select app_hold_membership(${groupId}::uuid, ${userId}::uuid) as held`,
+  );
+  return rows[0]?.held === true;
+}
 
 export async function insertEvent(tx: Tx, ownerId: string, values: EventValues) {
   const [row] = await tx

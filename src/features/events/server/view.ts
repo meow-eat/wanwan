@@ -61,7 +61,12 @@ function groupColorOf(value: string | null): GroupColor {
   return groupColors.find((color) => color === value) ?? groupColors[0];
 }
 
-/** Whether this person may edit or delete: the creator, or either person of a duo. */
+/** Moving or hiding shows or withholds what the creator wrote, so a new owner cannot do it. */
+export function canMoveRow(row: EventRow, userId: string): boolean {
+  return row.ownerId === userId && row.createdBy === userId;
+}
+
+/** Whether this person may edit or delete: the owner, or either person of a duo. */
 export function canEditRow(row: EventRow, userId: string): boolean {
   if (row.groupStatus === "archived") return false;
   return row.ownerId === userId || row.groupKind === "duo";
@@ -99,6 +104,7 @@ export function toEventView(row: EventRow, userId: string) {
     repeat: repeatOfRow(row),
     reminderMinutes: row.reminderMinutes,
     canEdit: canEditRow(row, userId),
+    canMove: canMoveRow(row, userId),
     updatedAt: row.updatedAt.toISOString(),
   };
 }

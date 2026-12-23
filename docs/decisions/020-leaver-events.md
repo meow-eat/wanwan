@@ -11,3 +11,10 @@ Status: accepted (M4, #42)
   `app_restore_group` could not bring back (at the group limit).
 - **Deleting a whole group moves nothing**, so a restore gives it back as it was.
 - **Rejoining does not give the events back.**
+- **A new owner edits and deletes, nothing more.** Moving or hiding needs `created_by`, in the
+  service (`canMoveRow`), the form and a trigger. Otherwise the creator's note could be moved to
+  people they never shared it with.
+- **A group event write locks the group row, then the owner's membership, before the event**
+  (`app_hold_membership`), the order a leave locks in. A leave at the same time waits and hands over
+  that event too; a write that comes second gets 404. The same trigger-side lock backs up any write
+  that skips the service.

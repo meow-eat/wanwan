@@ -55,6 +55,53 @@ CREATE CONSTRAINT TRIGGER group_members_hand_over
 	DEFERRABLE INITIALLY DEFERRED
 	FOR EACH ROW EXECUTE FUNCTION app_on_member_left();--> statement-breakpoint
 
+-- A new owner may edit and delete, but showing the creator's note to other people (by moving or
+-- hiding the event) stays the creator's choice.
+CREATE FUNCTION app_guard_handed_over_event() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public, pg_temp
+AS $$
+BEGIN
+	IF current_user = 'wanwan_app' AND OLD.created_by IS DISTINCT FROM app_current_user_id()
+		AND (NEW.group_id IS DISTINCT FROM OLD.group_id OR NEW.hidden IS DISTINCT FROM OLD.hidden) THEN
+		RAISE EXCEPTION 'only the creator moves or hides an event'
+			USING ERRCODE = 'insufficient_privilege';
+	END IF;
+	RETURN NEW;
+END
+$$;--> statement-breakpoint
+CREATE TRIGGER events_handed_over BEFORE UPDATE ON events
+	FOR EACH ROW EXECUTE FUNCTION app_guard_handed_over_event();--> statement-breakpoint
+
+-- Holds the owner's membership until this write commits, so a leave running at the same time
+-- waits and then hands over this event too. The group row comes first, the order a leave locks in,
+-- so the two cannot deadlock. SECURITY DEFINER: locking these rows needs more than the app role
+-- has on them.
+CREATE FUNCTION app_hold_membership(p_group_id uuid, p_user_id uuid) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+BEGIN
+	PERFORM 1 FROM groups WHERE id = p_group_id FOR KEY SHARE;
+	PERFORM 1 FROM group_members
+		WHERE group_id = p_group_id AND user_id = p_user_id AND left_at IS NULL FOR SHARE;
+	RETURN FOUND;
+END
+$$;--> statement-breakpoint
+
+CREATE FUNCTION app_require_owner_in_group() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public, pg_temp
+AS $$
+BEGIN
+	IF current_user = 'wanwan_app' AND NOT app_hold_membership(NEW.group_id, NEW.owner_id) THEN
+		RAISE EXCEPTION 'the owner of this event has left the group'
+			USING ERRCODE = 'insufficient_privilege';
+	END IF;
+	RETURN NEW;
+END
+$$;--> statement-breakpoint
+CREATE TRIGGER events_owner_in_group BEFORE INSERT OR UPDATE ON events
+	FOR EACH ROW WHEN (NEW.group_id IS NOT NULL)
+	EXECUTE FUNCTION app_require_owner_in_group();--> statement-breakpoint
+
 -- Events made before this migration, including those of people who already left.
 UPDATE events SET created_by = owner_id;--> statement-breakpoint
 SELECT app_hand_over_events(m.group_id, m.user_id)
