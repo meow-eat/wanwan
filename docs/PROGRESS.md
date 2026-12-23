@@ -120,9 +120,15 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 - Still to do from Go live: PWA manifest, monitoring, scheduled backups, archive/export.
 - Before M5: reminders need a new design on this host.
 
+## Milestone 4 (Events with friends), in progress
+
+- Done (#42, not merged yet): events of a member who leaves a friends group go to the group owner
+  with the creator's name kept; Hidden ones leave with the person (decisions/020, migrations 0021
+  and 0022, with a backfill).
+
 ## Next
 
-- Milestone 4. Do #42 (events of a member who leaves) before comments and RSVP.
+- Milestone 4: #47 RSVP, #48 comments, #49 and #50 date vote, #51 itinerary, #52 finish.
 - Ready-made avatars as a profile picture (#19, M10) wait for a design.
 - Calendar Week is under the Lighthouse target (above).
 

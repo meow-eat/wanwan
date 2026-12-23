@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, gte, isNotNull, isNull, lt, lte, or, type SQL, sql } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/pg-core";
 
 import { config } from "@/config";
@@ -13,7 +13,8 @@ import type { PlainDate } from "@/domain/plain-date";
 const columns = {
   id: events.id,
   ownerId: events.ownerId,
-  ownerName: users.nickname,
+  createdBy: events.createdBy,
+  creatorName: users.nickname,
   groupId: events.groupId,
   groupName: groups.name,
   groupKind: groups.kind,
@@ -45,7 +46,7 @@ function selectWithNames(tx: Tx, userId: string) {
   return tx
     .select(columns)
     .from(events)
-    .innerJoin(users, eq(users.id, events.ownerId))
+    .leftJoin(users, eq(users.id, events.createdBy))
     .leftJoin(groups, eq(groups.id, events.groupId))
     .leftJoin(
       groupMembers,
@@ -150,6 +151,14 @@ export type EventValues = Pick<
   | "rruleUntil"
   | "reminderMinutes"
 >;
+
+/** Locks the membership until commit; false if that person has left (decisions/020). */
+export async function holdMembership(tx: Tx, groupId: string, userId: string) {
+  const { rows } = await tx.execute<{ held: boolean }>(
+    sql`select app_hold_membership(${groupId}::uuid, ${userId}::uuid) as held`,
+  );
+  return rows[0]?.held === true;
+}
 
 export async function insertEvent(tx: Tx, ownerId: string, values: EventValues) {
   const [row] = await tx

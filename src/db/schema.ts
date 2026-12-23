@@ -240,6 +240,8 @@ export const events = pgTable(
   {
     id: id(),
     ownerId: ref("owner_id", () => users.id).notNull(),
+    /** Who made it. The owner can change when the creator leaves the group (decisions/020). */
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     groupId: uuid("group_id").references(() => groups.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     allDay: boolean("all_day").notNull().default(false),
@@ -281,6 +283,7 @@ export const events = pgTable(
     index("events_owner_date_idx").on(t.ownerId, t.startDate),
     index("events_group_starts_idx").on(t.groupId, t.startsAt),
     index("events_group_date_idx").on(t.groupId, t.startDate),
+    index("events_creator_idx").on(t.createdBy),
     index("events_category_idx").on(t.categoryId),
     index("events_deleted_idx").on(t.deletedAt),
   ],

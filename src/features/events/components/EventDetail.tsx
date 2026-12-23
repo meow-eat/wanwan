@@ -130,8 +130,8 @@ export function EventDetail({
       <div className="mt-2">
         <EventLater />
       </div>
-      {!event.isMine && event.ownerName && (
-        <p className="text-text-muted text-body">{t.by(event.ownerName)}</p>
+      {!event.byMe && event.creatorName && (
+        <p className="text-text-muted text-body">{t.by(event.creatorName)}</p>
       )}
     </div>
   );

@@ -38,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           repeatWord: event.repeat
             ? copy.events.repeatWord(event.repeat.frequency, event.repeat.interval)
             : null,
-          canMove: event.isMine,
+          canMove: event.canMove,
         }}
       />
     </Screen>

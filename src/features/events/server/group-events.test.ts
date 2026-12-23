@@ -48,7 +48,7 @@ describe("the coming events of a group", () => {
     );
     const events = await listComingGroupEvents(db, nook, crew, NOW);
     expect(events.map((event) => event.title)).toEqual(["Today", "Later"]);
-    expect(events[0]).toMatchObject({ ownerName: "pim", isMine: false });
+    expect(events[0]).toMatchObject({ creatorName: "pim", byMe: false });
   });
 
   it("lists each coming date of a weekly event", async () => {
