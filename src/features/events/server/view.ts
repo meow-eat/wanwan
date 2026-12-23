@@ -74,7 +74,8 @@ export function toEventView(row: EventRow, userId: string) {
     id: row.id,
     title: row.title,
     ownerId: row.ownerId,
-    ownerName: row.ownerName,
+    creatorName: row.creatorName,
+    byMe: row.createdBy === userId,
     isMine: row.ownerId === userId,
     group: row.groupId
       ? {
@@ -109,7 +110,8 @@ export function toOccurrenceView(row: EventRow, occurrence: Occurrence, userId: 
   return {
     eventId: row.id,
     title: row.title,
-    ownerName: row.ownerName,
+    creatorName: row.creatorName,
+    byMe: row.createdBy === userId,
     groupId: row.groupId,
     groupName: row.groupName,
     groupKind: row.groupKind,

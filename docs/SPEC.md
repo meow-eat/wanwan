@@ -274,7 +274,7 @@ PostgreSQL 18 ผ่าน Drizzle ORM ทุก id เป็น UUID v7, เว
 | group\_members | group\_id, user\_id, role (owner · member), color?, partner\_nickname? (เฉพาะ duo), joined\_at, left\_at? | เก็บประวัติ ใช้เช็กสิทธิ์อ่าน archive; owner ได้ 1 คนต่อ group |
 | group\_invites | token\_hash, group\_id, created\_by, expires\_at?, max\_uses? (duo = 1), used\_count, revoked\_at? | token สุ่ม 128 bit เก็บเฉพาะ hash; ลิงก์คือ /join/token |
 | categories | group\_id? · user\_id?, name, color, sort | อย่างใดอย่างหนึ่งเท่านั้น (CHECK) |
-| events | owner\_id, group\_id?, title, all\_day, start\_date?, end\_date?, starts\_at?, ends\_at?, tz?, place?, link?, note?, category\_id?, hidden, rrule?, rrule\_until?, reminder\_minutes (int\[\]), status (scheduled · polling), deleted\_at? | group\_id ว่าง = นัดส่วนตัว; polling = ยังไม่มีเวลา |
+| events | owner\_id, created\_by?, group\_id?, title, all\_day, start\_date?, end\_date?, starts\_at?, ends\_at?, tz?, place?, link?, note?, category\_id?, hidden, rrule?, rrule\_until?, reminder\_minutes (int\[\]), status (scheduled · polling), deleted\_at? | group\_id ว่าง = นัดส่วนตัว; polling = ยังไม่มีเวลา |
 | event\_rsvps | event\_id, user\_id, status (going · maybe · not\_going), updated\_at | unique (event\_id, user\_id) |
 | event\_poll\_options | event\_id, starts\_at, ends\_at, tz, picked | 2–10 ตัวเลือกต่อนัด |
 | event\_poll\_votes | option\_id, user\_id | มีแถว = ว่าง |
@@ -439,7 +439,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 5. ระหว่าง 30 วัน: ทุกคนเปิดดู archive และ export ได้จาก Settings; friends: เจ้าของกู้คืนได้; duo: จับคู่คนเดิมใหม่ = group กลับเป็น active ข้อมูลกลับมาครบ จับคนใหม่ได้เลยแต่เป็น group ใหม่
 6. ครบ 30 วัน: job ลบ group, นัดใน group, ค่าใช้จ่าย, wishes together, memories, รูป, special days, history ของ group นั้นถาวร
 
-**ออกจาก friends group** — สมาชิกออกเองได้ทุกเมื่อ ถ้ามียอดค้างให้เคลียร์ก่อน (ดู Defaults) นัดที่คนนั้นสร้างโอนให้เจ้าของ group (ชื่อผู้สร้างเดิมยังโชว์) RSVP, คอมเมนต์, รูป, ค่าใช้จ่ายที่เคยทำยังอยู่และแสดงชื่อเดิม ออกแล้วไม่เห็น group อีก ถ้าเจ้าของออก สมาชิกที่อยู่มานานสุดเป็นเจ้าของต่อ ถ้าเป็นคนสุดท้าย group จะถูก archive
+**ออกจาก friends group** — สมาชิกออกเองได้ทุกเมื่อ ถ้ามียอดค้างให้เคลียร์ก่อน (ดู Defaults) นัดที่คนนั้นสร้างโอนให้เจ้าของ group (ชื่อผู้สร้างเดิมยังโชว์) ยกเว้นนัด Hidden ที่ย้ายตามคนที่ออกไปเป็นนัดส่วนตัว RSVP, คอมเมนต์, รูป, ค่าใช้จ่ายที่เคยทำยังอยู่และแสดงชื่อเดิม ออกแล้วไม่เห็น group อีก ถ้าเจ้าของออก สมาชิกที่อยู่มานานสุดเป็นเจ้าของต่อ ถ้าเป็นคนสุดท้าย group จะถูก archive
 
 **Export** — zip ประกอบด้วย `data.json` (นัด, ค่าใช้จ่าย, wishes, memories, special days, categories) + โฟลเดอร์ `photos/` ไม่รวม item private และนัด Hidden ของคนอื่น
 

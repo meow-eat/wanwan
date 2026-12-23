@@ -23,12 +23,14 @@ export function GroupEventRow({
     today,
   );
   const tile = formatDateTile(date);
-  const who = event.isMine ? copy.groups.eventByYou : copy.groups.eventBy(event.ownerName);
+  const who = event.byMe
+    ? copy.groups.eventByYou
+    : event.creatorName && copy.groups.eventBy(event.creatorName);
   return (
     <EventCard
       eventId={event.eventId}
       title={event.title}
-      subtitle={[...words, who].join(" · ")}
+      subtitle={[...words, who].filter(Boolean).join(" · ")}
       lead={
         <time
           dateTime={date}

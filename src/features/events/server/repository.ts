@@ -13,7 +13,8 @@ import type { PlainDate } from "@/domain/plain-date";
 const columns = {
   id: events.id,
   ownerId: events.ownerId,
-  ownerName: users.nickname,
+  createdBy: events.createdBy,
+  creatorName: users.nickname,
   groupId: events.groupId,
   groupName: groups.name,
   groupKind: groups.kind,
@@ -45,7 +46,7 @@ function selectWithNames(tx: Tx, userId: string) {
   return tx
     .select(columns)
     .from(events)
-    .innerJoin(users, eq(users.id, events.ownerId))
+    .leftJoin(users, eq(users.id, events.createdBy))
     .leftJoin(groups, eq(groups.id, events.groupId))
     .leftJoin(
       groupMembers,
