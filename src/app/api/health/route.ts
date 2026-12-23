@@ -12,6 +12,8 @@ import { route } from "@/lib/http";
 export const dynamic = "force-dynamic";
 
 async function checkDisk() {
+  // Uploads in the database: there is no disk of ours to run out of.
+  if (env().STORAGE_DRIVER === "database") return { status: "skipped" };
   const dir = env().UPLOAD_DIR;
   await mkdir(dir, { recursive: true });
   await access(dir, constants.W_OK);

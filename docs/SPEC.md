@@ -44,7 +44,7 @@ Wanwan (วันวัน) คือเว็บแอป (PWA) ปฏิทิ
 **Technical**
 
 - repo ใหม่ เริ่มจากศูนย์ commit ในชื่อเจ้าของโปรเจกต์ ไม่มี Co-Authored-By
-- รันบนคอม Linux ที่ห้องด้วย docker compose และต้องย้ายที่ได้ง่าย (ดู Hosting) ยังไม่มีโดเมน พัฒนาผ่าน localhost หรือวง LAN ก่อน
+- (เปลี่ยน 2026-12-23) Deploy หลังจบ milestone 3 บน **Vercel Hobby + Neon free** (โซนสิงคโปร์): ฟรีทั้งหมดและไม่กรอกบัตร ใช้ URL `*.vercel.app` ไปก่อน รูปเก็บใน database ชั่วคราว (ทบทวนใน milestone 8) `docker compose` ยังต้องใช้ได้ สำหรับ dev และเผื่อย้ายที่ (ดู Hosting)
 - เข้าสู่ระบบด้วย username + password และกู้บัญชีด้วย recovery code (Google และอีเมลมาทีหลัง)
 - backup สองชั้น: ทุกคืนในเครื่อง และสำเนาเข้ารหัสขึ้นคลาวด์ที่ฟรี
 - สีทุกตัวมีชื่อ (design tokens 48 ตัว) ห้าม hardcode ค่าสีในโค้ด
@@ -219,7 +219,9 @@ Wanwan (วันวัน) คือเว็บแอป (PWA) ปฏิทิ
 
 ## Architecture and hosting
 
-แอปทั้งหมดรันบนคอม Linux ที่บ้านเครื่องเดียว เปิดสู่อินเทอร์เน็ตผ่าน Cloudflare Tunnel (cloudflared ต่อออกไปหา Cloudflare) ไม่ต้องเปิด port บนเราเตอร์
+> **เปลี่ยน 2026-12-23:** hosting หลักคือ Vercel + Neon (ดูหัวข้อ Hosting และการย้ายที่) หัวข้อนี้และ Operations ที่พูดถึงคอมที่บ้านเป็นทางเลือกสำรองแบบ self-host
+
+แบบ self-host: แอปทั้งหมดรันบนคอม Linux ที่บ้านเครื่องเดียว เปิดสู่อินเทอร์เน็ตผ่าน Cloudflare Tunnel (cloudflared ต่อออกไปหา Cloudflare) ไม่ต้องเปิด port บนเราเตอร์
 
 *Diagram: No port opens on the home router: all traffic enters through the tunnel (architecture · home server behind Cloudflare Tunnel)*
 
@@ -434,8 +436,9 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 
 **Backups**
 
+- บน Vercel + Neon ตอนนี้ backup **รันมือ** ด้วย `deploy/backup.sh` (ยังไม่ได้ตั้งเวลา) ข้อด้านล่างเป็นแผนของแบบ self-host
 - ทุกคืน 03:00: `pg_dump` (gzip) + rsync โฟลเดอร์ uploads ไปดิสก์อีกลูก เก็บ 14 วันล่าสุด + 1 ชุดต่อเดือน 6 เดือน
-- ทดสอบ restore เดือนละครั้งด้วย script `scripts/restore-check.sh`
+- ทดสอบ restore เดือนละครั้งด้วย script `deploy/restore-check.sh`
 - สำเนานอกเครื่อง: ทุกคืนส่งสำเนาเข้ารหัสของ `pg_dump` และ uploads ขึ้นคลาวด์ที่ฟรี (เสนอ Cloudflare R2 ตรวจโควตาและเงื่อนไขก่อนใช้) เข้ารหัสก่อนอัปโหลดเสมอ เก็บ 14 วัน + 1 ชุดต่อเดือน 6 เดือน กันบ้านไฟไหม้หรือเครื่องหาย (ทำใน milestone Go live)
 
 **Jobs (pg-boss)** — ส่ง push, ส่งเมล, ย่อรูป, สร้าง export, เตือนก่อนนัด (ทุกนาที), ดึงอัตราแลกเปลี่ยนรายวัน (เมื่อเลือกแหล่งแล้ว), purge รายวัน (soft delete 30 วัน, archive หมดอายุ, invite/reset/export หมดอายุ)
@@ -450,6 +453,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 | APP\_URL | เช่น https://wanwan.example.com (ใช้ในลิงก์เชิญ + CSRF check) ยังไม่มีโดเมนจริง ตอนพัฒนาใช้ http://localhost:3000 หรือ IP ใน LAN |
 | SESSION\_SECRET | เซ็น cookie |
 | UPLOAD\_DIR | โฟลเดอร์รูป (docker volume) |
+| STORAGE\_DRIVER | `disk` (ค่าเริ่มต้น) หรือ `database` สำหรับ host ที่ไม่มีดิสก์ถาวร |
 | TURNSTILE\_SITE\_KEY · TURNSTILE\_SECRET | Cloudflare Turnstile |
 | (ภายหลัง) RESEND\_API\_KEY · MAIL\_FROM | ส่งเมลรีเซ็ตรหัส |
 | VAPID\_PUBLIC\_KEY · VAPID\_PRIVATE\_KEY · VAPID\_SUBJECT | Web Push |
@@ -528,7 +532,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 3. **Calendar and to-do** — Today, ปฏิทิน Day/Week/Month, events CRUD (ส่วนตัวและใน group), categories, repeat (ทั้งชุด), วันเกิด/special days, to-do รายวัน + เลื่อนของค้าง, Plans, test ว่าของส่วนตัวไม่หลุด
 4. **Events with friends** — RSVP, comments, Busy + Hidden, โหวตหาวัน, สิทธิ์แก้นัด
 5. **Notifications** — web push + service worker, job เตือนก่อนนัด, เปิด/ปิดแยกชนิด
-6. **Go live (ต้องมีโดเมน)** — PWA manifest และคู่มือติดตั้ง, Turnstile จริง, Cloudflare Tunnel, security headers, backup สองชั้น, monitoring, archive/export
+6. **Go live** — PWA manifest และคู่มือติดตั้ง, Turnstile จริง, security headers, backup สองชั้น, monitoring, archive/export (ส่วนที่จำเป็นต่อการ deploy คือ Turnstile, security headers, backup และวิธี deploy ดึงมาทำหลัง milestone 3 ที่เหลือทำตามลำดับเดิม โดเมนและ Cloudflare Tunnel ไม่จำเป็นบน Vercel)
 7. **Expenses** — ค่าใช้จ่าย, หาร, หลายสกุลเงิน, settlement, QR พร้อมเพย์, โอนแล้ว/ยืนยัน
 8. **Wishlist, Memories, photos and Duo extras** — Wishlist ส่วนตัวและที่แชร์, รูปของนัด + ย่อรูป, Memories, History + restore, Special days และวันที่คบกัน
 9. **Google sign-in** — ผูกหลัง login เท่านั้น (ต้องมีโดเมนและ OAuth client)
@@ -558,7 +562,11 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 
 ## Hosting และการย้ายที่
 
-**แผน:** เริ่มรันบนคอมที่ห้อง (docker compose + Cloudflare Tunnel) แล้วค่อยย้ายเมื่อมีสัญญาณ เช่น คนใช้เยอะจนเครื่องอืด เน็ตบ้านหลุดบ่อย หรือแจ้งเตือนช้า
+**แผน (เปลี่ยน 2026-12-23):** รันบน Vercel Hobby + Neon free แทนคอมที่ห้อง เพราะต้องการฟรีทั้งหมดและไม่กรอกบัตร ข้อจำกัดที่รู้อยู่:
+
+- ไม่มีดิสก์ถาวร → รูปเก็บใน database (`STORAGE_DRIVER=database`)
+- ไม่มี worker ที่รันค้าง และ cron แผนฟรีรันได้วันละครั้ง → **ต้องออกแบบการเตือนก่อนนัดใหม่ก่อนเริ่ม milestone 5** (ให้บริการข้างนอกเรียกถี่จะทำให้ Neon ไม่พัก และน่าจะเกินโควตา compute ฟรี)
+- Hobby ใช้ได้เฉพาะงานส่วนตัว ไม่เชิงพาณิชย์
 
 **กฎที่ต้องทำตามตั้งแต่ Milestone 1 เพื่อให้ย้ายง่าย:**
 

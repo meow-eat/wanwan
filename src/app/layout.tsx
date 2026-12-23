@@ -11,6 +11,7 @@ import "@fontsource/nunito/800.css";
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { copy } from "@/copy";
@@ -29,7 +30,9 @@ export const viewport: Viewport = {
   themeColor: color("bg"),
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // A page built ahead of time has no nonce on its scripts, and the policy would block them.
+  await connection();
   return (
     <html lang="en">
       {/* Extensions such as Grammarly add attributes to body before React loads. */}
