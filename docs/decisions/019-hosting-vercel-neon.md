@@ -12,7 +12,9 @@ That rules out the home PC plan (needs a domain) and the free VM (needs a card).
   permission first, as with files on disk.
 - **Migrations run in GitHub Actions**, not in the Vercel build: the owner password would otherwise be
   in the environment of the running app. The workflow and the Vercel build start from the same push
-  and do not wait for each other, so a migration must work with the version already running.
+  and do not wait for each other, and Vercel deploys even when the migration fails. So both ways must
+  work: a migration works with the code already running, and new code works with the schema before
+  it. A change that cannot do both goes out in two releases, the migration first.
 - **CSP with a nonce** set in `src/proxy.ts`; every page is rendered per request so its scripts get
   the nonce. The other security headers are in `next.config.ts`.
 - **Not solved: reminders (M5).** There is no running worker, and free cron runs once a day. An outside

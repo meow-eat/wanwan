@@ -16,6 +16,8 @@ run() { docker exec -i "$name" psql -q -v ON_ERROR_STOP=1 -U postgres "$@"; }
 # The dump grants rights to these roles and creates the schema itself.
 run -c "create role wanwan_app" -c "drop schema public"
 [ "$owner" = postgres ] || run -c "create role \"$owner\""
+# Neon's own roles, which its default privileges name.
+run -c "create role cloud_admin" -c "create role neon_superuser"
 gpg --batch --quiet --decrypt --passphrase-fd 3 "$file" 3<<<"$BACKUP_PASSPHRASE" | gunzip | run >/dev/null
 run -At -c "select 'users ' || count(*) from users" -c "select 'events ' || count(*) from events" \
   -c "select 'stored files ' || count(*) from stored_files"

@@ -113,7 +113,7 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Deploy after Milestone 3 (decisions/019)
 
-- Done, not committed (branch `chore/deploy-vercel-neon`): photos in the database, security headers
+- Done (PR #46): photos in the database, security headers
   and CSP, migration workflow, backup and restore-check scripts in `deploy/`.
 - Checked locally only. Not yet tried on Neon or Vercel.
 - Next: deploy by `deploy/README.md`, then #42 before inviting others.

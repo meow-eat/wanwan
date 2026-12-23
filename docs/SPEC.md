@@ -436,6 +436,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 
 **Backups**
 
+- บน Vercel + Neon ตอนนี้ backup **รันมือ** ด้วย `deploy/backup.sh` (ยังไม่ได้ตั้งเวลา) ข้อด้านล่างเป็นแผนของแบบ self-host
 - ทุกคืน 03:00: `pg_dump` (gzip) + rsync โฟลเดอร์ uploads ไปดิสก์อีกลูก เก็บ 14 วันล่าสุด + 1 ชุดต่อเดือน 6 เดือน
 - ทดสอบ restore เดือนละครั้งด้วย script `deploy/restore-check.sh`
 - สำเนานอกเครื่อง: ทุกคืนส่งสำเนาเข้ารหัสของ `pg_dump` และ uploads ขึ้นคลาวด์ที่ฟรี (เสนอ Cloudflare R2 ตรวจโควตาและเงื่อนไขก่อนใช้) เข้ารหัสก่อนอัปโหลดเสมอ เก็บ 14 วัน + 1 ชุดต่อเดือน 6 เดือน กันบ้านไฟไหม้หรือเครื่องหาย (ทำใน milestone Go live)
@@ -452,6 +453,7 @@ Web Push (VAPID) ผ่าน service worker ของ PWA เปิด/ปิ�
 | APP\_URL | เช่น https://wanwan.example.com (ใช้ในลิงก์เชิญ + CSRF check) ยังไม่มีโดเมนจริง ตอนพัฒนาใช้ http://localhost:3000 หรือ IP ใน LAN |
 | SESSION\_SECRET | เซ็น cookie |
 | UPLOAD\_DIR | โฟลเดอร์รูป (docker volume) |
+| STORAGE\_DRIVER | `disk` (ค่าเริ่มต้น) หรือ `database` สำหรับ host ที่ไม่มีดิสก์ถาวร |
 | TURNSTILE\_SITE\_KEY · TURNSTILE\_SECRET | Cloudflare Turnstile |
 | (ภายหลัง) RESEND\_API\_KEY · MAIL\_FROM | ส่งเมลรีเซ็ตรหัส |
 | VAPID\_PUBLIC\_KEY · VAPID\_PRIVATE\_KEY · VAPID\_SUBJECT | Web Push |

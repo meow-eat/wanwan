@@ -12,7 +12,8 @@ From the Neon console, **Connect**, database `neondb`:
 | Owner URL | role `neondb_owner`, connection pooling **off**                                           |
 | App URL   | same database with pooling **on** (host has `-pooler`), user `wanwan_app`, a new password |
 
-Make the app password and the session secret with `openssl rand -hex 24` and `openssl rand -hex 32`.
+Make the app password with `echo "Aa-$(openssl rand -hex 24)"` (mixed characters, as Neon asks of a
+password, and still safe inside a URL) and the session secret with `openssl rand -hex 32`.
 The role `wanwan_app` is made by the first migration, which also gives it that password. Row level
 security applies to it, so the app must never connect as the owner.
 
