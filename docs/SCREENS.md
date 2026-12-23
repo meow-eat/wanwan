@@ -55,7 +55,31 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `EventDetail.html` | Event detail | `/events/[id]` |
 | `DeleteEvent.html` | Delete event | `(sheet) delete event` |
 
-## 6 · Find a date (friends vote)
+## 6 · Itinerary: event card & pages
+
+| Screen file | Title | Suggested route |
+|---|---|---|
+| `EventDetailTrip.html` | Event detail — trip | `/events/[id] (multi-day, with itinerary card)` |
+| `EventDetailItinEmpty.html` | Event detail — no itinerary yet | `/events/[id] (one-day, itinerary empty)` |
+| `EventDetailItinView.html` | Event detail — view only | `/events/[id] (view only, not the owner)` |
+| `Itinerary.html` | Itinerary — trip | `/events/[id]/itinerary (multi-day)` |
+| `ItinerarySingle.html` | Itinerary — one-day event | `/events/[id]/itinerary (one-day)` |
+| `ItineraryEmpty.html` | Itinerary — empty | `/events/[id]/itinerary (empty)` |
+| `ItineraryLoading.html` | Itinerary — loading | `/events/[id]/itinerary (loading skeleton)` |
+| `ItineraryView.html` | Itinerary — view only | `/events/[id]/itinerary (view only)` |
+
+## 7 · Itinerary: add, edit & delete
+
+| Screen file | Title | Suggested route |
+|---|---|---|
+| `AddItineraryItem.html` | Add itinerary item | `(sheet) add itinerary item, multi-day` |
+| `AddItineraryItemSingle.html` | Add itinerary item — one-day event | `(sheet) add itinerary item, one-day` |
+| `AddItineraryItemError.html` | Add itinerary item — save failed | `(sheet) add itinerary item, save failed` |
+| `EditItineraryItem.html` | Edit itinerary item | `(sheet) edit itinerary item` |
+| `DeleteItineraryItem.html` | Delete itinerary item — confirm | `(sheet) delete itinerary item` |
+| `ShrinkTrip.html` | Shorten trip — confirm | `(sheet) shorten event, itinerary items will be removed` |
+
+## 8 · Find a date (friends vote)
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -63,7 +87,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `FindDate.html` | Find a date | `/events/new/find-date` |
 | `PickDate.html` | Pick the date — confirm | `(sheet) pick the date` |
 
-## 7 · Plans: list & detail
+## 9 · Plans: list & detail
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -76,7 +100,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `PlanDetailLoading.html` | Plan — loading | `/plans/[id] (loading skeleton)` |
 | `DeletePlan.html` | Delete plan — confirm | `(sheet) delete plan` |
 
-## 8 · Plans: create & edit
+## 10 · Plans: create & edit
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -88,7 +112,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `AddPlanTaskDates.html` | Add task — dates | `(sheet) add task, Dates mode` |
 | `EditPlanTask.html` | Edit task | `(sheet) edit task` |
 
-## 9 · Plans: fill the days & apply
+## 11 · Plans: fill the days & apply
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -100,7 +124,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `PlanPreview.html` | Plan preview | `/plans/[id]/preview` |
 | `PlanPreviewLimit.html` | Preview — over the limit | `/plans/[id]/preview (over 1,000 to-dos)` |
 
-## 10 · Wishlist (everyone)
+## 12 · Wishlist (everyone)
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -111,7 +135,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `MarkDoneSolo.html` | Mark as done | `(sheet) mark done` |
 | `DeleteConfirmSolo.html` | Delete wish | `(sheet) delete wish` |
 
-## 11 · Categories & memories
+## 13 · Categories & memories
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -121,7 +145,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `Memories.html` | Memories | `/memories` |
 | `MemoriesEmpty.html` | Memories — empty | `/memories (empty)` |
 
-## 12 · Groups
+## 14 · Groups
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -133,7 +157,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `GroupMembers.html` | Group — members | `/groups/[id]/members` |
 | `GroupMemories.html` | Group — memories | `/groups/[id]/memories` |
 
-## 13 · Invites, joining & leaving groups
+## 15 · Invites, joining & leaving groups
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -146,7 +170,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `DeleteGroup.html` | Delete group | `(sheet) delete group` |
 | `GroupArchived.html` | Group — deleted (read-only) | `/groups/[id] (deleted, read-only)` |
 
-## 14 · Money
+## 16 · Money
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -157,7 +181,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `PayQR.html` | Pay with QR | `/groups/[id]/settle/pay` |
 | `PaymentProfile.html` | Get paid (PromptPay) | `/settings/get-paid` |
 
-## 15 · My person: add & manage (Duo)
+## 17 · My person: add & manage (Duo)
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -167,7 +191,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `EditNickname.html` | Edit name (only you see) | `/my-person/nickname` |
 | `RemovePerson.html` | Remove my person | `(sheet) remove my person` |
 
-## 16 · My person: shared wishlist & history (Duo)
+## 18 · My person: shared wishlist & history (Duo)
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -185,7 +209,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `MakeShared.html` | Make shared — confirm | `(sheet) make shared` |
 | `DeleteConfirm.html` | Delete — confirm | `(sheet) delete shared wish` |
 
-## 17 · Special days
+## 19 · Special days
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -194,7 +218,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `AddAnniversary.html` | Add special day — anniversary | `/settings/special-days/new (Anniversary tab)` |
 | `AddSpecialOther.html` | Add special day — other | `/settings/special-days/new (Other tab)` |
 
-## 18 · Settings & profile
+## 20 · Settings & profile
 
 | Screen file | Title | Suggested route |
 |---|---|---|
@@ -207,7 +231,7 @@ Every file in `design/screens/` is a static copy of one app screen (390x844). Op
 | `NotifSettings.html` | Notifications | `/settings/notifications` |
 | `DeleteAccount.html` | Delete account | `/settings/security/delete-account` |
 
-## 19 · Old colour experiments (not used)
+## 21 · Old colour experiments (not used)
 
 | Screen file | Title | Suggested route |
 |---|---|---|
