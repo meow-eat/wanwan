@@ -64,6 +64,10 @@ export async function setRsvp(
       const row = await loadVisible(tx, visible, userId, eventId);
       if (!takesAnswers(row)) throw new AppError("NOT_FOUND");
       if (row.groupStatus === "archived") throw new AppError("GROUP_ARCHIVED");
+      // The answer was meant for the group the event was in; a move since then clears answers.
+      const groupId = await repo.holdEvent(tx, row.id);
+      if (!groupId) throw new AppError("NOT_FOUND");
+      if (groupId !== row.groupId) throw new AppError("CONFLICT");
       // One answer for a whole series: the key is the event, not the date.
       await repo.upsertAnswer(tx, row.id, userId, input.status, now);
       return viewOf(tx, visible, userId, row);

@@ -34,6 +34,14 @@ export function selectAnswers(tx: Tx, visible: Scope, groupId: string, eventId: 
     .orderBy(asc(groupMembers.joinedAt), asc(groupMembers.userId));
 }
 
+/** Locks the event until commit; its group after any move that was running, or `null` if gone. */
+export async function holdEvent(tx: Tx, eventId: string) {
+  const { rows } = await tx.execute<{ group_id: string | null }>(
+    sql`select app_hold_event(${eventId}::uuid) as group_id`,
+  );
+  return rows[0]?.group_id ?? null;
+}
+
 export async function upsertAnswer(
   tx: Tx,
   eventId: string,

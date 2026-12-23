@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/db/client";
-import { eventRsvps, users } from "@/db/schema";
+import { eventRsvps, events, users } from "@/db/schema";
 import { scoped } from "@/db/scope";
 import { createEventSchema, updateEventSchema } from "@/features/events/schema";
 import { createEvent, getEvent, updateEvent } from "@/features/events/server/service";
@@ -117,6 +117,20 @@ describe("answers when things change", () => {
       ["pim", null],
       ["nook", null],
     ]);
+  });
+
+  it("refuses one given while the event is being moved", async () => {
+    const other = await makeGroup("Other", [pim, nook]);
+    const id = await add();
+    let answering: Promise<unknown> = Promise.resolve();
+    await owner.db.transaction(async (tx) => {
+      await tx.update(events).set({ groupId: other }).where(eq(events.id, id));
+      answering = codeOf(() => setRsvp(db, nook, id, { status: "going" }, NOW));
+      await tx.execute(sql`select pg_sleep(0.5)`);
+    });
+
+    expect(await answering).toBe("CONFLICT");
+    expect(await owner.db.select().from(eventRsvps)).toEqual([]);
   });
 
   it("names no photo the viewer of a deleted group could not load", async () => {
