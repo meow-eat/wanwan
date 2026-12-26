@@ -41,7 +41,8 @@ const change = async (id: string, extra: object) => {
   const data = updateEventSchema.parse(input({ ...extra, updatedAt }));
   await updateEvent(db, viewerOf(pim), id, data, NOW);
 };
-const say = (who: string, id: string, body: string) => addComment(db, who, id, { body }, NOW);
+const say = (who: string, id: string, body: string, groupId = crew) =>
+  addComment(db, who, id, { body, groupId }, NOW);
 const read = async (who: string, id: string) =>
   (await listComments(db, who, id, NOW)).comments.map((c) => [c.nickname, c.body]);
 
@@ -60,8 +61,9 @@ describe("comments on a group event", () => {
   });
 
   it("work in a duo", async () => {
-    const id = await add({ groupId: await makeDuo([pim, nook]) });
-    await say(nook, id, "ok");
+    const us = await makeDuo([pim, nook]);
+    const id = await add({ groupId: us });
+    await say(nook, id, "ok", us);
     expect(await read(pim, id)).toEqual([["nook", "ok"]]);
   });
 
@@ -142,6 +144,28 @@ describe("comments when an event moves", () => {
 
     await change(id, { groupId: crew });
     expect(await read(mew, id)).toEqual([["nook", "secret of the crew"]]);
+  });
+
+  it("are refused from a page opened before the move", async () => {
+    const other = await makeGroup("Other", [pim, nook]);
+    const id = await add();
+    await change(id, { groupId: other });
+
+    expect(await codeOf(() => say(nook, id, "for the crew"))).toBe("CONFLICT");
+    expect(await owner.db.select().from(eventComments)).toEqual([]);
+  });
+
+  it("are a 404 when the event is being hidden", async () => {
+    const id = await add();
+    let saying: Promise<unknown> = Promise.resolve();
+    await owner.db.transaction(async (tx) => {
+      await tx.update(events).set({ hidden: true }).where(eq(events.id, id));
+      saying = codeOf(() => say(nook, id, "hi"));
+      await tx.execute(sql`select pg_sleep(0.5)`);
+    });
+
+    expect(await saying).toBe("NOT_FOUND");
+    expect(await owner.db.select().from(eventComments)).toEqual([]);
   });
 
   it("are refused while the event is being moved", async () => {

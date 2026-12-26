@@ -7,9 +7,11 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { TextButton } from "@/components/ui/TextButton";
 import { copy } from "@/copy";
+import type { PlainDate } from "@/domain/plain-date";
 import { errorMessage } from "@/lib/api-client";
 
 import { useThread } from "../hooks/use-thread";
+import { useToday } from "../hooks/use-today";
 import type { CommentPage } from "../server/service";
 import { CommentForm } from "./CommentForm";
 import { CommentItem } from "./CommentItem";
@@ -18,14 +20,19 @@ const t = copy.comments;
 
 type Props = {
   eventId: string;
-  initial: CommentPage & { closed: boolean };
+  initial: CommentPage & { groupId: string; closed: boolean };
   viewerZone: string;
   /** From the server, so the first render writes the same times on both sides. */
-  now: string;
+  today: PlainDate;
 };
 
-export function CommentsCard({ eventId, initial, viewerZone, now }: Props) {
-  const { thread, busy, error, send, loadEarlier, remove } = useThread(eventId, initial);
+export function CommentsCard({ eventId, initial, viewerZone, today: serverToday }: Props) {
+  const { thread, busy, error, send, loadEarlier, remove } = useThread(
+    eventId,
+    initial.groupId,
+    initial,
+  );
+  const today = useToday(viewerZone, serverToday);
   const [deleting, setDeleting] = useState<string>();
   const message = error && errorMessage(error);
 
@@ -44,7 +51,7 @@ export function CommentsCard({ eventId, initial, viewerZone, now }: Props) {
           {t.earlier}
         </TextButton>
       )}
-      {thread.comments.length === 0 ? (
+      {thread.total === 0 ? (
         <p className="text-body text-text-muted">{t.empty}</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
@@ -53,7 +60,7 @@ export function CommentsCard({ eventId, initial, viewerZone, now }: Props) {
               key={comment.id}
               comment={comment}
               viewerZone={viewerZone}
-              now={new Date(now)}
+              today={today}
               onDelete={comment.mine && !initial.closed ? () => setDeleting(comment.id) : undefined}
             />
           ))}

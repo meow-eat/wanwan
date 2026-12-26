@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { formatCommentTime } from "./format";
 
-const now = new Date("2027-03-05T12:00:00Z");
-const at = (iso: string) => formatCommentTime(iso, "Asia/Bangkok", now);
+const at = (iso: string) => formatCommentTime(iso, "Asia/Bangkok", "2027-03-05");
 
 describe("formatCommentTime", () => {
   it("writes the clock today, the day before that, and the year for an older one", () => {

@@ -12,11 +12,12 @@ import { viewerOf } from "@/test/helpers";
 
 let pim: Account;
 let eventId: string;
+let crew: string;
 
 beforeEach(async () => {
   await clearCrew();
   pim = await signUp("pim");
-  const crew = await makeGroup("Weekend crew", [pim.id]);
+  crew = await makeGroup("Weekend crew", [pim.id]);
   const input = createEventSchema.parse({
     title: "Hotpot",
     groupId: crew,
@@ -29,7 +30,7 @@ afterAll(clearCrew);
 
 const at = (id: string) => ({ params: Promise.resolve({ id }) });
 const post = (cookie: string, body: string) =>
-  POST(jsonRequest("POST", cookie, { body }), at(eventId));
+  POST(jsonRequest("POST", cookie, { body, groupId: crew }), at(eventId));
 
 describe("comments API", () => {
   it("adds, lists and deletes", async () => {
@@ -51,7 +52,7 @@ describe("comments API", () => {
 
   it("refuses a visitor, another origin and an outsider", async () => {
     expect((await post("", "hi")).status).toBe(401);
-    const foreign = jsonRequest("POST", pim.cookie, { body: "hi" });
+    const foreign = jsonRequest("POST", pim.cookie, { body: "hi", groupId: crew });
     foreign.headers.set("origin", "https://elsewhere.test");
     expect((await POST(foreign, at(eventId))).status).toBe(403);
     expect((await post((await signUp("mew")).cookie, "hi")).status).toBe(404);

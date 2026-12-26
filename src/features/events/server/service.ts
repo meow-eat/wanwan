@@ -138,6 +138,24 @@ export async function loadVisible(tx: Tx, visible: Scope, userId: string, id: st
   return row;
 }
 
+/**
+ * For a write that was meant for the group the person saw the event in (an answer, a comment).
+ * Locks the event and reads it again, so a move or a hide that was running has been seen: hidden
+ * from this person is a 404, another group a conflict.
+ */
+export async function holdInGroup(
+  tx: Tx,
+  visible: Scope,
+  userId: string,
+  eventId: string,
+  groupId: string,
+) {
+  if (!(await repo.holdEvent(tx, eventId))) throw new AppError("NOT_FOUND");
+  const held = await loadVisible(tx, visible, userId, eventId);
+  if (held.groupId !== groupId) throw new AppError("CONFLICT");
+  return held;
+}
+
 /** The owner edits; in a duo either person does; an archived group is read-only. */
 function assertCanEdit(row: repo.EventRow, userId: string) {
   if (row.groupStatus === "archived") throw new AppError("GROUP_ARCHIVED");

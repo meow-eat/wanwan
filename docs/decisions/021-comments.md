@@ -14,5 +14,6 @@ Status: accepted (M4, #48). Choices 1 to 6 were put to the owner before the work
 5. **20 per page**, oldest at the top, "Show earlier". No polling.
 6. **Enter makes a new line**; the arrow button sends. Links are plain text.
 
-A comment sent while the event is moving gets `CONFLICT`, using the same event lock as RSVP
-(`app_hold_event`).
+The client sends the group of the thread it shows. If the event is in another group by then, or
+moves during the request, the answer is `CONFLICT`; hidden from the sender, `NOT_FOUND`. Comments
+and RSVPs share this check (`holdInGroup`), which locks the event and reads it again.

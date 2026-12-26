@@ -23,7 +23,7 @@ export function withNewest(shown: CommentPage, newest: CommentPage): CommentPage
 }
 
 /** The comments of one event as the card shows them, and the three calls that change them. */
-export function useThread(eventId: string, initial: CommentPage) {
+export function useThread(eventId: string, groupId: string, initial: CommentPage) {
   const [thread, setThread] = useState<CommentPage>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -39,7 +39,7 @@ export function useThread(eventId: string, initial: CommentPage) {
 
   const send = (body: string) =>
     run(async () => {
-      const result = await api<CommentPage>(apiRoutes.comments(eventId), "POST", { body });
+      const result = await api<CommentPage>(apiRoutes.comments(eventId), "POST", { body, groupId });
       if (!result.ok) return result.error;
       setThread((shown) => withNewest(shown, result.data));
       return null;

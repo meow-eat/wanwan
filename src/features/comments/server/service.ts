@@ -3,8 +3,7 @@ import "server-only";
 import { config } from "@/config";
 import type { Db } from "@/db/client";
 import { type Scope, scoped, type Tx } from "@/db/scope";
-import { holdEvent } from "@/features/events/server/repository";
-import { loadVisible } from "@/features/events/server/service";
+import { holdInGroup, loadVisible } from "@/features/events/server/service";
 import { AppError } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
 
@@ -59,7 +58,8 @@ export async function listComments(
     userId,
     async (tx, visible) => {
       const thread = await requireThread(tx, visible, userId, eventId);
-      return { ...(await pageOf(tx, thread, userId, before)), closed: thread.closed };
+      const { groupId, closed } = thread;
+      return { ...(await pageOf(tx, thread, userId, before)), groupId, closed };
     },
     now,
   );
@@ -88,13 +88,12 @@ export async function addComment(
     async (tx, visible) => {
       const thread = await requireThread(tx, visible, userId, eventId);
       if (thread.closed) throw new AppError("GROUP_ARCHIVED");
-      // The words were meant for the group the event was in; it may be moving right now.
-      const groupId = await holdEvent(tx, thread.eventId);
-      if (!groupId) throw new AppError("NOT_FOUND");
-      if (groupId !== thread.groupId) throw new AppError("CONFLICT");
+      // The group of the thread on their screen: the event may have moved since, or be moving now.
+      const held = await holdInGroup(tx, visible, userId, thread.eventId, input.groupId);
+      if (!hasThread(held)) throw new AppError("NOT_FOUND");
       await repo.insertComment(tx, {
         eventId: thread.eventId,
-        groupId,
+        groupId: input.groupId,
         userId,
         body: input.body,
         createdAt: now,

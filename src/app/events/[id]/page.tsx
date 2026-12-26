@@ -6,6 +6,7 @@ import { iconSize } from "@/components/ui/icon-size";
 import { IconLink } from "@/components/ui/IconButton";
 import { copy } from "@/copy";
 import { systemClock } from "@/domain/clock";
+import { plainDateIn } from "@/domain/zoned-time";
 import { CommentsCard } from "@/features/comments/components/CommentsCard";
 import { loadThread } from "@/features/comments/server/page-data";
 import { EventDetail } from "@/features/events/components/EventDetail";
@@ -50,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               eventId={event.id}
               initial={thread}
               viewerZone={user.timezone}
-              now={now.toISOString()}
+              today={plainDateIn(now, user.timezone)}
             />
           )
         }

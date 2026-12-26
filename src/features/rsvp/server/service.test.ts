@@ -133,6 +133,19 @@ describe("answers when things change", () => {
     expect(await owner.db.select().from(eventRsvps)).toEqual([]);
   });
 
+  it("is a 404 when the event is being hidden", async () => {
+    const id = await add();
+    let answering: Promise<unknown> = Promise.resolve();
+    await owner.db.transaction(async (tx) => {
+      await tx.update(events).set({ hidden: true }).where(eq(events.id, id));
+      answering = codeOf(() => setRsvp(db, nook, id, { status: "going" }, NOW));
+      await tx.execute(sql`select pg_sleep(0.5)`);
+    });
+
+    expect(await answering).toBe("NOT_FOUND");
+    expect(await owner.db.select().from(eventRsvps)).toEqual([]);
+  });
+
   it("names no photo the viewer of a deleted group could not load", async () => {
     await owner.db.update(users).set({ avatarPath: "avatars/a.webp" });
     const id = await add();
