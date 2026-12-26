@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, request } from "@playwright/test";
+import { type Browser, expect, type Page, request } from "@playwright/test";
 
 export async function expectAccessible(page: Page, name: string) {
   // Next streams the page body in after the loading skeleton and swaps it in, so a scan during the
@@ -80,4 +80,39 @@ export async function logIn(page: Page, username: string) {
   await page.getByLabel("Username").fill(username);
   await page.getByLabel(/^Password/).fill("password123");
   await page.getByRole("button", { name: "Log in" }).click();
+}
+
+type Person = { nickname: string; username: string };
+
+/**
+ * A group with its owner on `page` and a friend who joined through the link on a second page, plus
+ * one event made through the API, as the form has its own test.
+ */
+export async function openSharedEvent(
+  page: Page,
+  browser: Browser,
+  names: { owner: Person; friend: Person },
+  event: object,
+) {
+  await openInviteScreen(page, names.owner, "Weekend crew");
+  const url = await makeInviteLink(page);
+  const { origin } = new URL(url);
+  await registerAccount(origin, names.friend.nickname, names.friend.username);
+
+  const context = await browser.newContext({ baseURL: origin });
+  const friend = await context.newPage();
+  await friend.goto(url);
+  await friend.getByRole("link", { name: "Join group" }).click();
+  await friend.getByRole("link", { name: "Log in" }).click();
+  await logIn(friend, names.friend.username);
+  await friend.getByRole("button", { name: "Join group" }).click();
+  await expect(friend).toHaveURL(/\/groups\/[\w-]+$/);
+
+  const groupId = new URL(friend.url()).pathname.split("/")[2]!;
+  const created = await page.request.post("/api/events", {
+    headers: { origin },
+    data: { ...event, groupId },
+  });
+  expect(created.ok()).toBe(true);
+  return { friend, context, eventPath: `/events/${(await created.json()).event.id}` };
 }

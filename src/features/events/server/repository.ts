@@ -67,6 +67,14 @@ export async function selectEvent(tx: Tx, visible: Scope, userId: string, id: st
 
 export type EventRow = NonNullable<Awaited<ReturnType<typeof selectEvent>>>;
 
+/** Locks the event until commit; its group after any move that was running, or `null` if gone. */
+export async function holdEvent(tx: Tx, eventId: string) {
+  const { rows } = await tx.execute<{ group_id: string | null }>(
+    sql`select app_hold_event(${eventId}::uuid) as group_id`,
+  );
+  return rows[0]?.group_id ?? null;
+}
+
 /** Where the window starts and ends as instants, and as days, in the viewer's zone. */
 export interface Window {
   fromDay: PlainDate;

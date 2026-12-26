@@ -112,12 +112,15 @@ export function EventDetail({
   viewerZone,
   now,
   rsvp,
+  comments,
 }: {
   event: EventView;
   viewerZone: string;
   now: Date;
   /** The "Are you going?" card, for the events that have one. */
   rsvp?: ReactNode;
+  /** The thread, for the events shared into a group. */
+  comments?: ReactNode;
 }) {
   return (
     <div className="px-page flex flex-1 flex-col gap-3 pb-8">
@@ -133,6 +136,7 @@ export function EventDetail({
       <div className="mt-2 flex flex-col gap-3">
         {rsvp}
         <EventLater />
+        {comments}
       </div>
       {!event.byMe && event.creatorName && (
         <p className="text-text-muted text-body">{t.by(event.creatorName)}</p>

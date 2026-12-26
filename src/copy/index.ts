@@ -2,6 +2,7 @@ import { config } from "@/config";
 
 import { calendar } from "./calendar";
 import { categories } from "./categories";
+import { commentFieldErrors, comments } from "./comments";
 import { events } from "./events";
 import { groupEvents } from "./group-events";
 import { lifecycle } from "./group-lifecycle";
@@ -20,6 +21,7 @@ export const copy = {
   plans,
   specialDays,
   events,
+  comments,
   today,
   calendar,
   todos,
@@ -73,6 +75,7 @@ export const copy = {
   },
   fieldErrors: {
     ...planFieldErrors,
+    ...commentFieldErrors,
     required: "Please fill this in.",
     usernameFormat: "Use 3–20 characters: a–z, 0–9 and _.",
     passwordShort: "Use at least 8 characters.",

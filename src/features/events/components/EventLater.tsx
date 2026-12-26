@@ -1,4 +1,4 @@
-import { ArrowRight, CircleDollarSign, ImagePlus } from "lucide-react";
+import { CircleDollarSign, ImagePlus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Card } from "@/components/ui/Card";
@@ -28,7 +28,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * The cards of the design that come with later work: bill, photos and comments. They
+ * The cards of the design that come with later work: bill and photos. They
  * are drawn so the page reads whole, but they hold no data and do nothing yet.
  */
 export function EventLater() {
@@ -51,24 +51,6 @@ export function EventLater() {
         >
           <ImagePlus size={iconSize.md} aria-hidden />
         </button>
-      </Panel>
-      <Panel title={t.comments}>
-        <div className="flex items-center gap-2">
-          <input
-            disabled
-            aria-label={t.commentPlaceholder}
-            placeholder={t.commentPlaceholder}
-            className="border-border-field bg-surface text-body min-h-touch min-w-0 flex-1 rounded-field border-[1.5px] px-3 opacity-60"
-          />
-          <button
-            type="button"
-            disabled
-            aria-label={t.send}
-            className="bg-primary text-on-primary size-touch flex flex-none items-center justify-center rounded-icon opacity-60"
-          >
-            <ArrowRight size={iconSize.md} aria-hidden />
-          </button>
-        </div>
       </Panel>
     </div>
   );

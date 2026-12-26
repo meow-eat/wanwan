@@ -3,6 +3,7 @@ import "server-only";
 import type { Db } from "@/db/client";
 import { type Scope, scoped, type Tx } from "@/db/scope";
 import { avatarVersionOf } from "@/domain/avatar-version";
+import { holdEvent } from "@/features/events/server/repository";
 import { loadVisible } from "@/features/events/server/service";
 import { AppError } from "@/lib/errors";
 
@@ -65,7 +66,7 @@ export async function setRsvp(
       if (!takesAnswers(row)) throw new AppError("NOT_FOUND");
       if (row.groupStatus === "archived") throw new AppError("GROUP_ARCHIVED");
       // The answer was meant for the group the event was in; a move since then clears answers.
-      const groupId = await repo.holdEvent(tx, row.id);
+      const groupId = await holdEvent(tx, row.id);
       if (!groupId) throw new AppError("NOT_FOUND");
       if (groupId !== row.groupId) throw new AppError("CONFLICT");
       // One answer for a whole series: the key is the event, not the date.

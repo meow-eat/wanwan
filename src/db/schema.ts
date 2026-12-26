@@ -336,13 +336,16 @@ export const eventComments = pgTable(
   {
     id: id(),
     eventId: owned("event_id", () => events.id),
+    // The group it was written in: moving the event must not show it to another (decisions/021).
+    groupId: owned("group_id", () => groups.id),
     userId: ref("user_id", () => users.id).notNull(),
     body: text("body").notNull(),
     createdAt: createdAt(),
     deletedAt: at("deleted_at"),
   },
   (t) => [
-    index("event_comments_event_idx").on(t.eventId, t.createdAt),
+    index("event_comments_event_idx").on(t.eventId, t.groupId, t.id),
+    index("event_comments_group_idx").on(t.groupId),
     index("event_comments_user_idx").on(t.userId),
     index("event_comments_deleted_idx").on(t.deletedAt),
   ],
