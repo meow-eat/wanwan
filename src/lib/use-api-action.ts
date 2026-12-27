@@ -12,13 +12,20 @@ export function useApiAction() {
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function run<T>(call: () => Promise<ApiResult<T>>, onDone: (data: T) => void) {
+  async function run<T>(
+    call: () => Promise<ApiResult<T>>,
+    onDone: (data: T) => void,
+    onFail?: (error: ApiError) => void,
+  ) {
     setBusy(true);
     const result = await call();
     if (result.ok) return onDone(result.data);
     setBusy(false);
     setError(result.error);
+    onFail?.(result.error);
   }
 
-  return { run, busy, error, message: error ? errorMessage(error) : undefined };
+  const clear = () => setError(null);
+
+  return { run, clear, busy, error, message: error ? errorMessage(error) : undefined };
 }

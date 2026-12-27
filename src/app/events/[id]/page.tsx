@@ -11,23 +11,32 @@ import { CommentsCard } from "@/features/comments/components/CommentsCard";
 import { loadThread } from "@/features/comments/server/page-data";
 import { EventDetail } from "@/features/events/components/EventDetail";
 import { requireEvent } from "@/features/events/server/page-data";
+import { PollBoard } from "@/features/poll/components/PollBoard";
+import { loadPollBoard } from "@/features/poll/server/page-data";
 import { RsvpCard } from "@/features/rsvp/components/RsvpCard";
 import { loadRsvps } from "@/features/rsvp/server/page-data";
 import { routes } from "@/routes";
 
 export const metadata = { title: copy.events.detailTitle };
 
+/** A vote is its own page in the design: named, and it leads back to its group. */
+const headerOf = (polling: boolean, groupHref: string) =>
+  polling ? { title: copy.poll.title, back: groupHref } : { back: routes.home };
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { user, event } = await requireEvent((await params).id);
-  const [rsvp, thread] = await Promise.all([
+  const polling = event.status === "polling";
+  const [rsvp, thread, board] = await Promise.all([
     loadRsvps(user.id, event.id),
     loadThread(user.id, event.id),
+    polling ? loadPollBoard(user, event.id) : null,
   ]);
   const now = systemClock.now();
+  const groupHref = event.group ? routes.group(event.group.id) : routes.home;
   return (
     <Screen>
       <PageHeader
-        back={routes.home}
+        {...headerOf(polling, groupHref)}
         action={
           event.canEdit ? (
             <IconLink href={routes.editEvent(event.id)} label={copy.events.editTitle}>
@@ -49,6 +58,18 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               userId={user.id}
               initial={rsvp}
               repeats={!!event.repeat}
+            />
+          )
+        }
+        poll={
+          board && (
+            <PollBoard
+              eventId={event.id}
+              userId={user.id}
+              initial={board}
+              viewerZone={user.timezone}
+              today={plainDateIn(now, user.timezone)}
+              groupHref={groupHref}
             />
           )
         }

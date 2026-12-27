@@ -8,3 +8,10 @@ export const avatarVersion = (base: string) => base.slice(base.lastIndexOf("/") 
  */
 export const avatarVersionOf = (base: string | null) =>
   base === null ? null : avatarVersion(base);
+
+/**
+ * The photo of a group member as a viewer may load it: the photo route serves current members only,
+ * and a deleted group has none, so there only your own is left.
+ */
+export const memberAvatarVersion = (base: string | null, archived: boolean, isSelf: boolean) =>
+  !archived || isSelf ? avatarVersionOf(base) : null;

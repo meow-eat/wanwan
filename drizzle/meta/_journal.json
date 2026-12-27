@@ -211,6 +211,20 @@
       "when": 1798371512489,
       "tag": "0029_poll_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798394158720,
+      "tag": "0030_poll_voters",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798394159947,
+      "tag": "0031_poll_vote_pick",
+      "breakpoints": true
     }
   ]
 }

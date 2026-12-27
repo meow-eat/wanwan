@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <ul className="px-page flex flex-col gap-2 pt-3">
         {polls.map((poll) => (
           <li key={poll.eventId}>
-            <PollRow poll={poll} />
+            <PollRow poll={poll} closed={!active} />
           </li>
         ))}
         {events.map((event) => (

@@ -2,6 +2,8 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { PATCH } from "@/app/api/events/[id]/route";
 import { POST } from "@/app/api/events/route";
+import { POST as PICK } from "@/app/api/polls/[id]/pick/route";
+import { PUT } from "@/app/api/polls/[id]/votes/route";
 import { type Account, jsonRequest, signUp } from "@/test/accounts";
 import { clearCrew, makeGroup } from "@/test/groups";
 
@@ -50,5 +52,20 @@ describe("date vote API", () => {
       error: { fields: { pollOptions: "pollTooFew" } },
     });
     expect((await create("")).status).toBe(401);
+  });
+
+  it("takes votes and a pick, and names what is wrong", async () => {
+    const { event } = await (await create(pim.cookie)).json();
+    const params = { params: Promise.resolve({ id: event.id }) };
+    const optionId = event.options[0].id;
+    const voted = await PUT(jsonRequest("PUT", pim.cookie, { optionIds: [optionId] }), params);
+    expect(voted.status).toBe(200);
+    expect((await voted.json()).board.options[0].freeIds).toEqual([pim.id]);
+    expect((await PUT(jsonRequest("PUT", pim.cookie, {}), params)).status).toBe(400);
+    expect((await PICK(jsonRequest("POST", "", { optionId }), params)).status).toBe(401);
+    const picked = await PICK(jsonRequest("POST", pim.cookie, { optionId }), params);
+    expect(await picked.json()).toMatchObject({ event: { startDate: "2090-01-01" } });
+    const late = await PUT(jsonRequest("PUT", pim.cookie, { optionIds: [] }), params);
+    expect(late.status).toBe(409);
   });
 });

@@ -1,5 +1,7 @@
 import { copy } from "@/copy";
 import { daysBetween, type PlainDate, plainDateParts } from "@/domain/plain-date";
+import { plainDateIn } from "@/domain/zoned-time";
+import { formatClock, formatEventWhen } from "@/features/events/format";
 
 const LOCALE = "en-US";
 
@@ -39,9 +41,47 @@ export function pollDateLabel(date: PollDate, today: PlainDate) {
     if (oneDay) return [first, `${startTime}–${endTime}`];
     return [copy.poll.range(`${first} ${startTime}`, `${last} ${endTime}`)];
   };
+  // For a title or a button: "Sat, Dec 26", with the start time when there is one.
+  const day = `${part(startDate, { weekday: "short" })}, ${first}`;
+  const short = !oneDay ? copy.poll.range(first, last) : clocks ? `${day} · ${startTime}` : day;
   return {
+    short,
     weekday: tile((day) => part(day, { weekday: "short" })),
     day: tile((day) => String(plainDateParts(day).day)),
     text: [...when(), ...(oneDay ? [] : [copy.events.days(days)])].join(" · "),
   };
+}
+
+/** An offered date as stored (instants or days), written in the viewer's zone. */
+export function optionLabel(
+  option: {
+    allDay: boolean;
+    startDate: PlainDate;
+    endDate: PlainDate;
+    startsAt: string | null;
+    endsAt: string | null;
+    tz: string | null;
+  },
+  viewerZone: string,
+  today: PlainDate,
+) {
+  if (option.allDay) {
+    return {
+      ...pollDateLabel({ ...option, startTime: null, endTime: null }, today),
+      zoneNote: null,
+    };
+  }
+  const [starts, ends] = [new Date(option.startsAt!), new Date(option.endsAt!)];
+  // Where the date was offered, if that is another zone. `today` only decides how years show.
+  const { zoneNote } = formatEventWhen(option, viewerZone, new Date(`${today}T00:00:00Z`));
+  const label = pollDateLabel(
+    {
+      startDate: plainDateIn(starts, viewerZone),
+      endDate: plainDateIn(ends, viewerZone),
+      startTime: formatClock(starts, viewerZone),
+      endTime: formatClock(ends, viewerZone),
+    },
+    today,
+  );
+  return { ...label, zoneNote };
 }

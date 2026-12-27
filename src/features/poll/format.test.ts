@@ -13,6 +13,7 @@ const label = (
 describe("pollDateLabel", () => {
   it("writes one timed day", () => {
     expect(label("2027-12-31", "2027-12-31", "19:00", "22:00")).toEqual({
+      short: "Fri, Dec 31 · 19:00",
       weekday: "Fri",
       day: "31",
       text: "Dec 31 · 19:00–22:00",
@@ -21,6 +22,7 @@ describe("pollDateLabel", () => {
 
   it("writes several all-day days as a range with how many", () => {
     expect(label("2027-12-25", "2027-12-26")).toEqual({
+      short: "Dec 25 to Dec 26",
       weekday: "Sat–Sun",
       day: "25–26",
       text: "Dec 25 to Dec 26 · all day · 2 days",
