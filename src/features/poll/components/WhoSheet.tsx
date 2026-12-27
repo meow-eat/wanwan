@@ -10,7 +10,8 @@ type Props = {
   title: string;
   userId: string;
   free: Member[];
-  busy: Member[];
+  /** Null when nobody was checked: a date that is over, or a deleted group. */
+  busy: Member[] | null;
   onClose: () => void;
 };
 
@@ -18,7 +19,7 @@ type Props = {
 export function WhoSheet({ title, userId, free, busy, onClose }: Props) {
   const lists = [
     { heading: t.canMake, members: free },
-    { heading: t.cannotMake, members: busy },
+    ...(busy ? [{ heading: t.cannotMake, members: busy }] : []),
   ];
   return (
     <Sheet open onClose={onClose} title={title}>

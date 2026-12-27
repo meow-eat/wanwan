@@ -135,7 +135,8 @@ export async function setVotes(
       if (held.status !== "polling") throw new AppError("CONFLICT");
       const { dates } = await loadDates(tx, row.id, viewer, now);
       const open = dates.filter((date) => !date.past).map((date) => date.id);
-      if (input.optionIds.some((id) => !open.includes(id))) {
+      // With every date over, saving would only record someone as having voted.
+      if (open.length === 0 || input.optionIds.some((id) => !open.includes(id))) {
         throw new AppError("VALIDATION", { fields: { optionIds: "pollClosedDate" } });
       }
       await repo.replaceVotes(tx, row.id, viewer.id, open, input.optionIds);

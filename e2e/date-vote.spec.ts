@@ -47,6 +47,11 @@ async function checkDeletedGroup(page: Page, groupPath: string) {
   const row = page.getByRole("link", { name: /Next party.*Voting closed · 0 of 2 voted/ });
   await expect(row).toBeVisible();
   await expect(row.getByText("Vote", { exact: true })).toHaveCount(0);
+  await row.click();
+  await expect(page.getByRole("list", { name: "Offered dates" })).toBeVisible();
+  // Nobody's calendar is read for a deleted group, so it claims no count.
+  await expect(page.getByText(/\d Busy$/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Save my votes" })).toHaveCount(0);
 }
 
 const ticks = (page: Page) => page.getByRole("checkbox", { name: /works for me$/ });
@@ -153,13 +158,24 @@ test("a member starts a date vote, a friend votes and the member picks a date", 
   await failOnce(page, "**/api/polls/*/pick", 500, { code: "INTERNAL" });
   await confirm.getByRole("button", { name: /^Pick / }).click();
   await expect(confirm.getByRole("alert")).toBeVisible();
+  // Leaving the sheet leaves its error behind.
+  await confirm.getByRole("button", { name: "Keep voting" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: /^Pick / })
+    .nth(1)
+    .click();
+  // The friend has the vote open while the date is picked.
+  await friend.goto(eventPath);
+  await expect(friend.getByRole("button", { name: "Save my votes" })).toBeVisible();
   await confirm.getByRole("button", { name: /^Pick / }).click();
   await expect(page.getByRole("heading", { name: "Find a date" })).toHaveCount(0);
   await expect(page.getByText("All day", { exact: false })).toBeVisible();
 
-  await friend.goto(eventPath);
-  await expect(friend.getByText("All day", { exact: false })).toBeVisible();
+  await friend.getByRole("button", { name: "Save my votes" }).click();
+  await expect(friend.getByRole("status")).toContainText("changed");
   await expect(friend.getByRole("button", { name: "Save my votes" })).toHaveCount(0);
+  await expect(friend.getByText("All day", { exact: false })).toBeVisible();
   // The answer given during the vote is kept.
   await expect(friend.getByRole("button", { name: "Going", exact: true })).toHaveAttribute(
     "aria-pressed",

@@ -53,11 +53,11 @@ function Faces({
 }: {
   label: string;
   free: Member[];
-  /** Null once the date is over. */
+  /** Null when nobody was checked. */
   busy: number | null;
   onClick: () => void;
 }) {
-  // A date that is over with no tick has nothing to open.
+  // With no tick and no count there is nothing to open.
   if (busy === null && free.length === 0) return null;
   return (
     <button
@@ -65,7 +65,8 @@ function Faces({
       onClick={onClick}
       aria-haspopup="dialog"
       // The unseen `after` box makes the row as easy to tap as a button without making it taller.
-      className="relative mt-auto flex items-center gap-2 text-left after:absolute after:inset-x-0 after:-inset-y-2.5"
+      // The least height keeps the tap area at full size with no faces in the row.
+      className="min-h-avatar-sm min-w-touch relative mt-auto flex items-center gap-2 text-left after:absolute after:inset-x-0 after:-inset-y-2.5"
     >
       {free.length > 0 && (
         <span aria-hidden className="flex flex-none gap-0.5">
@@ -101,7 +102,7 @@ export function PollOptionCard(props: Props) {
         <Faces
           label={label.text}
           free={free}
-          busy={option.past ? null : option.busyIds.length}
+          busy={option.past || closed ? null : option.busyIds.length}
           onClick={props.onWho}
         />
       </div>

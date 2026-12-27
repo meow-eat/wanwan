@@ -163,6 +163,11 @@ describe("voting", () => {
     expect(await codeOf(() => pick(pim, friday, later))).toBe("VALIDATION");
   });
 
+  it("takes nothing once every date is over", async () => {
+    expect(await codeOf(() => vote(nook, [], days(NOW, 30)))).toBe("VALIDATION");
+    expect((await board(nook)).saved).toBe(false);
+  });
+
   it("cannot be written for someone else", async () => {
     const forged = scoped(
       db,

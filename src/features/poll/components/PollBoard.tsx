@@ -3,15 +3,15 @@
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
-import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { copy } from "@/copy";
 import type { PlainDate } from "@/domain/plain-date";
 
 import { optionLabel } from "../format";
 import { usePollActions } from "../hooks/use-poll-actions";
 import type { PollBoardView } from "../server/vote-service";
+import { PickSheet } from "./PickSheet";
 import { PollOptionCard } from "./PollOptionCard";
+import { SaveVotes } from "./SaveVotes";
 import { WhoSheet } from "./WhoSheet";
 
 const t = copy.poll;
@@ -42,15 +42,16 @@ export function PollBoard({ eventId, userId, initial, viewerZone, today, groupHr
   const shown = options.find((o) => o.id === who);
   // A date that has run out since it was chosen takes its sheet with it.
   const chosen = options.find((o) => o.id === picking && !o.past);
-  const problem = actions.problem(!!chosen);
+  // With every date over there is nothing to save.
+  const open = options.filter((o) => !o.past);
+  const canVote = !closed && open.length > 0;
   const toggle = (id: string, on: boolean) => {
     const next = new Set(ticked);
     if (on) next.add(id);
     else next.delete(id);
     setTicked(next);
   };
-  const saveVotes = () =>
-    actions.save(options.filter((o) => !o.past && ticked.has(o.id)).map((o) => o.id));
+  const saveVotes = () => actions.save(open.filter((o) => ticked.has(o.id)).map((o) => o.id));
   const askToPick = (optionId: string) => {
     actions.clear();
     setPicking(optionId);
@@ -76,35 +77,35 @@ export function PollBoard({ eventId, userId, initial, viewerZone, today, groupHr
         ))}
       </ul>
       <p className="text-text-muted text-meta text-center">{t.busyNote}</p>
-      {problem && <Alert>{problem}</Alert>}
-      {!closed && (
-        <Button className="mt-2" onClick={saveVotes} disabled={actions.saving}>
-          {t.save}
-        </Button>
-      )}
-      {!closed && !initial.canPick && initial.pickerName && (
-        <p className="text-text-muted text-meta text-center">{t.onlyPicker(initial.pickerName)}</p>
+      {actions.problem && <Alert>{actions.problem}</Alert>}
+      {canVote && (
+        <SaveVotes
+          saving={actions.saving}
+          onSave={saveVotes}
+          picker={initial.canPick ? null : initial.pickerName}
+        />
       )}
       {shown && (
         <WhoSheet
           title={labels.get(shown.id)!.text}
           userId={userId}
           free={among(shown.freeIds)}
-          busy={among(shown.busyIds)}
+          busy={shown.past || closed ? null : among(shown.busyIds)}
           onClose={() => setWho(null)}
         />
       )}
       {chosen && (
-        <ConfirmSheet
-          open
-          onClose={() => setPicking(null)}
-          onConfirm={() => actions.pick(chosen.id)}
-          title={t.pickTitle(labels.get(chosen.id)!.short)}
-          body={t.pickBody(chosen.freeIds.length, members.length)}
-          confirmLabel={t.pickName(labels.get(chosen.id)!.short)}
-          cancelLabel={t.keepVoting}
+        <PickSheet
+          label={labels.get(chosen.id)!.short}
+          free={chosen.freeIds.length}
+          members={members.length}
           busy={actions.picking}
           error={actions.pickError}
+          onPick={() => actions.pick(chosen.id)}
+          onClose={() => {
+            actions.clearPick();
+            setPicking(null);
+          }}
         />
       )}
     </div>
