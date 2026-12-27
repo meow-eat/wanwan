@@ -42,5 +42,14 @@ export const updatePollSchema = about.extend({
   updatedAt: updatedAtField,
 });
 
+/** The dates the person ticked. An empty list is an answer too: none of them works. */
+export const votesSchema = z.object({
+  optionIds: z.array(z.uuid("invalid")).max(config.poll.maxOptions, "invalid"),
+});
+
+export const pickSchema = z.object({ optionId: z.uuid("invalid") });
+
+export type VotesInput = z.infer<typeof votesSchema>;
+export type PickInput = z.infer<typeof pickSchema>;
 export type CreatePollInput = z.infer<typeof createPollSchema>;
 export type UpdatePollInput = z.infer<typeof updatePollSchema>;

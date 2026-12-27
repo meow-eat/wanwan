@@ -14,6 +14,7 @@ import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
+import { ToastProvider } from "@/components/ui/ToastProvider";
 import { copy } from "@/copy";
 import { color } from "@/lib/tokens";
 
@@ -36,7 +37,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en">
       {/* Extensions such as Grammarly add attributes to body before React loads. */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {/* Up here so a message survives leaving a page for one in another layout. */}
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

@@ -349,6 +349,19 @@ export const eventPollVotes = pgTable(
   ],
 );
 
+/** Who has saved a vote, also with no date ticked: without this they look like they never voted. */
+export const eventPollVoters = pgTable(
+  "event_poll_voters",
+  {
+    eventId: owned("event_id", () => events.id),
+    userId: ref("user_id", () => users.id).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.userId] }),
+    index("poll_voters_user_idx").on(t.userId),
+  ],
+);
+
 export const eventComments = pgTable(
   "event_comments",
   {

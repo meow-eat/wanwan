@@ -8,7 +8,7 @@ const keyOf = (time: EventTime) =>
     : `at:${time.startsAt.getTime()}:${time.endsAt.getTime()}`;
 
 /** Over already. An all-day option lasts to the end of its last day. */
-const isPast = (time: EventTime, now: Date, today: PlainDate) =>
+export const isPastOption = (time: EventTime, now: Date, today: PlainDate) =>
   time.allDay ? time.endDate < today : time.endsAt <= now;
 
 /**
@@ -21,7 +21,7 @@ export function pollOptionsError(
   today: PlainDate,
 ): "endBeforeStart" | "pollPast" | "pollDuplicate" | null {
   if (options.some(endsBeforeStart)) return "endBeforeStart";
-  if (options.some((time) => isPast(time, now, today))) return "pollPast";
+  if (options.some((time) => isPastOption(time, now, today))) return "pollPast";
   return new Set(options.map(keyOf)).size < options.length ? "pollDuplicate" : null;
 }
 

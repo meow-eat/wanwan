@@ -122,6 +122,12 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Milestone 4 (Events with friends), in progress
 
+- Done (#50, branch `m4-issue-50-pick-date`, not merged yet; the owner approved the UI): Busy rule,
+  voting and picking on the event page (decisions/023, migrations 0030 and 0031,
+  `PUT /api/polls/:id/votes`, `POST /api/polls/:id/pick`). The toast now lives in the root layout,
+  so a message survives leaving the event page. `pnpm verify` (655 tests), `pnpm test:e2e` (26) and
+  `docker compose up` from a clean copy pass. No push on pick until M5.
+
 - Done (#49, PR #59, not merged yet; the owner approved the UI): "Find a date" on the new event form, the vote
   on the group page and its detail page, editing its words (decisions/022, migrations 0028 and
   0029). One two-person e2e with axe. Voting and picking are #50.
@@ -139,7 +145,7 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Next
 
-- Milestone 4: #47 RSVP (done), #48 comments (done), #49 and #50 date vote, #51 itinerary, #52 finish.
+- Milestone 4: #47 RSVP (done), #48 comments (done), #49 and #50 date vote (done), #51 itinerary, #52 finish.
 - Ready-made avatars as a profile picture (#19, M10) wait for a design.
 - Calendar Week is under the Lighthouse target (above).
 

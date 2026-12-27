@@ -89,6 +89,8 @@ export const apiRoutes = {
   events: "/api/events",
   event: (id: string) => `/api/events/${id}`,
   rsvp: (eventId: string) => `/api/events/${eventId}/rsvp`,
+  pollVotes: (eventId: string) => `/api/polls/${eventId}/votes`,
+  pollPick: (eventId: string) => `/api/polls/${eventId}/pick`,
   comments: (eventId: string) => `/api/events/${eventId}/comments`,
   commentsBefore: (eventId: string, cursor: string) =>
     `/api/events/${eventId}/comments?cursor=${cursor}`,

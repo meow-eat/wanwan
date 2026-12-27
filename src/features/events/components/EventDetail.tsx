@@ -6,7 +6,6 @@ import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
 import { categoryStyle } from "@/features/categories/components/category-style";
 import { groupChipClass } from "@/features/groups/components/colors";
-import { PollOptions } from "@/features/poll/components/PollOptions";
 import { cn } from "@/lib/cn";
 import { mapsSearchUrl } from "@/lib/maps-url";
 
@@ -122,21 +121,29 @@ export function EventDetail({
   now,
   rsvp,
   comments,
+  poll,
 }: {
   event: EventView;
   viewerZone: string;
   now: Date;
   /** The "Are you going?" card, for the events that have one. */
   rsvp?: ReactNode;
+  /** The dates and their ticks, while the event is still being voted on. */
+  poll?: ReactNode;
   /** The thread, for the events shared into a group. */
   comments?: ReactNode;
 }) {
   return (
     <div className="px-page flex flex-1 flex-col gap-3 pb-8">
-      <Badges event={event} />
-      <h1 className="text-display break-words">{event.title}</h1>
+      {/* The vote page of the design has no chips: the title leads. */}
+      {event.status !== "polling" && <Badges event={event} />}
+      <h1
+        className={cn("break-words", event.status === "polling" ? "text-heading" : "text-display")}
+      >
+        {event.title}
+      </h1>
       {event.status === "polling" ? (
-        <PollOptions options={event.options} viewerZone={viewerZone} now={now} />
+        poll
       ) : (
         <WhenLine event={event} viewerZone={viewerZone} now={now} />
       )}
@@ -148,7 +155,7 @@ export function EventDetail({
       )}
       <div className="mt-2 flex flex-col gap-3">
         {rsvp}
-        <EventLater />
+        {event.status !== "polling" && <EventLater />}
         {comments}
       </div>
       {!event.byMe && event.creatorName && (

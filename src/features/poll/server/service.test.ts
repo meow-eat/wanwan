@@ -99,7 +99,13 @@ describe("a vote that is running", () => {
   it("is on the group page for members and on no calendar", async () => {
     const poll = await start();
     expect(await listGroupPolls(db, nook.id, crew, NOW)).toEqual([
-      expect.objectContaining({ eventId: poll.id, options: 2, byMe: false, creatorName: "pim" }),
+      expect.objectContaining({
+        eventId: poll.id,
+        voted: 0,
+        members: 3,
+        byMe: false,
+        creatorName: "pim",
+      }),
     ]);
     expect(await listComingGroupEvents(db, nook, crew, NOW)).toEqual([]);
   });

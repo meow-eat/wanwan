@@ -15,13 +15,18 @@ import type { PollOptionRow } from "@/features/poll/server/repository";
 import type { EventRow } from "./repository";
 
 /** The time of a stored event, in the form `src/domain` works with. */
-export function timeOfRow(row: EventRow): EventTime {
+type TimeColumns = Pick<
+  EventRow,
+  "allDay" | "startDate" | "endDate" | "startsAt" | "endsAt" | "tz"
+>;
+
+export function timeOfRow(row: TimeColumns): EventTime {
   if (row.allDay) return { allDay: true, startDate: row.startDate!, endDate: row.endDate! };
   return { allDay: false, startsAt: row.startsAt!, endsAt: row.endsAt!, tz: row.tz! };
 }
 
 /** `events.rrule` holds frequency and count; `rrule_until` holds the end day (decisions/012). */
-export function repeatOfRow(row: EventRow): Repeat | null {
+export function repeatOfRow(row: Pick<EventRow, "rrule" | "rruleUntil" | "tz">): Repeat | null {
   const parsed = row.rrule ? parseRrule(row.rrule) : null;
   if (!parsed) return null;
   const { frequency, interval } = parsed;

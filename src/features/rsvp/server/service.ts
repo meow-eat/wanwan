@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Db } from "@/db/client";
 import { type Scope, scoped, type Tx } from "@/db/scope";
-import { avatarVersionOf } from "@/domain/avatar-version";
+import { memberAvatarVersion } from "@/domain/avatar-version";
 import { holdInGroup, loadVisible } from "@/features/events/server/service";
 import { AppError } from "@/lib/errors";
 
@@ -26,11 +26,11 @@ async function viewOf(tx: Tx, visible: Scope, userId: string, row: EventRow & { 
     closed: row.groupStatus === "archived",
     members: rows.map(({ avatarPath, ...member }) => ({
       ...member,
-      // The photo route serves current members only, and a deleted group has none.
-      avatarVersion:
-        row.groupStatus !== "archived" || member.userId === userId
-          ? avatarVersionOf(avatarPath)
-          : null,
+      avatarVersion: memberAvatarVersion(
+        avatarPath,
+        row.groupStatus === "archived",
+        member.userId === userId,
+      ),
     })),
   };
 }
