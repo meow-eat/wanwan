@@ -4,7 +4,6 @@ import { X } from "lucide-react";
 import { useState } from "react";
 
 import { AddRow } from "@/components/ui/AddRow";
-import { Card } from "@/components/ui/Card";
 import { FieldError } from "@/components/ui/FieldError";
 import { GroupLabel } from "@/components/ui/GroupLabel";
 import { iconSize } from "@/components/ui/icon-size";
@@ -58,20 +57,26 @@ export function PollDates({ options, onChange, message, today, tz }: Props) {
         const label = labelOf(option, today);
         return (
           // The same date can be added twice (the server refuses it), so the place is the key.
-          <Card key={index} className="flex items-center gap-3 px-3 py-2">
+          <div
+            key={index}
+            className="rounded-field border-border bg-surface flex items-center gap-3 border px-3 py-2"
+          >
             <PollDateTile weekday={label.weekday} day={label.day} />
             <span className="text-body min-w-0 flex-1 font-bold">{label.text}</span>
             <IconButton
+              variant="plain"
               label={t.remove(label.text)}
               onClick={() => onChange(options.filter((_, at) => at !== index))}
             >
               <X size={iconSize.sm} aria-hidden />
             </IconButton>
-          </Card>
+          </div>
         );
       })}
       {options.length < config.poll.maxOptions && (
-        <AddRow onClick={() => setAdding(true)}>{t.addDate}</AddRow>
+        <AddRow variant="slim" onClick={() => setAdding(true)}>
+          {t.addDate}
+        </AddRow>
       )}
       <FieldError message={message} />
       <p className="text-text-muted text-small">{t.hint}</p>
