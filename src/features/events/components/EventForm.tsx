@@ -58,6 +58,7 @@ function ModeSwitch({
   if (!shown) return null;
   return (
     <Segmented
+      compact
       label={copy.poll.mode}
       options={[
         { value: "time", label: copy.poll.setTime },

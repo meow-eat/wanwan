@@ -15,6 +15,7 @@ export function TextButton({ tone = "muted", className, type = "button", ...prop
         "min-h-touch text-body font-extrabold underline-offset-4 disabled:opacity-60",
         "enabled:hover:underline",
         pressMotion,
+        "active:scale-95",
         tone === "danger" ? "text-danger" : "text-text-muted enabled:hover:text-accent",
         className,
       )}
