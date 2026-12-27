@@ -55,7 +55,10 @@ test("a member starts a date vote, and a friend finds it on the group page", asy
   );
 
   await friend.goto(groupPath);
-  await friend.getByRole("link", { name: /Year-end party.*Choosing a date · 2 dates/ }).click();
+  const row = friend.getByRole("link", { name: /Year-end party.*Choosing a date · 2 dates/ });
+  await expect(row).toBeVisible();
+  await expectAccessible(friend, "group page with a vote");
+  await row.click();
   await friend.getByRole("button", { name: "Going", exact: true }).click();
   await expect(friend.getByText("1 going · 1 no reply")).toBeVisible();
   await expect(friend.getByRole("link", { name: "Edit event" })).toHaveCount(0);
