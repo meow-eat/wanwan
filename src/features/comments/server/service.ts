@@ -99,7 +99,7 @@ export async function addComment(
         createdAt: now,
       });
       // The newest page, so what others wrote meanwhile comes along.
-      return pageOf(tx, thread, userId);
+      return pageOf(tx, { ...thread, groupId: input.groupId }, userId);
     },
     now,
   );

@@ -42,7 +42,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         now={now}
         rsvp={
           rsvp && (
-            <RsvpCard eventId={event.id} userId={user.id} initial={rsvp} repeats={!!event.repeat} />
+            // The card keeps its answers in state, so a move to another group starts a new one.
+            <RsvpCard
+              key={event.group?.id}
+              eventId={event.id}
+              userId={user.id}
+              initial={rsvp}
+              repeats={!!event.repeat}
+            />
           )
         }
         comments={

@@ -16,4 +16,6 @@ Status: accepted (M4, #48). Choices 1 to 6 were put to the owner before the work
 
 The client sends the group of the thread it shows. If the event is in another group by then, or
 moves during the request, the answer is `CONFLICT`; hidden from the sender, `NOT_FOUND`. Comments
-and RSVPs share this check (`holdInGroup`), which locks the event and reads it again.
+and RSVPs share this check (`holdInGroup`), which locks the membership, then the event, and reads it
+again; someone leaving or losing the group at that moment gets `NOT_FOUND`. After a `CONFLICT` the
+card loads the thread the event has now and keeps the typed text; the writer sends again.

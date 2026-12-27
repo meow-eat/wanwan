@@ -12,6 +12,7 @@ export const comments = {
   deleteBody: "It is removed for everyone in the group.",
   deleteConfirm: "Delete",
   closed: "This group is read-only.",
+  moved: "This event moved to another group. Check it before you send.",
 };
 
 export const commentFieldErrors = {

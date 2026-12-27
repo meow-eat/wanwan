@@ -111,7 +111,7 @@ export async function createEvent(db: Db, viewer: Viewer, input: CreateEventInpu
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
       const hidden = input.hidden ?? viewer.hideByDefault;
       const values = valuesOf(input, input.tz ?? viewer.timezone, hidden);
-      await holdOwner(tx, values.groupId ?? null, viewer.id);
+      await holdMember(tx, values.groupId ?? null, viewer.id);
       const id = await repo.insertEvent(tx, viewer.id, values);
       const row = await repo.selectEvent(tx, visible, viewer.id, id);
       return toEventView(row!, viewer.id);
@@ -122,10 +122,10 @@ export async function createEvent(db: Db, viewer: Viewer, input: CreateEventInpu
 
 /**
  * Before any write to a group event, and before the event row is touched: a leave running at the
- * same time then waits for us, or we wait for it and find the owner gone.
+ * same time then waits for us, or we wait for it and find the person gone.
  */
-async function holdOwner(tx: Tx, groupId: string | null, ownerId: string) {
-  if (groupId && !(await repo.holdMembership(tx, groupId, ownerId))) {
+async function holdMember(tx: Tx, groupId: string | null, userId: string) {
+  if (groupId && !(await repo.holdMembership(tx, groupId, userId))) {
     throw new AppError("NOT_FOUND");
   }
 }
@@ -140,8 +140,9 @@ export async function loadVisible(tx: Tx, visible: Scope, userId: string, id: st
 
 /**
  * For a write that was meant for the group the person saw the event in (an answer, a comment).
- * Locks the event and reads it again, so a move or a hide that was running has been seen: hidden
- * from this person is a 404, another group a conflict.
+ * Locks the membership and then the event, and reads it again, so a leave, a group delete, a move
+ * or a hide that was running has been seen: gone or hidden from this person is a 404, another
+ * group a conflict.
  */
 export async function holdInGroup(
   tx: Tx,
@@ -150,6 +151,8 @@ export async function holdInGroup(
   eventId: string,
   groupId: string,
 ) {
+  // Group before event: the order a leave locks in (decisions/020).
+  await holdMember(tx, groupId, userId);
   if (!(await repo.holdEvent(tx, eventId))) throw new AppError("NOT_FOUND");
   const held = await loadVisible(tx, visible, userId, eventId);
   if (held.groupId !== groupId) throw new AppError("CONFLICT");
@@ -194,9 +197,9 @@ export async function updateEvent(
       }
       await assertCategoryFits(tx, visible, viewer.id, input.categoryId, input.groupId);
       const values = valuesOf(input, input.tz ?? row.tz ?? viewer.timezone, hidden);
-      await holdOwner(tx, row.groupId, row.ownerId);
+      await holdMember(tx, row.groupId, row.ownerId);
       // A move also needs the group it goes to, which the person may be leaving right now.
-      if (input.groupId !== row.groupId) await holdOwner(tx, input.groupId, row.ownerId);
+      if (input.groupId !== row.groupId) await holdMember(tx, input.groupId, row.ownerId);
       assertUpdated(await repo.updateEvent(tx, id, values, input.updatedAt, now));
       return toEventView((await repo.selectEvent(tx, visible, viewer.id, id))!, viewer.id);
     },
@@ -211,7 +214,7 @@ export async function deleteEvent(db: Db, userId: string, id: string, now: Date)
     async (tx, visible) => {
       const row = await loadVisible(tx, visible, userId, id);
       assertCanEdit(row, userId);
-      await holdOwner(tx, row.groupId, row.ownerId);
+      await holdMember(tx, row.groupId, row.ownerId);
       if (!(await repo.softDeleteEvent(tx, id, now))) throw new AppError("NOT_FOUND");
     },
     now,

@@ -1,9 +1,9 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { config } from "@/config";
 import { getDb } from "@/db/client";
-import { eventComments, events } from "@/db/schema";
+import { eventComments, events, groupMembers, groups } from "@/db/schema";
 import { scoped } from "@/db/scope";
 import { createEventSchema, updateEventSchema } from "@/features/events/schema";
 import { createEvent, getEvent, updateEvent } from "@/features/events/server/service";
@@ -168,6 +168,19 @@ describe("comments when an event moves", () => {
     expect(await owner.db.select().from(eventComments)).toEqual([]);
   });
 
+  it("answer with the thread the comment went to, not the one read before the lock", async () => {
+    const other = await makeGroup("Other", [pim, nook]);
+    const id = await add();
+    let saying: ReturnType<typeof say> | undefined;
+    await owner.db.transaction(async (tx) => {
+      await tx.update(events).set({ groupId: other }).where(eq(events.id, id));
+      saying = say(nook, id, "hi", other);
+      await tx.execute(sql`select pg_sleep(0.5)`);
+    });
+
+    expect((await saying!).comments.map((c) => c.body)).toEqual(["hi"]);
+  });
+
   it("are refused while the event is being moved", async () => {
     const other = await makeGroup("Other", [pim, nook]);
     const id = await add();
@@ -181,6 +194,37 @@ describe("comments when an event moves", () => {
     expect(await saying).toBe("CONFLICT");
     expect(await owner.db.select().from(eventComments)).toEqual([]);
   });
+});
+
+describe("a comment sent while the writer is losing the group", () => {
+  // Locks in the order `app_leave_group` does, and sends while that change is still open.
+  it.each(["the writer is leaving", "the group is being deleted"])(
+    "is a 404 when %s",
+    async (change) => {
+      const id = await add();
+      const deleting = change === "the group is being deleted";
+      const gone = deleting
+        ? eq(groupMembers.groupId, crew)
+        : and(eq(groupMembers.groupId, crew), eq(groupMembers.userId, nook));
+      let saying: Promise<unknown> = Promise.resolve();
+      await owner.db.transaction(async (tx) => {
+        await tx.select().from(groups).where(eq(groups.id, crew)).for("update");
+        await tx.select().from(groupMembers).where(gone).for("update");
+        saying = codeOf(() => say(nook, id, "hi"));
+        await tx.execute(sql`select pg_sleep(0.5)`);
+        if (deleting) {
+          await tx
+            .update(groups)
+            .set({ status: "archived", archivedAt: NOW })
+            .where(eq(groups.id, crew));
+        }
+        await tx.update(groupMembers).set({ leftAt: NOW, leftWithGroup: deleting }).where(gone);
+      });
+
+      expect(await saying).toBe("NOT_FOUND");
+      expect(await owner.db.select().from(eventComments)).toEqual([]);
+    },
+  );
 });
 
 describe("the database policies on comments", () => {

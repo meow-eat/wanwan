@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 import { iconSize } from "@/components/ui/icon-size";
+import { IconButton } from "@/components/ui/IconButton";
 import { Textarea } from "@/components/ui/Input";
 import { copy } from "@/copy";
 import { type ApiError, fieldMessage } from "@/lib/api-client";
@@ -46,15 +47,15 @@ export function CommentForm({ busy, error, onSend }: Props) {
           onChange={(event) => setBody(event.target.value)}
           className="field-sizing-content max-h-40 min-w-0 flex-1 resize-none"
         />
-        <button
+        <IconButton
           type="submit"
-          aria-label={t.send}
+          variant="primary"
+          label={t.send}
           // Not `disabled` while sending: that would drop keyboard focus.
           aria-disabled={empty || busy}
-          className="bg-primary text-on-primary size-touch flex flex-none items-center justify-center rounded-icon aria-disabled:opacity-60"
         >
           <ArrowRight size={iconSize.md} aria-hidden />
-        </button>
+        </IconButton>
       </div>
       {problem && (
         <p id="comment-problem" role="alert" className="text-meta text-danger font-bold">

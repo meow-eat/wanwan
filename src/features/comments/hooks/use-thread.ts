@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { api, type ApiError, getJson } from "@/lib/api-client";
@@ -22,9 +23,13 @@ export function withNewest(shown: CommentPage, newest: CommentPage): CommentPage
   };
 }
 
+/** A page of comments, the group it is the thread of, and whether that group is read-only. */
+export type Thread = CommentPage & { groupId: string; closed: boolean };
+
 /** The comments of one event as the card shows them, and the three calls that change them. */
-export function useThread(eventId: string, groupId: string, initial: CommentPage) {
-  const [thread, setThread] = useState<CommentPage>(initial);
+export function useThread(eventId: string, initial: Thread) {
+  const router = useRouter();
+  const [thread, setThread] = useState<Thread>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -37,28 +42,52 @@ export function useThread(eventId: string, groupId: string, initial: CommentPage
     return !failed;
   }
 
+  /**
+   * What is shown no longer matches the server: take the newest thread whole. After a move that is
+   * another group's, so the person is told before they write under it.
+   */
+  async function reload(): Promise<ApiError | null> {
+    const result = await getJson<Thread>(apiRoutes.comments(eventId));
+    if (!result.ok) return result.error;
+    setThread(result.data);
+    // The group named above the card, and its answers, come from the server.
+    router.refresh();
+    return result.data.groupId === thread.groupId ? null : { code: "CONFLICT" };
+  }
+
   const send = (body: string) =>
     run(async () => {
+      const { groupId } = thread;
       const result = await api<CommentPage>(apiRoutes.comments(eventId), "POST", { body, groupId });
-      if (!result.ok) return result.error;
-      setThread((shown) => withNewest(shown, result.data));
+      if (!result.ok) {
+        return result.error.code === "CONFLICT" ? ((await reload()) ?? result.error) : result.error;
+      }
+      setThread((shown) => ({ ...shown, ...withNewest(shown, result.data) }));
       return null;
     });
 
   const loadEarlier = () =>
     run(async () => {
       const url = apiRoutes.commentsBefore(eventId, thread.nextCursor!);
-      const result = await getJson<CommentPage>(url);
+      const result = await getJson<Thread>(url);
       if (!result.ok) return result.error;
+      // An older page of another group must not be joined to this one.
+      if (result.data.groupId !== thread.groupId) return reload();
       const { comments, nextCursor, total } = result.data;
-      setThread((shown) => ({ comments: [...comments, ...shown.comments], nextCursor, total }));
+      setThread((shown) => ({
+        ...shown,
+        comments: [...comments, ...shown.comments],
+        nextCursor,
+        total,
+      }));
       return null;
     });
 
   const remove = (id: string) =>
     run(async () => {
       const result = await api(apiRoutes.comment(id), "DELETE");
-      if (!result.ok) return result.error;
+      // Already gone, from another tab or with a move: show what is there now.
+      if (!result.ok) return result.error.code === "NOT_FOUND" ? reload() : result.error;
       setThread((shown) => ({
         ...shown,
         comments: shown.comments.filter((comment) => comment.id !== id),

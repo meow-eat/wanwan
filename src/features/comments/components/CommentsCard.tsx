@@ -10,9 +10,8 @@ import { copy } from "@/copy";
 import type { PlainDate } from "@/domain/plain-date";
 import { errorMessage } from "@/lib/api-client";
 
-import { useThread } from "../hooks/use-thread";
+import { type Thread, useThread } from "../hooks/use-thread";
 import { useToday } from "../hooks/use-today";
-import type { CommentPage } from "../server/service";
 import { CommentForm } from "./CommentForm";
 import { CommentItem } from "./CommentItem";
 
@@ -20,21 +19,17 @@ const t = copy.comments;
 
 type Props = {
   eventId: string;
-  initial: CommentPage & { groupId: string; closed: boolean };
+  initial: Thread;
   viewerZone: string;
   /** From the server, so the first render writes the same times on both sides. */
   today: PlainDate;
 };
 
 export function CommentsCard({ eventId, initial, viewerZone, today: serverToday }: Props) {
-  const { thread, busy, error, send, loadEarlier, remove } = useThread(
-    eventId,
-    initial.groupId,
-    initial,
-  );
+  const { thread, busy, error, send, loadEarlier, remove } = useThread(eventId, initial);
   const today = useToday(viewerZone, serverToday);
   const [deleting, setDeleting] = useState<string>();
-  const message = error && errorMessage(error);
+  const message = error?.code === "CONFLICT" ? t.moved : error && errorMessage(error);
 
   async function confirmDelete() {
     await remove(deleting!);
@@ -61,13 +56,13 @@ export function CommentsCard({ eventId, initial, viewerZone, today: serverToday 
               comment={comment}
               viewerZone={viewerZone}
               today={today}
-              onDelete={comment.mine && !initial.closed ? () => setDeleting(comment.id) : undefined}
+              onDelete={comment.mine && !thread.closed ? () => setDeleting(comment.id) : undefined}
             />
           ))}
         </ul>
       )}
       {message && <Alert>{message}</Alert>}
-      {initial.closed ? (
+      {thread.closed ? (
         <p className="text-meta text-text-muted">{t.closed}</p>
       ) : (
         <CommentForm busy={busy} error={error} onSend={send} />
