@@ -33,6 +33,8 @@ export const config = {
     firstDate: "2000-01-01",
     lastDate: "2100-12-31",
   },
+  // SPEC Limits: the dates offered in one vote.
+  poll: { minOptions: 2, maxOptions: 10 },
   // SPEC Limits: a comment. The page size only keeps the thread on the event page short.
   comment: { bodyMax: 1000, pageSize: 20 },
   // SPEC Home: a day shows at most this many colour dots.

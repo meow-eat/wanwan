@@ -7,7 +7,7 @@ import { categories, events, users } from "@/db/schema";
 import { scoped } from "@/db/scope";
 import { createCategory } from "@/features/categories/server/service";
 import { deleteGroup, leaveGroup } from "@/features/groups/server/service";
-import { clearCrew, days, makeDuo, makeUser, MARCH_1, seedCrew } from "@/test/groups";
+import { clearCrew, days, makeDuo, makeGroup, makeUser, MARCH_1, seedCrew } from "@/test/groups";
 import { codeOf, viewerOf } from "@/test/helpers";
 import { owner } from "@/test/owner-db";
 
@@ -428,7 +428,10 @@ describe("the calendar list", () => {
   });
 
   it("does not list an event still polling", async () => {
-    await owner.db.insert(events).values({ ownerId: pim.id, title: "Poll", status: "polling" });
+    const group = await makeGroup("Crew", [pim.id]);
+    await owner.db
+      .insert(events)
+      .values({ ownerId: pim.id, groupId: group, title: "Poll", status: "polling" });
     expect(await listEvents(db, pim, march, NOW)).toEqual([]);
   });
 });

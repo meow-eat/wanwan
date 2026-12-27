@@ -1,20 +1,26 @@
 import type { ReactNode } from "react";
 
 import { DateButton } from "@/components/ui/DateButton";
+import { FieldError } from "@/components/ui/FieldError";
+import { GroupLabel } from "@/components/ui/GroupLabel";
 import { config } from "@/config";
 import { copy } from "@/copy";
 import { addPlainDays, daysBetween } from "@/domain/plain-date";
 import { type ApiError, fieldMessage } from "@/lib/api-client";
 
-import type { EventFormValues } from "../form-values";
+import type { WhenValues } from "../form-values";
 import { formatPlainDay } from "../format";
 import { TimeButton } from "./TimeButton";
 
 type Props = {
-  values: EventFormValues;
-  set: <K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) => void;
+  values: WhenValues;
+  onChange: (change: Partial<WhenValues>) => void;
   error: ApiError | null;
   today: string;
+  /** What sits beside the heading: the way into "Find a date". */
+  aside?: ReactNode;
+  /** The first day that can be picked, where an earlier one makes no sense. */
+  minDate?: string;
 };
 
 const dateClass = "text-row min-h-touch flex-1 text-left font-bold whitespace-nowrap";
@@ -36,7 +42,14 @@ function endTimeAfter(start: string, end: string) {
 }
 
 /** The design's When card: a Starts row and an Ends row, each a day and (unless all day) a time. */
-export function WhenCard({ values, set, error, today }: Props) {
+export function WhenCard({
+  values,
+  onChange,
+  error,
+  today,
+  aside,
+  minDate = config.event.firstDate,
+}: Props) {
   const t = copy.events;
   const days = daysBetween(values.startDate, values.endDate) + 1;
   const sameDay = days <= 1;
@@ -48,19 +61,8 @@ export function WhenCard({ values, set, error, today }: Props) {
   return (
     <div role="group" aria-labelledby="when-label">
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <p
-          id="when-label"
-          className="text-text-muted text-meta font-extrabold tracking-wide uppercase"
-        >
-          {t.when}
-          <span aria-hidden className="text-danger ml-0.5">
-            *
-          </span>
-        </p>
-        {/* The date poll is a later milestone: shown so the design reads whole, but it does nothing. */}
-        <p aria-disabled className="text-text-faint text-small font-extrabold">
-          {t.findDate} · {copy.common.comingSoon}
-        </p>
+        <GroupLabel id="when-label">{t.when}</GroupLabel>
+        {aside}
       </div>
       <div className="rounded-card border-border bg-surface border">
         <Row label={t.start}>
@@ -69,13 +71,12 @@ export function WhenCard({ values, set, error, today }: Props) {
             value={values.startDate}
             text={formatPlainDay(values.startDate, today)}
             today={today}
-            min={config.event.firstDate}
+            min={minDate}
             max={config.event.lastDate}
             className={dateClass}
             onChange={(startDate) => {
-              set("startDate", startDate);
               // The event keeps its length while the start moves.
-              set("endDate", addPlainDays(startDate, Math.max(0, days - 1)));
+              onChange({ startDate, endDate: addPlainDays(startDate, Math.max(0, days - 1)) });
             }}
           />
           {values.timed && (
@@ -84,8 +85,8 @@ export function WhenCard({ values, set, error, today }: Props) {
               part={t.start}
               value={values.startTime}
               onChange={(startTime) => {
-                set("startTime", startTime);
-                if (sameDay) set("endTime", endTimeAfter(startTime, values.endTime));
+                const endTime = sameDay ? endTimeAfter(startTime, values.endTime) : values.endTime;
+                onChange({ startTime, endTime });
               }}
             />
           )}
@@ -99,7 +100,7 @@ export function WhenCard({ values, set, error, today }: Props) {
             max={config.event.lastDate}
             min={values.startDate}
             className={dateClass}
-            onChange={(endDate) => set("endDate", endDate)}
+            onChange={(endDate) => onChange({ endDate })}
           />
           {days > 1 && (
             <span className="bg-success-soft text-success text-meta rounded-full px-2 py-1 font-extrabold whitespace-nowrap">
@@ -111,16 +112,12 @@ export function WhenCard({ values, set, error, today }: Props) {
               label={t.endTimeLabel}
               part={t.end}
               value={values.endTime}
-              onChange={(endTime) => set("endTime", endTime)}
+              onChange={(endTime) => onChange({ endTime })}
             />
           )}
         </Row>
       </div>
-      {message && (
-        <p role="alert" className="text-danger text-small mt-1.5 font-bold">
-          {message}
-        </p>
-      )}
+      <FieldError message={message} className="mt-1.5" />
     </div>
   );
 }

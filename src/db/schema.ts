@@ -279,6 +279,11 @@ export const events = pgTable(
       "events_ends_after_start",
       sql`(${t.endDate} is null or ${t.endDate} >= ${t.startDate}) and (${t.endsAt} is null or ${t.endsAt} >= ${t.startsAt})`,
     ),
+    // A vote is for a friends group to answer, so it is never personal, hidden or repeating.
+    check(
+      "events_poll_shape",
+      sql`${t.status} <> 'polling' or (${t.groupId} is not null and not ${t.hidden} and ${t.rrule} is null)`,
+    ),
     index("events_owner_starts_idx").on(t.ownerId, t.startsAt),
     index("events_owner_date_idx").on(t.ownerId, t.startDate),
     index("events_group_starts_idx").on(t.groupId, t.startsAt),
@@ -308,13 +313,26 @@ export const eventPollOptions = pgTable(
   {
     id: id(),
     eventId: owned("event_id", () => events.id),
-    startsAt: at("starts_at").notNull(),
-    endsAt: at("ends_at").notNull(),
-    tz: text("tz").notNull(),
+    allDay: boolean("all_day").notNull().default(false),
+    startDate: date("start_date"),
+    endDate: date("end_date"),
+    startsAt: at("starts_at"),
+    endsAt: at("ends_at"),
+    tz: text("tz"),
     picked: boolean("picked").notNull().default(false),
   },
   (t) => [
-    check("poll_options_ends_after_start", sql`${t.endsAt} >= ${t.startsAt}`),
+    check(
+      "poll_options_time_shape",
+      sql`case
+        when ${t.allDay} then num_nonnulls(${t.startDate}, ${t.endDate}) = 2 and num_nonnulls(${t.startsAt}, ${t.endsAt}, ${t.tz}) = 0
+        else num_nonnulls(${t.startsAt}, ${t.endsAt}, ${t.tz}) = 3 and num_nonnulls(${t.startDate}, ${t.endDate}) = 0
+      end`,
+    ),
+    check(
+      "poll_options_ends_after_start",
+      sql`(${t.endDate} is null or ${t.endDate} >= ${t.startDate}) and (${t.endsAt} is null or ${t.endsAt} >= ${t.startsAt})`,
+    ),
     index("poll_options_event_idx").on(t.eventId, t.startsAt),
   ],
 );

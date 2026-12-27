@@ -6,6 +6,8 @@ const baseClass = "rounded-icon size-touch flex flex-none items-center justify-c
 const variants = {
   outline: "border-border bg-surface border",
   primary: "bg-primary text-on-primary aria-disabled:opacity-60",
+  /** A bare mark inside a row that already has its own border. */
+  plain: "text-text-faint",
 };
 
 const iconClass = `${baseClass} ${variants.outline}`;

@@ -12,6 +12,7 @@ import { type EventTime, occurrencesInWindow } from "@/domain/recurrence";
 import { plainDateIn, startOfDayIn } from "@/domain/zoned-time";
 import { selectCategory } from "@/features/categories/server/repository";
 import { selectGroup } from "@/features/groups/server/repository";
+import { selectOptions } from "@/features/poll/server/repository";
 import { AppError } from "@/lib/errors";
 import { isUuid } from "@/lib/uuid";
 
@@ -25,6 +26,7 @@ import {
   timeOfRow,
   toEventView,
   toOccurrenceView,
+  toPollView,
 } from "./view";
 
 /** What the service needs to know about the person asking. */
@@ -40,7 +42,12 @@ type EventInput = CreateEventInput | UpdateEventInput;
  * The group an event is shared into. A group the person cannot see is a 404 (so its existence is
  * not shown), and an archived group is read-only.
  */
-async function requireWritableGroup(tx: Tx, visible: Scope, userId: string, groupId: string) {
+export async function requireWritableGroup(
+  tx: Tx,
+  visible: Scope,
+  userId: string,
+  groupId: string,
+) {
   const group = await selectGroup(tx, visible, userId, groupId);
   if (!group) throw new AppError("NOT_FOUND");
   if (group.status === "archived") throw new AppError("GROUP_ARCHIVED");
@@ -48,7 +55,7 @@ async function requireWritableGroup(tx: Tx, visible: Scope, userId: string, grou
 }
 
 /** A category belongs to where the event is shown: the group's, or the owner's own. */
-async function assertCategoryFits(
+export async function assertCategoryFits(
   tx: Tx,
   visible: Scope,
   userId: string,
@@ -124,7 +131,7 @@ export async function createEvent(db: Db, viewer: Viewer, input: CreateEventInpu
  * Before any write to a group event, and before the event row is touched: a leave running at the
  * same time then waits for us, or we wait for it and find the person gone.
  */
-async function holdMember(tx: Tx, groupId: string | null, userId: string) {
+export async function holdMember(tx: Tx, groupId: string | null, userId: string) {
   if (groupId && !(await repo.holdMembership(tx, groupId, userId))) {
     throw new AppError("NOT_FOUND");
   }
@@ -160,16 +167,25 @@ export async function holdInGroup(
 }
 
 /** The owner edits; in a duo either person does; an archived group is read-only. */
-function assertCanEdit(row: repo.EventRow, userId: string) {
+export function assertCanEdit(row: repo.EventRow, userId: string) {
   if (row.groupStatus === "archived") throw new AppError("GROUP_ARCHIVED");
   if (!canEditRow(row, userId)) throw new AppError("NOT_OWNER");
+}
+
+/** A vote has no time yet, so the whole-form edit would give it one and end the vote. */
+function assertHasTime(row: repo.EventRow) {
+  if (row.status === "polling") throw new AppError("CONFLICT");
 }
 
 export async function getEvent(db: Db, viewer: Viewer, id: string, now: Date) {
   return scoped(
     db,
     viewer.id,
-    async (tx, visible) => toEventView(await loadVisible(tx, visible, viewer.id, id), viewer.id),
+    async (tx, visible) => {
+      const row = await loadVisible(tx, visible, viewer.id, id);
+      if (row.status !== "polling") return toEventView(row, viewer.id);
+      return toPollView(row, await selectOptions(tx, id), viewer.id);
+    },
     now,
   );
 }
@@ -187,6 +203,7 @@ export async function updateEvent(
     async (tx, visible) => {
       const row = await loadVisible(tx, visible, viewer.id, id);
       assertCanEdit(row, viewer.id);
+      assertHasTime(row);
       const hidden = input.hidden ?? row.hidden;
       // Also checked in the database.
       if (!canMoveRow(row, viewer.id) && (input.groupId !== row.groupId || hidden !== row.hidden)) {

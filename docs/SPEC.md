@@ -112,6 +112,11 @@ Wanwan (วันวัน) คือเว็บแอป (PWA) ปฏิทิ
 
 **Date poll (โหวตหาวัน)** — ผู้สร้างเลือก "Find a date" แทนการใส่เวลา แล้วเสนอ 2–10 ช่วงเวลา สมาชิกติ๊กช่วงที่ว่าง หน้าโหวตโชว์ว่าแต่ละช่วงมีใครติ๊กแล้วและใคร Busy (จากปฏิทินของเขาที่ไม่ Hidden) ผู้สร้างกด "Pick this date" → นัดได้เวลาจริง poll ปิด ทุกคนได้ push ระหว่างโหวตนัดยังไม่ขึ้นปฏิทิน แต่ขึ้นในหน้า group ว่า "Choosing a date"
 
+- ตัวเลือกแต่ละอันเป็นช่วงเวลา หรือ all day หลายวันก็ได้ ปฏิเสธวันที่ผ่านไปแล้วและตัวเลือกที่ซ้ำกันเป๊ะ (ซ้อนกันบางส่วนได้)
+- เฉพาะ friends group ไม่เป็น Hidden ไม่ Repeat ไม่มี Reminder ตอนสร้าง
+- ระหว่างโหวต RSVP และ Comments ได้ คำตอบ RSVP ยังอยู่หลังเลือกวัน
+- ระหว่างโหวต คนที่มีสิทธิ์แก้นัดแก้ได้แค่ Title, Category, Place, Link, Note (แก้ตัวเลือกวันและ group ไม่ได้) และลบได้
+
 **Comments** — ใต้ทุกนัดใน group เป็นข้อความล้วน ≤ 1,000 ตัวอักษร ลบของตัวเองได้ ไม่มีแชทหรือ reaction
 
 **Expenses (หารค่าใช้จ่าย)** — เพิ่มได้ในนัดของ friends group และ duo group
@@ -276,7 +281,7 @@ PostgreSQL 18 ผ่าน Drizzle ORM ทุก id เป็น UUID v7, เว
 | categories | group\_id? · user\_id?, name, color, sort | อย่างใดอย่างหนึ่งเท่านั้น (CHECK) |
 | events | owner\_id, created\_by?, group\_id?, title, all\_day, start\_date?, end\_date?, starts\_at?, ends\_at?, tz?, place?, link?, note?, category\_id?, hidden, rrule?, rrule\_until?, reminder\_minutes (int\[\]), status (scheduled · polling), deleted\_at? | group\_id ว่าง = นัดส่วนตัว; polling = ยังไม่มีเวลา |
 | event\_rsvps | event\_id, user\_id, status (going · maybe · not\_going), updated\_at | unique (event\_id, user\_id) |
-| event\_poll\_options | event\_id, starts\_at, ends\_at, tz, picked | 2–10 ตัวเลือกต่อนัด |
+| event\_poll\_options | event\_id, all\_day, start\_date?, end\_date?, starts\_at?, ends\_at?, tz?, picked | 2–10 ตัวเลือกต่อนัด; all day เก็บเป็น date (CHECK) |
 | event\_poll\_votes | option\_id, user\_id | มีแถว = ว่าง |
 | event\_comments | event\_id, user\_id, body, created\_at, deleted\_at? | ≤ 1,000 ตัวอักษร |
 | event\_itinerary\_items | event\_id, day\_offset (0 = วันแรกของนัด), start\_time?, title, place?, link?, note?, created\_by, updated\_at | ลบตามนัด; ≤ 100 รายการต่อนัด |
@@ -329,7 +334,7 @@ REST ผ่าน Next.js Route Handlers ที่ `/api/*` (JSON, validate ด�
 | GET /api/events?from=&to=&group= | ปฏิทิน (ขยายนัดซ้ำในช่วงที่ขอ) | ผ่าน scope |
 | POST · PATCH · DELETE /api/events/:id | สร้าง / แก้ / soft delete (นัดซ้ำ: ลบครั้งนี้หรือทั้งชุด) | friends: คนสร้างหรือผู้รับโอน · duo: ทั้งคู่ · ส่วนตัว: เจ้าของ |
 | PUT /api/events/:id/rsvp | ตอบ going / maybe / not\_going | สมาชิก group |
-| POST /api/events/:id/poll · PUT /api/polls/:id/votes · POST /api/polls/:id/pick | สร้าง poll · โหวต · เลือกวัน | คนสร้าง · สมาชิก · คนสร้าง |
+| POST /api/events (มี pollOptions) · PUT /api/polls/:id/votes · POST /api/polls/:id/pick | สร้างนัดพร้อม poll · โหวต · เลือกวัน | สมาชิก · สมาชิก · คนสร้าง |
 | GET /api/groups/:id/busy?from=&to= | ช่วง Busy ของสมาชิก (ช่วงเวลาล้วน ไม่มีชื่อนัด) | สมาชิก group |
 | GET · POST /api/events/:id/comments · DELETE /api/comments/:id | คอมเมนต์ | สมาชิก · ลบได้เฉพาะของตัวเอง |
 | GET · POST /api/events/:id/itinerary · PATCH · DELETE /api/itinerary/:id | ดู / เพิ่ม / แก้ / ลบกำหนดการ (PATCH ส่ง updatedAt) | ดู: คนที่เห็นรายละเอียดนัด · แก้: สมาชิก group หรือเจ้าของนัดส่วนตัว |

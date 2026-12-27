@@ -5,7 +5,7 @@ import { Screen } from "@/components/layout/Screen";
 import { Callout } from "@/components/ui/Callout";
 import { copy } from "@/copy";
 import { EventForm } from "@/features/events/components/EventForm";
-import { valuesOfEvent } from "@/features/events/form-values";
+import { valuesOfEvent, valuesOfPoll } from "@/features/events/form-values";
 import { loadFormChoices, requireEvent, todayOf } from "@/features/events/server/page-data";
 import { routes } from "@/routes";
 
@@ -25,12 +25,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </Callout>
       </div>
       <EventForm
-        initial={valuesOfEvent(event)}
+        initial={
+          event.status === "polling" ? valuesOfPoll(event, todayOf(user)) : valuesOfEvent(event)
+        }
         groups={choices.groups}
         ownCategories={choices.ownCategories}
         groupCategories={choices.groupCategories}
         // Times were typed in the event's own zone, and are sent back in it.
-        tz={event.tz ?? user.timezone}
+        tz={(event.status === "scheduled" && event.tz) || user.timezone}
         today={todayOf(user)}
         existing={{
           id: event.id,

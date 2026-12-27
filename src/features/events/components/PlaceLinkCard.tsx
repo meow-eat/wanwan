@@ -1,6 +1,7 @@
 import { Link2, MapPin } from "lucide-react";
 import type { InputHTMLAttributes } from "react";
 
+import { FieldError } from "@/components/ui/FieldError";
 import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
 import { type ApiError, fieldMessage } from "@/lib/api-client";
@@ -61,11 +62,7 @@ export function PlaceLinkCard({ values, set, error }: Props) {
           aria-invalid={Boolean(fieldMessage(error, "link"))}
         />
       </div>
-      {message && (
-        <p role="alert" className="text-danger text-small mt-1.5 font-bold">
-          {message}
-        </p>
-      )}
+      <FieldError message={message} className="mt-1.5" />
     </fieldset>
   );
 }

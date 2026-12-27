@@ -9,6 +9,8 @@ import { plainDateIn } from "@/domain/zoned-time";
 import { GroupEventRow } from "@/features/events/components/GroupEventRow";
 import { listComingGroupEvents } from "@/features/events/server/service";
 import { requireGroup } from "@/features/groups/server/current";
+import { PollRow } from "@/features/poll/components/PollRow";
+import { listGroupPolls } from "@/features/poll/server/service";
 import { AddEventFab } from "@/features/today/components/AddEventFab";
 import { routes } from "@/routes";
 
@@ -17,12 +19,15 @@ export const metadata = { title: copy.groups.events };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { user, group } = await requireGroup((await params).id);
   const now = systemClock.now();
-  const events = await listComingGroupEvents(getDb(), user, group.id, now);
+  const [events, polls] = await Promise.all([
+    listComingGroupEvents(getDb(), user, group.id, now),
+    listGroupPolls(getDb(), user.id, group.id, now),
+  ]);
   const today = plainDateIn(now, user.timezone);
   const active = group.status === "active";
   const t = copy.groups;
 
-  if (events.length === 0) {
+  if (events.length === 0 && polls.length === 0) {
     return (
       <EmptyState
         heading="h2"
@@ -41,6 +46,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <ul className="px-page flex flex-col gap-2 pt-3">
+        {polls.map((poll) => (
+          <li key={poll.eventId}>
+            <PollRow poll={poll} />
+          </li>
+        ))}
         {events.map((event) => (
           <li key={`${event.eventId}-${event.startsAt ?? event.startDate}`}>
             <GroupEventRow event={event} timeZone={user.timezone} today={today} />

@@ -3,18 +3,18 @@ import { config } from "@/config";
 import { calendar } from "./calendar";
 import { categories } from "./categories";
 import { commentFieldErrors, comments } from "./comments";
-import { events } from "./events";
+import { eventFieldErrors, events } from "./events";
 import { groupEvents } from "./group-events";
 import { lifecycle } from "./group-lifecycle";
 import { myPerson } from "./my-person";
 import { photo } from "./photo";
 import { planErrors, planFieldErrors, plans } from "./plans";
+import { poll } from "./poll";
 import { profile } from "./profile";
 import { settings } from "./settings";
 import { specialDays } from "./special-days";
 import { today, todos } from "./today";
 import { welcome } from "./welcome";
-
 export const copy = {
   appName: "Wanwan",
   categories,
@@ -76,6 +76,7 @@ export const copy = {
   fieldErrors: {
     ...planFieldErrors,
     ...commentFieldErrors,
+    ...eventFieldErrors,
     required: "Please fill this in.",
     usernameFormat: "Use 3–20 characters: a–z, 0–9 and _.",
     passwordShort: "Use at least 8 characters.",
@@ -89,15 +90,8 @@ export const copy = {
     todoTitleLong: `Use at most ${config.todo.titleMax} characters.`,
     specialDayNameLong: `Use at most ${config.specialDay.nameMax} characters.`,
     dateOutOfRange: "Pick a date between 1900 and 2100.",
-    eventTitleLong: `Use at most ${config.event.titleMax} characters.`,
-    eventNoteLong: `Use at most ${config.event.noteMax} characters.`,
-    eventPlaceLong: `Use at most ${config.event.placeMax} characters.`,
-    eventLinkLong: `Use at most ${config.event.linkMax} characters.`,
-    linkInvalid: "Use a web address that starts with http:// or https://.",
-    endBeforeStart: "The end cannot be before the start.",
-    repeatEndBeforeStart: "The repeat cannot end before the event starts.",
-    reminderTooMany: `Pick at most ${config.event.maxReminders} reminders.`,
   },
+  poll,
   errors: {
     badCredentials: (left: number) =>
       left > 0

@@ -4,18 +4,21 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 import { iconSize } from "./icon-size";
+import { pressMotion } from "./press";
 
 type Props = {
   children: string;
   /**
    * `block` is the centred row at the end of a settings list. `inline` is the lighter row under
-   * a list on Today: thinner line, label at the start, a red plus.
+   * a list on Today: thinner line, label at the start, a red plus. `slim` is centred like
+   * `block` with the thinner line, for a list inside a form.
    */
-  variant?: "block" | "inline";
+  variant?: "block" | "inline" | "slim";
 } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never });
 
 const looks = {
   block: "rounded-field border-2 text-text-muted text-body justify-center gap-2 font-extrabold",
+  slim: "rounded-field border-[1.5px] text-text-muted text-body justify-center gap-2 font-extrabold",
   inline: "rounded-slot border-[1.5px] text-text-muted text-body gap-2 px-3.5 font-bold",
 } as const;
 
@@ -23,6 +26,8 @@ const looks = {
 export function AddRow({ children, variant = "block", href, onClick }: Props) {
   const className = cn(
     "border-border-dashed min-h-touch flex w-full items-center border-dashed",
+    "hover:bg-surface-soft hover:text-accent active:scale-[0.98]",
+    pressMotion,
     looks[variant],
   );
   const content = (

@@ -1,8 +1,10 @@
 import { requireSession } from "@/features/auth/server/request";
 import { createEventSchema, listEventsSchema } from "@/features/events/schema";
 import { createEvent, listEvents } from "@/features/events/server/service";
+import { createPollSchema } from "@/features/poll/schema";
+import { createPoll } from "@/features/poll/server/service";
 import { AppError } from "@/lib/errors";
-import { readJson, route } from "@/lib/http";
+import { readJsonEither, route } from "@/lib/http";
 
 export const GET = route(async (request) => {
   const { deps, user } = await requireSession(request);
@@ -18,7 +20,10 @@ export const GET = route(async (request) => {
 
 export const POST = route(async (request) => {
   const { deps, user } = await requireSession(request);
-  const input = await readJson(request, createEventSchema);
-  const event = await createEvent(deps.db, user, input, deps.clock.now());
+  const body = await readJsonEither(request, "pollOptions", createPollSchema, createEventSchema);
+  const now = deps.clock.now();
+  const event = body.marked
+    ? await createPoll(deps.db, user, body.data, now)
+    : await createEvent(deps.db, user, body.data, now);
   return Response.json({ event }, { status: 201 });
 });

@@ -10,6 +10,7 @@ import {
   type Repeat,
 } from "@/domain/recurrence";
 import { plainDateIn, startOfDayIn } from "@/domain/zoned-time";
+import type { PollOptionRow } from "@/features/poll/server/repository";
 
 import type { EventRow } from "./repository";
 
@@ -72,9 +73,8 @@ export function canEditRow(row: EventRow, userId: string): boolean {
   return row.ownerId === userId || row.groupKind === "duo";
 }
 
-/** One event as the detail and edit pages need it. Times are in the event's own zone. */
-export function toEventView(row: EventRow, userId: string) {
-  const time = timeOfRow(row);
+/** What an event is, whether it has its time yet or not. */
+function aboutOf(row: EventRow, userId: string) {
   return {
     id: row.id,
     title: row.title,
@@ -92,11 +92,6 @@ export function toEventView(row: EventRow, userId: string) {
         }
       : null,
     category: categoryOf(row),
-    allDay: row.allDay,
-    ...toEventTimeFields(time),
-    tz: row.tz,
-    startsAt: isoOrNull(row.startsAt),
-    endsAt: isoOrNull(row.endsAt),
     place: row.place,
     link: row.link,
     note: row.note,
@@ -109,7 +104,54 @@ export function toEventView(row: EventRow, userId: string) {
   };
 }
 
-export type EventView = ReturnType<typeof toEventView>;
+/** One event as the detail and edit pages need it. Times are in the event's own zone. */
+export function toEventView(row: EventRow, userId: string) {
+  const time = timeOfRow(row);
+  return {
+    ...aboutOf(row, userId),
+    status: "scheduled" as const,
+    allDay: row.allDay,
+    ...toEventTimeFields(time),
+    tz: row.tz,
+    startsAt: isoOrNull(row.startsAt),
+    endsAt: isoOrNull(row.endsAt),
+  };
+}
+
+export type ScheduledEventView = ReturnType<typeof toEventView>;
+
+/** An event still being voted on: the offered dates stand where its time will be. */
+export function toPollView(row: EventRow, options: PollOptionRow[], userId: string) {
+  return {
+    ...aboutOf(row, userId),
+    status: "polling" as const,
+    options: options.map(toOptionView).sort(compareOptions),
+  };
+}
+
+export type PollEventView = ReturnType<typeof toPollView>;
+export type EventView = ScheduledEventView | PollEventView;
+
+function toOptionView(option: PollOptionRow) {
+  return {
+    id: option.id,
+    allDay: option.allDay,
+    startDate: option.startDate ?? "",
+    endDate: option.endDate ?? "",
+    startsAt: isoOrNull(option.startsAt),
+    endsAt: isoOrNull(option.endsAt),
+    tz: option.tz,
+  };
+}
+
+export type PollOptionView = ReturnType<typeof toOptionView>;
+
+/** Soonest first. A whole day sorts before the times on it, as in the calendar. */
+function compareOptions(a: PollOptionView, b: PollOptionView) {
+  const key = (o: PollOptionView) =>
+    o.allDay ? o.startDate : plainDateIn(new Date(o.startsAt!), o.tz!);
+  return key(a).localeCompare(key(b)) || (a.startsAt ?? "").localeCompare(b.startsAt ?? "");
+}
 
 /** One occurrence of an event, for the calendar. It has no note or link: a list does not need them. */
 export function toOccurrenceView(row: EventRow, occurrence: Occurrence, userId: string) {

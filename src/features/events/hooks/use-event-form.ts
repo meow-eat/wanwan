@@ -6,7 +6,13 @@ import { type FormEvent, useState } from "react";
 import { api, type ApiError } from "@/lib/api-client";
 import { apiRoutes, routes } from "@/routes";
 
-import { type EventFormValues, toRequestBody } from "../form-values";
+import {
+  type EventFormValues,
+  type Kept,
+  switchMode,
+  toPollUpdateBody,
+  toRequestBody,
+} from "../form-values";
 
 type Options = {
   initial: EventFormValues;
@@ -21,9 +27,14 @@ export function useEventForm({ initial, existing, tz }: Options) {
   const [values, setValues] = useState(initial);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  const [kept, setKept] = useState<Kept | null>(null);
 
   function set<K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function patch(change: Partial<EventFormValues>) {
+    setValues((current) => ({ ...current, ...change }));
   }
 
   /** A category belongs to where the event goes, so moving it clears the pick. */
@@ -31,10 +42,17 @@ export function useEventForm({ initial, existing, tz }: Options) {
     setValues((current) => ({ ...current, groupId, categoryId: null }));
   }
 
+  function setFinding(finding: boolean, friendsIds: string[]) {
+    setError(null);
+    const next = switchMode(values, finding, friendsIds, kept);
+    setValues(next.values);
+    setKept(next.kept);
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    const body = toRequestBody(values, tz);
+    const body = existing && values.finding ? toPollUpdateBody(values) : toRequestBody(values, tz);
     const result = existing
       ? await api<{ event: { id: string } }>(apiRoutes.event(existing.id), "PATCH", {
           ...body,
@@ -51,5 +69,5 @@ export function useEventForm({ initial, existing, tz }: Options) {
     router.refresh();
   }
 
-  return { values, set, setGroup, onSubmit, error, busy };
+  return { values, set, patch, setGroup, setFinding, onSubmit, error, busy };
 }

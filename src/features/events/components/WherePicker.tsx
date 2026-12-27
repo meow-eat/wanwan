@@ -16,15 +16,19 @@ export function WherePicker({
   groups,
   value,
   onChange,
+  friendsOnly,
 }: {
   groups: WhereGroup[];
   value: string | null;
   onChange: (groupId: string | null) => void;
+  /** A date vote is for friends groups: "Just me" and the duo are left out. */
+  friendsOnly?: boolean;
 }) {
   // Radio values are strings, and "" stands for "Just me" (a group id is never empty).
+  const shown = friendsOnly ? groups.filter((group) => group.kind === "friends") : inOrder(groups);
   const options = [
-    { value: "", label: copy.events.justMe },
-    ...inOrder(groups).map((group) => ({
+    ...(friendsOnly ? [] : [{ value: "", label: copy.events.justMe }]),
+    ...shown.map((group) => ({
       value: group.id,
       label: group.kind === "duo" ? copy.events.us : group.name,
       tint: groupChipClass[group.color],

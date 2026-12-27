@@ -6,11 +6,12 @@ import { iconSize } from "@/components/ui/icon-size";
 import { copy } from "@/copy";
 import { categoryStyle } from "@/features/categories/components/category-style";
 import { groupChipClass } from "@/features/groups/components/colors";
+import { PollOptions } from "@/features/poll/components/PollOptions";
 import { cn } from "@/lib/cn";
 import { mapsSearchUrl } from "@/lib/maps-url";
 
 import { formatEventWhen } from "../format";
-import type { EventView } from "../server/view";
+import type { EventView, ScheduledEventView } from "../server/view";
 import { EventLater } from "./EventLater";
 
 const t = copy.events;
@@ -72,7 +73,15 @@ function Badges({ event }: { event: EventView }) {
 }
 
 /** The day, the clock in the viewer's zone, and where the event was set if that is another zone. */
-function WhenLine({ event, viewerZone, now }: { event: EventView; viewerZone: string; now: Date }) {
+function WhenLine({
+  event,
+  viewerZone,
+  now,
+}: {
+  event: ScheduledEventView;
+  viewerZone: string;
+  now: Date;
+}) {
   const when = formatEventWhen(event, viewerZone, now);
   return (
     <Line icon={Clock}>
@@ -126,7 +135,11 @@ export function EventDetail({
     <div className="px-page flex flex-1 flex-col gap-3 pb-8">
       <Badges event={event} />
       <h1 className="text-display break-words">{event.title}</h1>
-      <WhenLine event={event} viewerZone={viewerZone} now={now} />
+      {event.status === "polling" ? (
+        <PollOptions options={event.options} viewerZone={viewerZone} now={now} />
+      ) : (
+        <WhenLine event={event} viewerZone={viewerZone} now={now} />
+      )}
       <Extras event={event} />
       {event.note && (
         <Card className="mt-2 p-4">
