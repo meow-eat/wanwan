@@ -89,4 +89,8 @@ export const apiRoutes = {
   events: "/api/events",
   event: (id: string) => `/api/events/${id}`,
   rsvp: (eventId: string) => `/api/events/${eventId}/rsvp`,
+  comments: (eventId: string) => `/api/events/${eventId}/comments`,
+  commentsBefore: (eventId: string, cursor: string) =>
+    `/api/events/${eventId}/comments?cursor=${cursor}`,
+  comment: (id: string) => `/api/comments/${id}`,
 } as const;

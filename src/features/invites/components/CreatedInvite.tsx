@@ -2,6 +2,7 @@ import { Copy } from "lucide-react";
 
 import { Card } from "@/components/ui/Card";
 import { iconSize } from "@/components/ui/icon-size";
+import { IconButton } from "@/components/ui/IconButton";
 import { copy } from "@/copy";
 
 import { InviteQr } from "./InviteQr";
@@ -42,14 +43,9 @@ export function CreatedInvite({
           >
             {url}
           </output>
-          <button
-            type="button"
-            aria-label={copy.invite.copy}
-            onClick={onCopy}
-            className="rounded-icon bg-primary text-on-primary size-touch flex flex-none items-center justify-center"
-          >
+          <IconButton variant="primary" label={copy.invite.copy} onClick={onCopy}>
             <Copy size={iconSize.sm} aria-hidden />
-          </button>
+          </IconButton>
         </div>
         <p className="text-text-muted text-meta mt-2">{linkNote}</p>
       </Card>

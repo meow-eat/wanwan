@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST as createRoute } from "@/app/api/groups/[id]/invites/route";
 import { DELETE as revokeRoute } from "@/app/api/invites/[id]/route";
@@ -63,12 +63,15 @@ const memberRows = (userId: string) =>
 
 beforeEach(async () => {
   now = START;
+  // The routes read the system clock: without this a link made at START expires on a real date.
+  vi.useFakeTimers({ toFake: ["Date"], now: START });
   await truncate("users, rate_limits");
   [pim, nook, mew] = [await signUp("pim"), await signUp("nook"), await signUp("mew")];
   crew = await makeGroup(pim);
 });
 
 afterAll(async () => {
+  vi.useRealTimers();
   await truncate("users, rate_limits");
 });
 

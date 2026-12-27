@@ -122,7 +122,11 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Milestone 4 (Events with friends), in progress
 
-- Done (#47, not merged yet): RSVP on friends group events (card, names
+- Done (#48, not merged yet; the owner approved the UI): comments on group events (card, `GET`/`POST
+/api/events/:id/comments`, `DELETE /api/comments/:id`, decisions/021, migrations 0026 and 0027).
+  One two-person e2e with axe.
+
+- Done (#47, PR #55): RSVP on friends group events (card, names
   sheet, `PUT /api/events/:id/rsvp`, migration 0023). The owner approved the UI; one e2e with axe.
 
 - Done (#42, PR #54): events of a member who leaves a friends group go to the group owner
@@ -131,7 +135,7 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Next
 
-- Milestone 4: #47 RSVP, #48 comments, #49 and #50 date vote, #51 itinerary, #52 finish.
+- Milestone 4: #47 RSVP (done), #48 comments (done), #49 and #50 date vote, #51 itinerary, #52 finish.
 - Ready-made avatars as a profile picture (#19, M10) wait for a design.
 - Calendar Week is under the Lighthouse target (above).
 
