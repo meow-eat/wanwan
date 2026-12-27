@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { blankValues, toRequestBody, valuesOfEvent } from "./form-values";
+import { blankValues, switchMode, toRequestBody, valuesOfEvent } from "./form-values";
 
 const blank = blankValues({ date: "2027-03-05", hidden: false });
 
@@ -88,5 +88,27 @@ describe("valuesOfEvent", () => {
       link: "",
       note: "",
     });
+  });
+});
+
+describe("switchMode", () => {
+  const own = { ...blank, categoryId: "own-category" };
+
+  it("moves to a friends group for a vote and puts the choice back afterwards", () => {
+    const voting = switchMode(own, true, ["crew"], null);
+    expect(voting.values).toMatchObject({ finding: true, groupId: "crew", categoryId: null });
+    const back = switchMode(voting.values, false, ["crew"], voting.kept);
+    expect(back.values).toMatchObject({
+      finding: false,
+      groupId: null,
+      categoryId: "own-category",
+    });
+  });
+
+  it("leaves a friends group that was already chosen where it is", () => {
+    const chosen = { ...own, groupId: "crew" };
+    const voting = switchMode(chosen, true, ["crew"], null);
+    const back = switchMode(voting.values, false, ["crew"], voting.kept);
+    expect(back.values).toMatchObject({ groupId: "crew", categoryId: "own-category" });
   });
 });

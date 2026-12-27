@@ -159,6 +159,7 @@ export type EventValues = Pick<
   | "rrule"
   | "rruleUntil"
   | "reminderMinutes"
+  | "status"
 >;
 
 /** Locks the membership until commit; false if that person has left (decisions/020). */
@@ -178,7 +179,13 @@ export async function insertEvent(tx: Tx, ownerId: string, values: EventValues) 
   return row.id;
 }
 
-export function updateEvent(tx: Tx, id: string, values: EventValues, expected: Date, now: Date) {
+export function updateEvent(
+  tx: Tx,
+  id: string,
+  values: Partial<EventValues>,
+  expected: Date,
+  now: Date,
+) {
   return tx
     .update(events)
     .set({ ...values, updatedAt: now })

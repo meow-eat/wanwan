@@ -29,6 +29,8 @@ export function Popover({ open, onClose, triggerRef, label, children, className 
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      // Inside a sheet, the browser would close the sheet with the same key press.
+      event.preventDefault();
       onClose();
       triggerRef.current?.focus();
     };

@@ -87,7 +87,7 @@ const uuidOrNull = z
   .nullish()
   .transform((value) => value ?? null);
 
-const eventFields = z.object({
+export const eventFields = z.object({
   title,
   /** Missing or null is a personal event. */
   groupId: uuidOrNull,
@@ -122,7 +122,10 @@ type EventFields = z.infer<typeof eventFields>;
 type Issue = (path: string, message: string) => void;
 
 /** Both clock times or neither; the end is not before the start. Adds an issue for each rule broken. */
-function checkTimes(value: EventFields, issue: Issue) {
+export function checkTimes(
+  value: Pick<EventFields, "startDate" | "endDate" | "startTime" | "endTime" | "tz">,
+  issue: Issue,
+) {
   if ((value.startTime === null) !== (value.endTime === null)) {
     issue(value.startTime === null ? "startTime" : "endTime", "required");
     return;

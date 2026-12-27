@@ -5,6 +5,8 @@ import { copy } from "@/copy";
 
 import { formatComing, formatDateTile } from "../format";
 import type { OccurrenceView } from "../server/view";
+import { creatorWords } from "./creator-words";
+import { DateTile } from "./DateTile";
 import { EventCard } from "./EventCard";
 
 /** An event on its group's page, where the date matters more than the group. */
@@ -23,21 +25,14 @@ export function GroupEventRow({
     today,
   );
   const tile = formatDateTile(date);
-  const who = event.byMe
-    ? copy.groups.eventByYou
-    : event.creatorName && copy.groups.eventBy(event.creatorName);
   return (
     <EventCard
       eventId={event.eventId}
       title={event.title}
-      subtitle={[...words, who].filter(Boolean).join(" · ")}
+      subtitle={[...words, creatorWords(event)].filter(Boolean).join(" · ")}
       lead={
-        <time
-          dateTime={date}
-          className="rounded-chip bg-cat-movie-bg text-cat-movie-fg flex w-11 flex-none flex-col items-center py-1"
-        >
-          <span className="text-card font-extrabold">{tile.day}</span>
-          <span className="text-meta font-extrabold uppercase">{tile.month}</span>
+        <time dateTime={date} className="flex-none">
+          <DateTile {...tile} />
         </time>
       }
       mark={

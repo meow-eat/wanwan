@@ -58,6 +58,20 @@ export async function readJson<T extends z.ZodType>(
   return parseBody(schema, await request.json().catch(() => null));
 }
 
+/** For one path that takes two shapes: the body with `marker` in it is read by `marked`. */
+export async function readJsonEither<A extends z.ZodType, B extends z.ZodType>(
+  request: Request,
+  marker: string,
+  marked: A,
+  plain: B,
+): Promise<{ marked: true; data: z.infer<A> } | { marked: false; data: z.infer<B> }> {
+  const body: unknown = await request.json().catch(() => null);
+  if (typeof body === "object" && body !== null && marker in body) {
+    return { marked: true, data: parseBody(marked, body) };
+  }
+  return { marked: false, data: parseBody(plain, body) };
+}
+
 function parseJsonOrNull(text: string): unknown {
   try {
     return JSON.parse(text);

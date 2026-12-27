@@ -12,11 +12,11 @@ import * as repo from "./repository";
 type EventRow = Awaited<ReturnType<typeof loadVisible>>;
 
 /**
- * Only events shared into a friends group are answered (SPEC, RSVP). A Hidden one has nobody to
- * answer it, and one still being voted on has no date yet.
+ * Only events shared into a friends group are answered (SPEC, RSVP), also while its date is still
+ * being voted on. A Hidden one has nobody to answer it.
  */
 function takesAnswers(row: EventRow): row is EventRow & { groupId: string } {
-  return row.groupKind === "friends" && !row.hidden && row.status === "scheduled";
+  return row.groupKind === "friends" && !row.hidden;
 }
 
 async function viewOf(tx: Tx, visible: Scope, userId: string, row: EventRow & { groupId: string }) {

@@ -23,6 +23,7 @@ const looks = {
 export function AddRow({ children, variant = "block", href, onClick }: Props) {
   const className = cn(
     "border-border-dashed min-h-touch flex w-full items-center border-dashed",
+    "hover:bg-surface-soft hover:text-accent transition duration-150 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
     looks[variant],
   );
   const content = (

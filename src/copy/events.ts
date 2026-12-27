@@ -1,12 +1,26 @@
 import { config } from "@/config";
 import type { RepeatFrequency } from "@/domain/enums";
 
+import { pollFieldErrors } from "./poll";
+
 const unitOf = {
   daily: "days",
   weekly: "weeks",
   monthly: "months",
   yearly: "years",
 } satisfies Record<RepeatFrequency, string>;
+
+export const eventFieldErrors = {
+  ...pollFieldErrors,
+  eventTitleLong: `Use at most ${config.event.titleMax} characters.`,
+  eventNoteLong: `Use at most ${config.event.noteMax} characters.`,
+  eventPlaceLong: `Use at most ${config.event.placeMax} characters.`,
+  eventLinkLong: `Use at most ${config.event.linkMax} characters.`,
+  linkInvalid: "Use a web address that starts with http:// or https://.",
+  endBeforeStart: "The end cannot be before the start.",
+  repeatEndBeforeStart: "The repeat cannot end before the event starts.",
+  reminderTooMany: `Pick at most ${config.event.maxReminders} reminders.`,
+} as const;
 
 export const events = {
   newTitle: "New event",
@@ -24,7 +38,7 @@ export const events = {
     counts: { going: "going", maybe: "maybe", not_going: "can't", no_reply: "no reply" },
     sheetTitle: "Who is coming",
     groups: { going: "Going", maybe: "Maybe", not_going: "Can't", no_reply: "No reply" },
-    seeNames: (summary: string) => `${summary}. See names`,
+    seeNames: "See names",
     everyRepeat: "Your answer is for every repeat.",
   },
   later: {
