@@ -36,7 +36,10 @@ test("a member starts a date vote, and a friend finds it on the group page", asy
   const sheet = page.getByRole("dialog", { name: "Add a date" });
   await sheet.getByRole("button", { name: /^Start date/ }).click();
   // The days before today cannot be picked, so there is no month to go back to.
-  await expect(page.getByRole("button", { name: "Previous month" })).toBeDisabled();
+  const back = page.getByRole("button", { name: "Previous month" });
+  // The sheet starts on tomorrow, which on the last day of a month is one month further on.
+  if (await back.isEnabled()) await back.click();
+  await expect(back).toBeDisabled();
   await page.keyboard.press("Escape");
   await expectAccessible(page, "add a date sheet");
   await sheet.getByRole("button", { name: "All day" }).click();

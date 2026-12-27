@@ -42,6 +42,8 @@ const labelOf = (option: WhenValues, today: string) =>
 export function PollDates({ options, onChange, message, today, tz }: Props) {
   const [adding, setAdding] = useState(false);
   const t = copy.poll;
+  // Never today: the default clock may be over already, and the sheet would open on an error.
+  const tomorrow = addPlainDays(today, 1);
   const latest = options
     .map((option) => option.endDate)
     .sort()
@@ -77,7 +79,7 @@ export function PollDates({ options, onChange, message, today, tz }: Props) {
         <AddDateSheet
           taken={options}
           tz={tz}
-          from={latest ? addPlainDays(latest, 1) : today}
+          from={latest && latest >= tomorrow ? addPlainDays(latest, 1) : tomorrow}
           today={today}
           onClose={() => setAdding(false)}
           onAdd={(option) => {

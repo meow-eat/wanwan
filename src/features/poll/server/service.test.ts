@@ -104,6 +104,13 @@ describe("a vote that is running", () => {
     expect(await listComingGroupEvents(db, nook, crew, NOW)).toEqual([]);
   });
 
+  it("is listed newest first", async () => {
+    await start({ title: "First" });
+    await start({ title: "Second" });
+    const listed = await listGroupPolls(db, pim.id, crew, NOW);
+    expect(listed.map((poll) => poll.title)).toEqual(["Second", "First"]);
+  });
+
   it("is a 404 to a non-member, also straight from the database", async () => {
     const poll = await start();
     expect(await codeOf(() => getEvent(db, outsider, poll.id, NOW))).toBe("NOT_FOUND");

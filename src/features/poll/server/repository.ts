@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 
 import { config } from "@/config";
 import { eventPollOptions, events, users } from "@/db/schema";
@@ -41,6 +41,6 @@ export function selectGroupPolls(tx: Tx, visible: Scope, groupId: string) {
       ),
     )
     .groupBy(events.id, users.id)
-    .orderBy(asc(events.createdAt), asc(events.id))
+    .orderBy(desc(events.createdAt), desc(events.id))
     .limit(config.event.maxPerWindow);
 }

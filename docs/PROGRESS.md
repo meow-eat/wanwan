@@ -122,7 +122,7 @@ Built on branch `m3-calendar` and merged into `main` with PR #43.
 
 ## Milestone 4 (Events with friends), in progress
 
-- Done (#49, not merged yet; the owner approved the UI): "Find a date" on the new event form, the vote
+- Done (#49, PR #59, not merged yet; the owner approved the UI): "Find a date" on the new event form, the vote
   on the group page and its detail page, editing its words (decisions/022, migrations 0028 and
   0029). One two-person e2e with axe. Voting and picking are #50.
 

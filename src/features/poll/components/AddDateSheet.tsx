@@ -9,7 +9,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { copy } from "@/copy";
 import { toEventTime } from "@/domain/event-time";
-import { pollOptionsError } from "@/domain/poll";
+import { pollDraftError } from "@/domain/poll";
 import { WhenCard } from "@/features/events/components/WhenCard";
 import { blankWhen, whenBody, type WhenValues } from "@/features/events/form-values";
 
@@ -30,8 +30,8 @@ export function AddDateSheet({ taken, tz, from, today, onAdd, onClose }: Props) 
   const [draft, setDraft] = useState(() => blankWhen(from));
   const patch = (change: Partial<WhenValues>) => setDraft((current) => ({ ...current, ...change }));
   // Said here, not after "Start the vote". The server checks again with its own clock.
-  const times = [...taken, draft].map((when) => toEventTime({ ...whenBody(when), tz }));
-  const problem = pollOptionsError(times, new Date(), today);
+  const timeOf = (when: WhenValues) => toEventTime({ ...whenBody(when), tz });
+  const problem = pollDraftError(timeOf(draft), taken.map(timeOf), new Date(), today);
   return (
     <Sheet open onClose={onClose} title={copy.poll.addDate}>
       <div className="flex flex-col gap-3">

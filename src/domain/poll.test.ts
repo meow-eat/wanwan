@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pollOptionsError } from "./poll";
+import { pollDraftError, pollOptionsError } from "./poll";
 import type { EventTime } from "./recurrence";
 
 const NOW = new Date("2027-03-01T10:00:00Z");
@@ -39,5 +39,19 @@ describe("pollOptionsError", () => {
     expect(check(day("2027-03-05"), day("2027-03-05"))).toBe("pollDuplicate");
     const evening = timed("2027-03-05T12:00:00Z", "2027-03-05T14:00:00Z");
     expect(check(evening, { ...evening })).toBe("pollDuplicate");
+  });
+});
+
+describe("pollDraftError", () => {
+  const add = (draft: EventTime, ...taken: EventTime[]) => pollDraftError(draft, taken, NOW, TODAY);
+
+  it("does not blame the new date for one on the list that has run out", () => {
+    expect(add(day("2027-03-06"), day("2027-02-20"))).toBeNull();
+  });
+
+  it("refuses a new date that is over, backwards or already there", () => {
+    expect(add(day("2027-02-20"))).toBe("pollPast");
+    expect(add(day("2027-03-07", "2027-03-05"))).toBe("endBeforeStart");
+    expect(add(day("2027-03-06"), day("2027-03-06"))).toBe("pollDuplicate");
   });
 });

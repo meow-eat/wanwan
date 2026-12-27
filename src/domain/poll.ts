@@ -24,3 +24,13 @@ export function pollOptionsError(
   if (options.some((time) => isPast(time, now, today))) return "pollPast";
   return new Set(options.map(keyOf)).size < options.length ? "pollDuplicate" : null;
 }
+
+/**
+ * Why one more date cannot join the list, or null. A date already on it that has run out since is
+ * not the new one's fault, so the list is only read to find the same date.
+ */
+export function pollDraftError(draft: EventTime, taken: EventTime[], now: Date, today: PlainDate) {
+  const own = pollOptionsError([draft], now, today);
+  if (own) return own;
+  return taken.some((time) => keyOf(time) === keyOf(draft)) ? "pollDuplicate" : null;
+}
